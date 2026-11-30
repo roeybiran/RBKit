@@ -375,4 +375,24 @@ struct FilterableTreeNodeTests {
     #expect(result.bestMatch == TestNode.standardTree[0].children[0].children[3])
     #expect(result.matchingParents == ["App1", "File"])
   }
+
+  @MainActor
+  @Test
+  func `Match with negative minimumScore retains negative scores and selects bestMatch`() {
+    let result = filterTreeNode(items: TestNode.standardTree, minimumScore: FzyJS.SCORE_MIN) { item in
+      switch item.id {
+      case "Save":
+        .init(score: -0.5, ranges: [], matchedTitle: "Save", itemTitle: "Save")
+      case "Close":
+        .init(score: -0.2, ranges: [], matchedTitle: "Close", itemTitle: "Close")
+      default:
+        .init(score: FzyJS.SCORE_MIN, ranges: [], matchedTitle: "", itemTitle: "")
+      }
+    }
+
+    #expect(result.items.count == 1)
+    #expect(result.items[0].children[0].children.map(\.id) == ["Save", "Close"])
+    #expect(result.bestMatch == TestNode.standardTree[0].children[0].children[3])
+    #expect(result.matchingParents == ["App1", "File"])
+  }
 }

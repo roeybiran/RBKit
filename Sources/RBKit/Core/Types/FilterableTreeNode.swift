@@ -47,6 +47,7 @@ public struct MatchResult {
 
 public func filterTreeNode<Items: RangeReplaceableCollection>(
   items: Items,
+  minimumScore: Double = 0,
   matcher: @escaping (Items.Element) -> MatchResult,
 ) -> FilterResult<Items.Element, Items>
   where Items.Element: FilterableTreeNode & Equatable
@@ -68,7 +69,7 @@ public func filterTreeNode<Items: RangeReplaceableCollection>(
 
     for item in items {
       let match = matcher(item)
-      let itemMatches = match.score > 0
+      let itemMatches = match.score > minimumScore
 
       let childResult = filter(
         items: item.children,
@@ -80,7 +81,7 @@ public func filterTreeNode<Items: RangeReplaceableCollection>(
         matchingParents.formUnion(ancestors)
       }
 
-      if match.score > bestMatch?.1 ?? 0 {
+      if itemMatches, match.score > bestMatch?.1 ?? -.infinity {
         bestMatch = (item, match.score)
       }
 

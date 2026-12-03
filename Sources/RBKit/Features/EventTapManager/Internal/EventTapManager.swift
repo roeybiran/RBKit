@@ -65,11 +65,9 @@ actor EventTapManager<
     }
 
     let cgEventClient = cgEventClient
-    box.eventHandler = { [weak machPort] _, type, event in
+    box.eventHandler = { _, type, event in
       if type == .tapDisabledByTimeout {
-        if let machPort {
-          cgEventClient.setEnabled(tap: machPort, isEnabled: true)
-        }
+        cgEventClient.setEnabled(tap: machPort, isEnabled: true)
         return Unmanaged.passUnretained(event)
       }
       return clientCallback(type, event).map { Unmanaged.passUnretained($0) }

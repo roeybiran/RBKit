@@ -240,4 +240,41 @@ struct `withRetryingOnAXTimeout Tests` {
     }
     #expect(attemptCount == 1)
   }
+
+  @Test
+  func `withRetryingOnAXTimeout, with ImmediateClock, should retry until success or timeout`() async throws {
+    nonisolated(unsafe) var attemptCount = 0
+    let result = try await withDependencies {
+      $0.continuousClock = ImmediateClock()
+    } operation: {
+      try await withRetryingOnAXTimeout(
+        retryingEvery: .milliseconds(10),
+        until: .milliseconds(25),
+      ) {
+        attemptCount += 1
+        if attemptCount < 2 {
+          throw AXClientError.cannotComplete
+        }
+        return "ok"
+      }
+    }
+    #expect(result == "ok")
+    #expect(attemptCount == 2)
+
+    nonisolated(unsafe) var failingAttempts = 0
+    await #expect(throws: AXClientError.cannotComplete) {
+      try await withDependencies {
+        $0.continuousClock = ImmediateClock()
+      } operation: {
+        try await withRetryingOnAXTimeout(
+          retryingEvery: .milliseconds(10),
+          until: .milliseconds(25),
+        ) {
+          failingAttempts += 1
+          throw AXClientError.cannotComplete
+        }
+      }
+    }
+    #expect(failingAttempts == 3)
+  }
 }

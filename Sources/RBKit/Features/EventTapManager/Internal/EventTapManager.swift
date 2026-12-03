@@ -50,9 +50,6 @@ actor EventTapManager<
       .reduce(CGEventMask(), |)
 
     let box = BoxedEventHandler()
-    box.eventHandler = { _, type, event in
-      clientCallback(type, event).map { Unmanaged.passUnretained($0) }
-    }
     let machPort = cgEventClient.createEventTap(
       tap: .cgSessionEventTap,
       place: place,
@@ -65,6 +62,17 @@ actor EventTapManager<
     guard let runLoop = cfRunLoopClient.getCurrent() else {
       cfMachPortClient.invalidate(machPort: machPort)
       return
+    }
+
+    let cgEventClient = cgEventClient
+    box.eventHandler = { [weak machPort] _, type, event in
+      if type == .tapDisabledByTimeout {
+        if let machPort {
+          cgEventClient.setEnabled(tap: machPort, isEnabled: true)
+        }
+        return Unmanaged.passUnretained(event)
+      }
+      return clientCallback(type, event).map { Unmanaged.passUnretained($0) }
     }
 
     let runLoopSource = cfMachPortClient.createRunLoopSource(port: machPort, order: 0)

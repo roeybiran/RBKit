@@ -74,6 +74,77 @@ struct EventTapManagerTests {
   }
 
   @Test
+  func `Re-enables event tap and returns event on tapDisabledByTimeout`() async throws {
+    let (cgEventMock, cfMachPortMock, _, sut) = makeMockManager()
+    let mockMachPort = MachPortMock(id: "TAP")
+    let mockRunLoopSource = RunLoopSourceMock(id: "RUN_LOOP_SOURCE")
+    var userInfo: UnsafeMutableRawPointer?
+    nonisolated(unsafe) var setEnabledCalls = [Bool]()
+    var clientCallbackCalls = 0
+
+    cgEventMock._createEventTap = { _, _, _, _, eventTapUserInfo in
+      userInfo = eventTapUserInfo
+      return mockMachPort
+    }
+    cgEventMock._setEnabled = { tap, isEnabled in
+      #expect(tap === mockMachPort)
+      setEnabledCalls.append(isEnabled)
+    }
+    cfMachPortMock._createRunLoopSource = { _, _ in mockRunLoopSource }
+
+    await sut.add(id: "test", eventsOfInterest: [.keyDown]) { _, _ in
+      clientCallbackCalls += 1
+      return nil
+    }
+
+    let box = Unmanaged<BoxedEventHandler>
+      .fromOpaque(try #require(userInfo))
+      .takeUnretainedValue()
+    let proxy = unsafeBitCast(0, to: CGEventTapProxy.self)
+    let originalEvent = try #require(CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: true))
+    let returned = box.eventHandler(proxy, .tapDisabledByTimeout, originalEvent)?.takeUnretainedValue()
+
+    #expect(setEnabledCalls == [true])
+    #expect(clientCallbackCalls == 0)
+    #expect(returned === originalEvent)
+  }
+
+  @Test
+  func `Does not auto-re-enable event tap on tapDisabledByUserInput`() async throws {
+    let (cgEventMock, cfMachPortMock, _, sut) = makeMockManager()
+    let mockMachPort = MachPortMock(id: "TAP")
+    let mockRunLoopSource = RunLoopSourceMock(id: "RUN_LOOP_SOURCE")
+    var userInfo: UnsafeMutableRawPointer?
+    nonisolated(unsafe) var setEnabledCalls = [Bool]()
+    var clientCallbackCalls = 0
+
+    cgEventMock._createEventTap = { _, _, _, _, eventTapUserInfo in
+      userInfo = eventTapUserInfo
+      return mockMachPort
+    }
+    cgEventMock._setEnabled = { _, isEnabled in
+      setEnabledCalls.append(isEnabled)
+    }
+    cfMachPortMock._createRunLoopSource = { _, _ in mockRunLoopSource }
+
+    await sut.add(id: "test", eventsOfInterest: [.keyDown]) { _, event in
+      clientCallbackCalls += 1
+      return event
+    }
+
+    let box = Unmanaged<BoxedEventHandler>
+      .fromOpaque(try #require(userInfo))
+      .takeUnretainedValue()
+    let proxy = unsafeBitCast(0, to: CGEventTapProxy.self)
+    let originalEvent = try #require(CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: true))
+    let returned = box.eventHandler(proxy, .tapDisabledByUserInput, originalEvent)?.takeUnretainedValue()
+
+    #expect(setEnabledCalls.isEmpty)
+    #expect(clientCallbackCalls == 1)
+    #expect(returned === originalEvent)
+  }
+
+  @Test
   func `Calls CGEventClient.createEventTap once with correct parameters`() async {
     nonisolated(unsafe) var createEventTapCalls = 0
     let (cgEventMock, cfMachPortMock, _, sut) = makeMockManager()

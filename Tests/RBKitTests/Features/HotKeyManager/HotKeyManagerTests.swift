@@ -74,6 +74,7 @@ struct HotKeyManagerTests {
       }
       $0.userDefaultsClient.setAny = { _, _ in }
       $0.carbonEventsCoreClient.getEventDispatcherTarget = { mockEventDispatcherTarget }
+      $0.carbonEventsCoreClient.removeEventHandler = { _ in noErr }
       $0.carbonEventsCoreClient.installEventHandler = { _, _, _, _ in
         installCalls += 1
         return (mockEventHandlerRef, noErr)
@@ -124,6 +125,7 @@ struct HotKeyManagerTests {
       }
       $0.userDefaultsClient.setAny = { _, _ in }
       $0.carbonEventsCoreClient.getEventDispatcherTarget = { mockEventDispatcherTarget }
+      $0.carbonEventsCoreClient.removeEventHandler = { _ in noErr }
       $0.carbonEventsCoreClient.installEventHandler = { _, _, _, _ in
         installCalls += 1
         return (mockEventHandlerRef, noErr)
@@ -177,6 +179,7 @@ struct HotKeyManagerTests {
       }
       $0.userDefaultsClient.setAny = { _, _ in setAnyCalls += 1 }
       $0.carbonEventsCoreClient.getEventDispatcherTarget = { mockEventDispatcherTarget }
+      $0.carbonEventsCoreClient.removeEventHandler = { _ in noErr }
       $0.carbonEventsCoreClient.installEventHandler = { _, _, _, _ in (mockEventHandlerRef, noErr) }
       $0.carbonEventsCoreClient.registerEventHotKey = { _, _, hotKeyID, _, _ in
         registerCalls += 1
@@ -267,6 +270,7 @@ struct HotKeyManagerTests {
       }
       $0.userDefaultsClient.setAny = { _, _ in }
       $0.carbonEventsCoreClient.getEventDispatcherTarget = { mockEventDispatcherTarget }
+      $0.carbonEventsCoreClient.removeEventHandler = { _ in noErr }
       $0.carbonEventsCoreClient.installEventHandler = { _, _, _, _ in
         installCalls += 1
         return (mockEventHandlerRef, noErr)
@@ -294,6 +298,7 @@ struct HotKeyManagerTests {
       $0.userDefaultsClient.dictionary = { _ in nil }
       $0.userDefaultsClient.setAny = { _, _ in }
       $0.carbonEventsCoreClient.getEventDispatcherTarget = { mockEventDispatcherTarget }
+      $0.carbonEventsCoreClient.removeEventHandler = { _ in noErr }
       $0.carbonEventsCoreClient.installEventHandler = { _, _, _, _ in
         installCalls += 1
         return (nil, OSStatus(eventNotHandledErr))
@@ -660,6 +665,7 @@ struct HotKeyManagerTests {
       $0.userDefaultsClient.dictionary = { _ in nil }
       $0.userDefaultsClient.setAny = { _, _ in }
       $0.carbonEventsCoreClient.getEventDispatcherTarget = { mockEventDispatcherTarget }
+      $0.carbonEventsCoreClient.removeEventHandler = { _ in noErr }
       $0.carbonEventsCoreClient.installEventHandler = { _, _, _, receivedBox in
         box = receivedBox
         return (mockEventHandlerRef, noErr)
@@ -712,6 +718,7 @@ struct HotKeyManagerTests {
       $0.userDefaultsClient.dictionary = { _ in nil }
       $0.userDefaultsClient.setAny = { _, _ in }
       $0.carbonEventsCoreClient.getEventDispatcherTarget = { mockEventDispatcherTarget }
+      $0.carbonEventsCoreClient.removeEventHandler = { _ in noErr }
       $0.carbonEventsCoreClient.installEventHandler = { _, _, _, receivedBox in
         box = receivedBox
         return (mockEventHandlerRef, noErr)
@@ -748,6 +755,7 @@ struct HotKeyManagerTests {
       $0.userDefaultsClient.dictionary = { _ in nil }
       $0.userDefaultsClient.setAny = { _, _ in }
       $0.carbonEventsCoreClient.getEventDispatcherTarget = { mockEventDispatcherTarget }
+      $0.carbonEventsCoreClient.removeEventHandler = { _ in noErr }
       $0.carbonEventsCoreClient.installEventHandler = { _, _, _, receivedBox in
         box = receivedBox
         return (mockEventHandlerRef, noErr)
@@ -790,6 +798,7 @@ struct HotKeyManagerTests {
       $0.userDefaultsClient.dictionary = { _ in nil }
       $0.userDefaultsClient.setAny = { _, _ in }
       $0.carbonEventsCoreClient.getEventDispatcherTarget = { mockEventDispatcherTarget }
+      $0.carbonEventsCoreClient.removeEventHandler = { _ in noErr }
       $0.carbonEventsCoreClient.installEventHandler = { _, _, _, receivedBox in
         box = receivedBox
         return (mockEventHandlerRef, noErr)
@@ -812,6 +821,7 @@ struct HotKeyManagerTests {
       $0.userDefaultsClient.dictionary = { _ in nil }
       $0.userDefaultsClient.setAny = { _, _ in }
       $0.carbonEventsCoreClient.getEventDispatcherTarget = { mockEventDispatcherTarget }
+      $0.carbonEventsCoreClient.removeEventHandler = { _ in noErr }
       $0.carbonEventsCoreClient.installEventHandler = { _, _, _, receivedBox in
         box = receivedBox
         return (mockEventHandlerRef, noErr)
@@ -842,6 +852,7 @@ struct HotKeyManagerTests {
       $0.userDefaultsClient.dictionary = { _ in nil }
       $0.userDefaultsClient.setAny = { _, _ in }
       $0.carbonEventsCoreClient.getEventDispatcherTarget = { mockEventDispatcherTarget }
+      $0.carbonEventsCoreClient.removeEventHandler = { _ in noErr }
       $0.carbonEventsCoreClient.installEventHandler = { _, _, _, receivedBox in
         box = receivedBox
         return (mockEventHandlerRef, noErr)
@@ -873,6 +884,7 @@ struct HotKeyManagerTests {
       $0.userDefaultsClient.dictionary = { _ in nil }
       $0.userDefaultsClient.setAny = { _, _ in }
       $0.carbonEventsCoreClient.getEventDispatcherTarget = { mockEventDispatcherTarget }
+      $0.carbonEventsCoreClient.removeEventHandler = { _ in noErr }
       $0.carbonEventsCoreClient.installEventHandler = { _, _, _, receivedBox in
         box = receivedBox
         return (mockEventHandlerRef, noErr)

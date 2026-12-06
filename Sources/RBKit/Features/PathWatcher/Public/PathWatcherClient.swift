@@ -72,57 +72,57 @@ extension PathWatcherClient: DependencyKey {
 
       let (stream, continuation) = AsyncThrowingStream.makeStream(of: [PathWatcherEvent].self, throwing: (any Swift.Error).self)
 
-      var streamRef: FSEventStreamRef?
-
       let wrapper = Box { result in
         continuation.yield(result)
       }
 
       var context = FSEventStreamContext(
         version: 0,
-        info: Unmanaged.passRetained(wrapper).toOpaque(),
-        retain: nil,
-        release: nil,
+        info: Unmanaged.passUnretained(wrapper).toOpaque(),
+        retain: Box.retain,
+        release: Box.release,
         copyDescription: nil,
       )
 
       guard
-        let ref = fsEventStreamClient.create(
-          allocator: nil,
-          callback: { _, info, count, paths, flags, ids in
-            guard
-              let info,
-              let eventPaths = Unmanaged<CFArray>
-                .fromOpaque(paths)
-                .takeUnretainedValue() as? [String]
-            else { return }
+        let ref = withExtendedLifetime(wrapper, {
+          fsEventStreamClient.create(
+            allocator: nil,
+            callback: { _, info, count, paths, flags, ids in
+              guard
+                let info,
+                let eventPaths = Unmanaged<CFArray>
+                  .fromOpaque(paths)
+                  .takeUnretainedValue() as? [String]
+              else { return }
 
-            if count != eventPaths.count { return }
+              if count != eventPaths.count { return }
 
-            let wrapper = Unmanaged<Box>
-              .fromOpaque(info)
-              .takeUnretainedValue()
+              let wrapper = Unmanaged<Box>
+                .fromOpaque(info)
+                .takeUnretainedValue()
 
-            var events = [PathWatcherEvent]()
+              var events = [PathWatcherEvent]()
 
-            for i in 0 ..< count {
-              events.append(
-                PathWatcherEvent(
-                  path: eventPaths[i],
-                  flag: PathWatcherEvent.Flag(rawValue: flags[i]),
-                  id: ids[i],
+              for i in 0 ..< count {
+                events.append(
+                  PathWatcherEvent(
+                    path: eventPaths[i],
+                    flag: PathWatcherEvent.Flag(rawValue: flags[i]),
+                    id: ids[i],
+                  )
                 )
-              )
-            }
+              }
 
-            wrapper.eventHandler(events)
-          },
-          context: &context,
-          pathsToWatch: paths as CFArray,
-          sinceWhen: defaultSinceWhen,
-          latency: latency as CFTimeInterval,
-          flags: defaultFlags.union(.useCFTypes).rawValue,
-        )
+              wrapper.eventHandler(events)
+            },
+            context: &context,
+            pathsToWatch: paths as CFArray,
+            sinceWhen: defaultSinceWhen,
+            latency: latency as CFTimeInterval,
+            flags: defaultFlags.union(.useCFTypes).rawValue,
+          )
+        })
       else {
         continuation.finish(throwing: PathWatcherError.streamCreationFailed)
         return stream
@@ -131,12 +131,18 @@ extension PathWatcherClient: DependencyKey {
       fsEventStreamClient.setDispatchQueue(streamRef: ref, queue: defaultQueue)
 
       guard fsEventStreamClient.start(streamRef: ref) else {
+        fsEventStreamClient.setDispatchQueue(streamRef: ref, queue: nil)
+        fsEventStreamClient.invalidate(streamRef: ref)
+        fsEventStreamClient.release(streamRef: ref)
         continuation.finish(throwing: PathWatcherError.streamStartFailed)
         return stream
       }
 
       continuation.onTermination = { _ in
         fsEventStreamClient.stop(streamRef: ref)
+        fsEventStreamClient.setDispatchQueue(streamRef: ref, queue: nil)
+        fsEventStreamClient.invalidate(streamRef: ref)
+        fsEventStreamClient.release(streamRef: ref)
       }
 
       return stream
@@ -164,6 +170,17 @@ private final class Box {
   }
 
   // MARK: Internal
+
+  static let retain: @convention(c) (UnsafeRawPointer?) -> UnsafeRawPointer? = { info in
+    guard let info else { return nil }
+    _ = Unmanaged<Box>.fromOpaque(info).retain()
+    return info
+  }
+
+  static let release: @convention(c) (UnsafeRawPointer?) -> Void = { info in
+    guard let info else { return }
+    Unmanaged<Box>.fromOpaque(info).release()
+  }
 
   let eventHandler: (_ events: [PathWatcherEvent]) -> Void
 

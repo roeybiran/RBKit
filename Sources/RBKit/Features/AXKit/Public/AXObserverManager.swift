@@ -15,6 +15,15 @@ public actor AXObserverManager<AXClient: AXClientProtocol, RunLoopClient: CFRunL
     self.runLoopClient = runLoopClient
   }
 
+  deinit {
+    let runLoopMode = CFRunLoopMode.commonModes as CFRunLoopMode
+    for observerData in observers.values {
+      if let runLoop = observerData.runLoop, let source = observerData.runLoopSource {
+        runLoopClient.removeSource(runLoop: runLoop, source: source, mode: runLoopMode)
+      }
+    }
+  }
+
   // MARK: Public
 
   public func createObserver(process: pid_t) throws(AXClientError) {
@@ -28,8 +37,13 @@ public actor AXObserverManager<AXClient: AXClientProtocol, RunLoopClient: CFRunL
       throw AXClientError.unknown
     }
 
+    if let existing = observers[process], let runLoop = existing.runLoop, let source = existing.runLoopSource {
+      let runLoopMode = CFRunLoopMode.commonModes as CFRunLoopMode
+      runLoopClient.removeSource(runLoop: runLoop, source: source, mode: runLoopMode)
+    }
+
     let box = AXObserverCallbackBox<AXClient.ObserverCallback, AXClient.ObserverCallbackWithInfo>()
-    observers[process] = ObserverData(observer: outObserver, box: box)
+    observers[process] = ObserverData(token: UUID(), observer: outObserver, box: box)
   }
 
   public func add(notification: AXNotification, to process: pid_t, element: AXClient.UIElement) throws(AXClientError) {
@@ -54,7 +68,7 @@ public actor AXObserverManager<AXClient: AXClientProtocol, RunLoopClient: CFRunL
       throwing: (any Error).self,
     )
 
-    guard let observerData = observers[process] else {
+    guard var observerData = observers[process] else {
       assertionFailure()
       continuation.finish(throwing: AXClientError.unknown)
       return stream
@@ -72,9 +86,14 @@ public actor AXObserverManager<AXClient: AXClientProtocol, RunLoopClient: CFRunL
       return stream
     }
 
+    observerData.runLoop = currentRunLoop
+    observerData.runLoopSource = runLoopSource
+    observers[process] = observerData
+    let token = observerData.token
+
     continuation.onTermination = { [weak self] _ in
       Task {
-        await self?.removeObserver(process: process, runLoop: currentRunLoop, source: runLoopSource)
+        await self?.removeObserver(process: process, token: token, runLoop: currentRunLoop, source: runLoopSource)
       }
     }
 
@@ -87,18 +106,28 @@ public actor AXObserverManager<AXClient: AXClientProtocol, RunLoopClient: CFRunL
   // MARK: Private
 
   private struct ObserverData {
+    let token: UUID
     let observer: AXClient.Observer
     let box: AXObserverCallbackBox<AXClient.ObserverCallback, AXClient.ObserverCallbackWithInfo>
+    var runLoop: RunLoopClient.RunLoop?
+    var runLoopSource: RunLoopClient.RunLoopSource?
   }
 
   private let client: AXClient
   private let runLoopClient: RunLoopClient
   private var observers = [pid_t: ObserverData]()
 
-  private func removeObserver(process: pid_t, runLoop: RunLoopClient.RunLoop, source: RunLoopClient.RunLoopSource) {
+  private func removeObserver(
+    process: pid_t,
+    token: UUID,
+    runLoop: RunLoopClient.RunLoop,
+    source: RunLoopClient.RunLoopSource,
+  ) {
     let runLoopMode = CFRunLoopMode.commonModes as CFRunLoopMode
     runLoopClient.removeSource(runLoop: runLoop, source: source, mode: runLoopMode)
-    observers.removeValue(forKey: process)
+    if observers[process]?.token == token {
+      observers.removeValue(forKey: process)
+    }
   }
 
 }

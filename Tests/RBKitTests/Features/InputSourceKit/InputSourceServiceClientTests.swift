@@ -47,7 +47,7 @@ struct InputSourceServiceClientTests {
     let sourceIDByRef = Dictionary(uniqueKeysWithValues: sourceRefByID.map { (ObjectIdentifier($1), $0) })
 
     nonisolated(unsafe) var selectedSourceIDs = [String]()
-    textInputSourcesClient.TISSelectInputSourceHandler = { inputSource in
+    textInputSourcesClient._TISSelectInputSource = { inputSource in
       if let sourceID = sourceIDByRef[ObjectIdentifier(inputSource)] {
         selectedSourceIDs.append(sourceID)
       }

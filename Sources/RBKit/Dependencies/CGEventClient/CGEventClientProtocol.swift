@@ -1,7 +1,7 @@
-import Carbon
+@preconcurrency import Carbon
 
-public protocol CGEventClientProtocol {
-  associatedtype MachPort: AnyObject
+public protocol CGEventClientProtocol: Sendable {
+  associatedtype MachPort: Hashable & Sendable
 
   func createEventTap(
     tap: CGEventTapLocation,

@@ -20,7 +20,7 @@ func makeTextInputSourcesClientMock(sources: [InputSource], currentSourceID: Str
   sourceRefByID: [String: TextInputSourceMock],
 ) {
   let sourceRefByID: [String: TextInputSourceMock] = Dictionary(uniqueKeysWithValues: sources.map { source in
-    (source.id, TextInputSourceMock())
+    (source.id, TextInputSourceMock(id: source.id))
   })
 
   nonisolated(unsafe) let propertiesBySourceRef: [ObjectIdentifier: [CFString: AnyObject]] = Dictionary(
@@ -37,17 +37,17 @@ func makeTextInputSourcesClientMock(sources: [InputSource], currentSourceID: Str
   )
 
   let client = TextInputSourcesClientMock()
-  client.TISCreateInputSourceListHandler = { _, _ in
-    Unmanaged.passRetained(Array(sourceRefByID.values) as CFArray)
+  client._TISCreateInputSourceList = { _, _ in
+    Array(sourceRefByID.values)
   }
-  client.TISCopyCurrentKeyboardInputSourceHandler = {
+  client._TISCopyCurrentKeyboardInputSource = {
     if let currentSourceID, let sourceRef = sourceRefByID[currentSourceID] {
-      return Unmanaged.passRetained(sourceRef)
+      return sourceRef
     }
 
     return nil
   }
-  client.TISGetInputSourcePropertyHandler = { inputSource, propertyKey in
+  client._TISGetInputSourceProperty = { inputSource, propertyKey in
     if let propertyValue = propertiesBySourceRef[ObjectIdentifier(inputSource)]?[propertyKey] {
       UnsafeMutableRawPointer(Unmanaged.passUnretained(propertyValue).toOpaque())
     } else {

@@ -66,12 +66,12 @@ struct InputSourceServiceTests {
     nonisolated(unsafe) var createInputSourceListCallCount = 0
 
     let textInputSourcesClient = TextInputSourcesClientMock()
-    textInputSourcesClient.TISCreateInputSourceListHandler = { _, _ in
+    textInputSourcesClient._TISCreateInputSourceList = { _, _ in
       createInputSourceListCallCount += 1
       let sourceRefs = installedSourceIDs.value.compactMap { sourceRefByID[$0] }
-      return Unmanaged.passRetained(sourceRefs as CFArray)
+      return sourceRefs
     }
-    textInputSourcesClient.TISGetInputSourcePropertyHandler = { inputSource, propertyKey in
+    textInputSourcesClient._TISGetInputSourceProperty = { inputSource, propertyKey in
       if let propertyValue = propertiesBySourceRef[ObjectIdentifier(inputSource)]?[propertyKey] {
         UnsafeMutableRawPointer(Unmanaged.passUnretained(propertyValue).toOpaque())
       } else {
@@ -131,12 +131,12 @@ struct InputSourceServiceTests {
     nonisolated(unsafe) var createInputSourceListCallCount = 0
 
     let textInputSourcesClient = TextInputSourcesClientMock()
-    textInputSourcesClient.TISCreateInputSourceListHandler = { _, _ in
+    textInputSourcesClient._TISCreateInputSourceList = { _, _ in
       createInputSourceListCallCount += 1
       let sourceRefs = installedSourceIDs.compactMap { sourceRefByID[$0] }
-      return Unmanaged.passRetained(sourceRefs as CFArray)
+      return sourceRefs
     }
-    textInputSourcesClient.TISGetInputSourcePropertyHandler = { inputSource, propertyKey in
+    textInputSourcesClient._TISGetInputSourceProperty = { inputSource, propertyKey in
       if let propertyValue = propertiesBySourceRef[ObjectIdentifier(inputSource)]?[propertyKey] {
         UnsafeMutableRawPointer(Unmanaged.passUnretained(propertyValue).toOpaque())
       } else {
@@ -196,11 +196,11 @@ struct InputSourceServiceTests {
     let installedSourceIDs = MutableValue([sourceA.id])
 
     let textInputSourcesClient = TextInputSourcesClientMock()
-    textInputSourcesClient.TISCreateInputSourceListHandler = { _, _ in
+    textInputSourcesClient._TISCreateInputSourceList = { _, _ in
       let sourceRefs = installedSourceIDs.value.compactMap { sourceRefByID[$0] }
-      return Unmanaged.passRetained(sourceRefs as CFArray)
+      return sourceRefs
     }
-    textInputSourcesClient.TISGetInputSourcePropertyHandler = { inputSource, propertyKey in
+    textInputSourcesClient._TISGetInputSourceProperty = { inputSource, propertyKey in
       if let propertyValue = propertiesBySourceRef[ObjectIdentifier(inputSource)]?[propertyKey] {
         UnsafeMutableRawPointer(Unmanaged.passUnretained(propertyValue).toOpaque())
       } else {
@@ -296,7 +296,7 @@ struct InputSourceServiceTests {
     let sourceIDByRef = Dictionary(uniqueKeysWithValues: sourceRefByID.map { (ObjectIdentifier($1), $0) })
 
     nonisolated(unsafe) var selectedSourceIDs = [String]()
-    textInputSourcesClient.TISSelectInputSourceHandler = { inputSource in
+    textInputSourcesClient._TISSelectInputSource = { inputSource in
       if let sourceID = sourceIDByRef[ObjectIdentifier(inputSource)] {
         selectedSourceIDs.append(sourceID)
       }
@@ -322,7 +322,7 @@ struct InputSourceServiceTests {
     let sourceIDByRef = Dictionary(uniqueKeysWithValues: sourceRefByID.map { (ObjectIdentifier($1), $0) })
 
     nonisolated(unsafe) var selectedSourceIDs = [String]()
-    textInputSourcesClient.TISSelectInputSourceHandler = { inputSource in
+    textInputSourcesClient._TISSelectInputSource = { inputSource in
       if let sourceID = sourceIDByRef[ObjectIdentifier(inputSource)] {
         selectedSourceIDs.append(sourceID)
       }
@@ -344,7 +344,7 @@ struct InputSourceServiceTests {
     let (textInputSourcesClient, _) = makeTextInputSourcesClientMock(sources: [sourceA], currentSourceID: nil)
 
     nonisolated(unsafe) var callCount = 0
-    textInputSourcesClient.TISSelectInputSourceHandler = { _ in
+    textInputSourcesClient._TISSelectInputSource = { _ in
       callCount += 1
       return noErr
     }
@@ -363,7 +363,7 @@ struct InputSourceServiceTests {
     let (textInputSourcesClient, _) = makeTextInputSourcesClientMock(sources: [], currentSourceID: nil)
 
     nonisolated(unsafe) var callCount = 0
-    textInputSourcesClient.TISSelectInputSourceHandler = { _ in
+    textInputSourcesClient._TISSelectInputSource = { _ in
       callCount += 1
       return noErr
     }
@@ -387,13 +387,13 @@ struct InputSourceServiceTests {
     let sourceIDByRef = Dictionary(uniqueKeysWithValues: sourceRefByID.map { (ObjectIdentifier($1), $0) })
 
     nonisolated(unsafe) var currentSourceID: String? = sourceA.id
-    textInputSourcesClient.TISCopyCurrentKeyboardInputSourceHandler = {
+    textInputSourcesClient._TISCopyCurrentKeyboardInputSource = {
       guard let currentSourceID, let sourceRef = sourceRefByID[currentSourceID] else { return nil }
-      return Unmanaged.passRetained(sourceRef)
+      return sourceRef
     }
 
     nonisolated(unsafe) var selectedSourceIDs = [String]()
-    textInputSourcesClient.TISSelectInputSourceHandler = { inputSource in
+    textInputSourcesClient._TISSelectInputSource = { inputSource in
       if let sourceID = sourceIDByRef[ObjectIdentifier(inputSource)] {
         selectedSourceIDs.append(sourceID)
         currentSourceID = sourceID
@@ -423,7 +423,7 @@ struct InputSourceServiceTests {
     let sourceIDByRef = Dictionary(uniqueKeysWithValues: sourceRefByID.map { (ObjectIdentifier($1), $0) })
 
     nonisolated(unsafe) var selectedSourceIDs = [String]()
-    textInputSourcesClient.TISSelectInputSourceHandler = { inputSource in
+    textInputSourcesClient._TISSelectInputSource = { inputSource in
       if let sourceID = sourceIDByRef[ObjectIdentifier(inputSource)] {
         selectedSourceIDs.append(sourceID)
       }
@@ -450,7 +450,7 @@ struct InputSourceServiceTests {
     let sourceIDByRef = Dictionary(uniqueKeysWithValues: sourceRefByID.map { (ObjectIdentifier($1), $0) })
 
     nonisolated(unsafe) var selectedSourceIDs = [String]()
-    textInputSourcesClient.TISSelectInputSourceHandler = { inputSource in
+    textInputSourcesClient._TISSelectInputSource = { inputSource in
       if let sourceID = sourceIDByRef[ObjectIdentifier(inputSource)] {
         selectedSourceIDs.append(sourceID)
       }
@@ -486,13 +486,13 @@ struct InputSourceServiceTests {
     ]
 
     let textInputSourcesClient = TextInputSourcesClientMock()
-    textInputSourcesClient.TISCreateInputSourceListHandler = { _, _ in
-      Unmanaged.passRetained([sourceRefA, sourceRefB] as CFArray)
+    textInputSourcesClient._TISCreateInputSourceList = { _, _ in
+      [sourceRefA, sourceRefB]
     }
-    textInputSourcesClient.TISCopyCurrentKeyboardInputSourceHandler = {
-      Unmanaged.passRetained(currentSourceRef)
+    textInputSourcesClient._TISCopyCurrentKeyboardInputSource = {
+      currentSourceRef
     }
-    textInputSourcesClient.TISGetInputSourcePropertyHandler = { inputSource, propertyKey in
+    textInputSourcesClient._TISGetInputSourceProperty = { inputSource, propertyKey in
       if
         propertyKey == kTISPropertyInputSourceID,
         let sourceID = sourceIDByRef[ObjectIdentifier(inputSource)]
@@ -509,7 +509,7 @@ struct InputSourceServiceTests {
     }
 
     nonisolated(unsafe) var selectedSourceIDs = [String]()
-    textInputSourcesClient.TISSelectInputSourceHandler = { inputSource in
+    textInputSourcesClient._TISSelectInputSource = { inputSource in
       if let sourceID = sourceIDByRef[ObjectIdentifier(inputSource)] {
         selectedSourceIDs.append(sourceID as String)
       }
@@ -536,7 +536,7 @@ struct InputSourceServiceTests {
     let sourceIDByRef = Dictionary(uniqueKeysWithValues: sourceRefByID.map { (ObjectIdentifier($1), $0) })
 
     nonisolated(unsafe) var selectedSourceIDs = [String]()
-    textInputSourcesClient.TISSelectInputSourceHandler = { inputSource in
+    textInputSourcesClient._TISSelectInputSource = { inputSource in
       if let sourceID = sourceIDByRef[ObjectIdentifier(inputSource)] {
         selectedSourceIDs.append(sourceID)
       }
@@ -580,12 +580,12 @@ struct InputSourceServiceTests {
     nonisolated(unsafe) var createInputSourceListCallCount = 0
 
     let textInputSourcesClient = TextInputSourcesClientMock()
-    textInputSourcesClient.TISCreateInputSourceListHandler = { _, _ in
+    textInputSourcesClient._TISCreateInputSourceList = { _, _ in
       createInputSourceListCallCount += 1
       let sourceRefs = installedSourceIDs.value.compactMap { sourceRefByID[$0] }
-      return Unmanaged.passRetained(sourceRefs as CFArray)
+      return sourceRefs
     }
-    textInputSourcesClient.TISGetInputSourcePropertyHandler = { inputSource, propertyKey in
+    textInputSourcesClient._TISGetInputSourceProperty = { inputSource, propertyKey in
       if let propertyValue = propertiesBySourceRef[ObjectIdentifier(inputSource)]?[propertyKey] {
         UnsafeMutableRawPointer(Unmanaged.passUnretained(propertyValue).toOpaque())
       } else {
@@ -648,19 +648,19 @@ struct InputSourceServiceTests {
     nonisolated(unsafe) var createInputSourceListCallCount = 0
 
     let textInputSourcesClient = TextInputSourcesClientMock()
-    textInputSourcesClient.TISCreateInputSourceListHandler = { _, _ in
+    textInputSourcesClient._TISCreateInputSourceList = { _, _ in
       createInputSourceListCallCount += 1
       let sourceRefs = installedSourceIDs.value.compactMap { sourceRefByID[$0] }
-      return Unmanaged.passRetained(sourceRefs as CFArray)
+      return sourceRefs
     }
-    textInputSourcesClient.TISCopyCurrentKeyboardInputSourceHandler = {
+    textInputSourcesClient._TISCopyCurrentKeyboardInputSource = {
       if let sourceRef = sourceRefByID[sourceA.id] {
-        Unmanaged.passRetained(sourceRef)
+        sourceRef
       } else {
         nil
       }
     }
-    textInputSourcesClient.TISGetInputSourcePropertyHandler = { inputSource, propertyKey in
+    textInputSourcesClient._TISGetInputSourceProperty = { inputSource, propertyKey in
       if let propertyValue = propertiesBySourceRef[ObjectIdentifier(inputSource)]?[propertyKey] {
         UnsafeMutableRawPointer(Unmanaged.passUnretained(propertyValue).toOpaque())
       } else {
@@ -669,7 +669,7 @@ struct InputSourceServiceTests {
     }
     let sourceIDByRef = Dictionary(uniqueKeysWithValues: sourceRefByID.map { (ObjectIdentifier($1), $0) })
     nonisolated(unsafe) var selectedSourceIDs = [String]()
-    textInputSourcesClient.TISSelectInputSourceHandler = { inputSource in
+    textInputSourcesClient._TISSelectInputSource = { inputSource in
       if let sourceID = sourceIDByRef[ObjectIdentifier(inputSource)] {
         selectedSourceIDs.append(sourceID)
       }
@@ -735,10 +735,10 @@ struct InputSourceServiceTests {
     ]
 
     let textInputSourcesClient = TextInputSourcesClientMock()
-    textInputSourcesClient.TISCreateInputSourceListHandler = { _, _ in
-      Unmanaged.passRetained([sourceRefMissingID, sourceRefValid, sourceRefMissingName] as CFArray)
+    textInputSourcesClient._TISCreateInputSourceList = { _, _ in
+      [sourceRefMissingID, sourceRefValid, sourceRefMissingName]
     }
-    textInputSourcesClient.TISGetInputSourcePropertyHandler = { inputSource, propertyKey in
+    textInputSourcesClient._TISGetInputSourceProperty = { inputSource, propertyKey in
       if let propertyValue = propertiesBySourceRef[ObjectIdentifier(inputSource)]?[propertyKey] {
         UnsafeMutableRawPointer(Unmanaged.passUnretained(propertyValue).toOpaque())
       } else {

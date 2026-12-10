@@ -1,4 +1,4 @@
-import Carbon
+@preconcurrency import Carbon
 
 public final class CGEventClientMock: CGEventClientProtocol {
 
@@ -10,21 +10,21 @@ public final class CGEventClientMock: CGEventClientProtocol {
 
   public typealias MachPort = MachPortMock
 
-  public var _createEventTap: (
+  public nonisolated(unsafe) var _createEventTap: (
     _ tap: CGEventTapLocation,
     _ place: CGEventTapPlacement,
     _ options: CGEventTapOptions,
     _ eventsOfInterest: CGEventMask,
     _ userInfo: UnsafeMutableRawPointer?,
-  ) -> MachPortMock? = { _, _, _, _, _ in nil }
+  ) -> MachPort? = { _, _, _, _, _ in nil }
 
-  public var _getEnabled: (_ tap: MachPortMock) -> Bool = { _ in false }
+  public nonisolated(unsafe) var _getEnabled: (_ tap: MachPort) -> Bool = { _ in false }
 
-  public var _setEnabled: (_ tap: MachPortMock, _ isEnabled: Bool) -> Void = { _, _ in }
+  public nonisolated(unsafe) var _setEnabled: (_ tap: MachPort, _ isEnabled: Bool) -> Void = { _, _ in }
 
-  public var _post: @Sendable (_ event: CGEvent, _ tap: CGEventTapLocation) -> Void = { _, _ in }
+  public nonisolated(unsafe) var _post: (_ event: CGEvent, _ tap: CGEventTapLocation) -> Void = { _, _ in }
 
-  public var _postToPid: @Sendable (_ event: CGEvent, _ pid: pid_t) -> Void = { _, _ in }
+  public nonisolated(unsafe) var _postToPid: (_ event: CGEvent, _ pid: pid_t) -> Void = { _, _ in }
 
   public func createEventTap(
     tap: CGEventTapLocation,
@@ -32,15 +32,15 @@ public final class CGEventClientMock: CGEventClientProtocol {
     options: CGEventTapOptions,
     eventsOfInterest: CGEventMask,
     userInfo: UnsafeMutableRawPointer?,
-  ) -> MachPortMock? {
+  ) -> MachPort? {
     _createEventTap(tap, place, options, eventsOfInterest, userInfo)
   }
 
-  public func getEnabled(tap: MachPortMock) -> Bool {
+  public func getEnabled(tap: MachPort) -> Bool {
     _getEnabled(tap)
   }
 
-  public func setEnabled(tap: MachPortMock, isEnabled: Bool) {
+  public func setEnabled(tap: MachPort, isEnabled: Bool) {
     _setEnabled(tap, isEnabled)
   }
 

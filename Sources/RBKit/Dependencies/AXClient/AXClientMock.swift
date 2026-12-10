@@ -72,9 +72,9 @@ public final class AXClientMock: AXClientProtocol {
   public nonisolated(unsafe) var _elementAtPosition: (UIElement, Float, Float, UnsafeMutablePointer<UIElement?>)
     -> AXError = { _, _, _, _ in unimplemented(placeholder: .apiDisabled) }
 
-  public nonisolated(unsafe) var _application: (pid_t) -> UIElement = { _ in unimplemented(placeholder: UIElementMock()) }
+  public nonisolated(unsafe) var _application: (pid_t) -> UIElement = { _ in unimplemented(placeholder: UIElement()) }
 
-  public nonisolated(unsafe) var _systemWide: () -> UIElement = { unimplemented(placeholder: UIElementMock()) }
+  public nonisolated(unsafe) var _systemWide: () -> UIElement = { unimplemented(placeholder: UIElement()) }
 
   public nonisolated(unsafe) var _getPid: (UIElement, UnsafeMutablePointer<pid_t>) -> AXError = { _, _ in
     unimplemented(placeholder: .apiDisabled)
@@ -107,7 +107,7 @@ public final class AXClientMock: AXClientProtocol {
   }
 
   public nonisolated(unsafe) var _observerGetRunLoopSource: (Observer) -> RunLoopSource = { _ in
-    unimplemented(placeholder: RunLoopSourceMock())
+    unimplemented(placeholder: RunLoopSource())
   }
 
   public nonisolated(unsafe) var _getAXValueTypeID: () -> CFTypeID = { unimplemented(placeholder: AXValueGetTypeID()) }
@@ -126,7 +126,7 @@ public final class AXClientMock: AXClientProtocol {
     unimplemented(placeholder: .apiDisabled)
   }
 
-  public nonisolated(unsafe) var _createElementWithRemoteToken: (CFData) -> Unmanaged<UIElement>? = { _ in nil }
+  public nonisolated(unsafe) var _createElementWithRemoteToken: (CFData) -> UIElement? = { _ in nil }
 
   public func isProcessTrustedWithOptions(_ options: CFDictionary?) -> Bool {
     _isProcessTrustedWithOptions(options)
@@ -282,7 +282,7 @@ public final class AXClientMock: AXClientProtocol {
     _getWindow(axUiElement, &wid)
   }
 
-  public func _createElement(withRemoteToken remoteToken: CFData) -> Unmanaged<UIElement>? {
+  public func _createElement(withRemoteToken remoteToken: CFData) -> UIElement? {
     _createElementWithRemoteToken(remoteToken)
   }
 }

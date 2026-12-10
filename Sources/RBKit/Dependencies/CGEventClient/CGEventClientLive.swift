@@ -1,4 +1,4 @@
-import Carbon
+@preconcurrency import Carbon
 
 public struct CGEventClientLive: CGEventClientProtocol {
 
@@ -16,7 +16,7 @@ public struct CGEventClientLive: CGEventClientProtocol {
     options: CGEventTapOptions,
     eventsOfInterest: CGEventMask,
     userInfo: UnsafeMutableRawPointer?,
-  ) -> CFMachPort? {
+  ) -> MachPort? {
     CGEvent.tapCreate(
       tap: tap,
       place: place,
@@ -31,11 +31,11 @@ public struct CGEventClientLive: CGEventClientProtocol {
     )
   }
 
-  public func getEnabled(tap: CFMachPort) -> Bool {
+  public func getEnabled(tap: MachPort) -> Bool {
     CGEvent.tapIsEnabled(tap: tap)
   }
 
-  public func setEnabled(tap: CFMachPort, isEnabled: Bool) {
+  public func setEnabled(tap: MachPort, isEnabled: Bool) {
     CGEvent.tapEnable(tap: tap, enable: isEnabled)
   }
 

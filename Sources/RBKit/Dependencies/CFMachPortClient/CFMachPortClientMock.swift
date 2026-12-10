@@ -1,4 +1,4 @@
-import Carbon
+@preconcurrency import Carbon
 
 public final class CFMachPortClientMock: CFMachPortClientProtocol {
 
@@ -11,18 +11,18 @@ public final class CFMachPortClientMock: CFMachPortClientProtocol {
   public typealias MachPort = MachPortMock
   public typealias RunLoopSource = RunLoopSourceMock
 
-  public var _invalidate: (_ machPort: MachPortMock) -> Void = { _ in }
+  public nonisolated(unsafe) var _invalidate: (_ machPort: MachPort) -> Void = { _ in }
 
-  public var _createRunLoopSource: (
-    _ port: MachPortMock,
+  public nonisolated(unsafe) var _createRunLoopSource: (
+    _ port: MachPort,
     _ order: CFIndex,
-  ) -> RunLoopSourceMock = { _, _ in RunLoopSourceMock(id: "mock") }
+  ) -> RunLoopSource = { _, _ in RunLoopSource(id: "mock") }
 
-  public func invalidate(machPort: MachPortMock) {
+  public func invalidate(machPort: MachPort) {
     _invalidate(machPort)
   }
 
-  public func createRunLoopSource(port: MachPortMock, order: CFIndex) -> RunLoopSourceMock {
+  public func createRunLoopSource(port: MachPort, order: CFIndex) -> RunLoopSource {
     _createRunLoopSource(port, order)
   }
 

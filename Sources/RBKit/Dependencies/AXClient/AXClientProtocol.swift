@@ -7,11 +7,10 @@ import Foundation
 // MARK: - AXClientProtocol
 
 public protocol AXClientProtocol: Sendable {
-  typealias AXObject = AnyObject & Hashable & Sendable
-  associatedtype UIElement: AXObject
-  associatedtype UIElementValue: AXObject
-  associatedtype Observer: AXObject
-  associatedtype RunLoopSource: AXObject
+  associatedtype UIElement: Hashable & Sendable
+  associatedtype UIElementValue: Hashable & Sendable
+  associatedtype Observer: Hashable & Sendable
+  associatedtype RunLoopSource: Hashable & Sendable
 
   typealias ObserverCallback = (Observer, UIElement, CFString) -> Void
   typealias ObserverCallbackWithInfo = (Observer, UIElement, CFString, CFDictionary) -> Void
@@ -86,7 +85,7 @@ public protocol AXClientProtocol: Sendable {
 
   // Private APIs
   func _getWindow(_ axUiElement: UIElement, _ wid: inout CGWindowID) -> AXError
-  func _createElement(withRemoteToken remoteToken: CFData) -> Unmanaged<UIElement>?
+  func _createElement(withRemoteToken remoteToken: CFData) -> UIElement?
 }
 
 extension AXClientProtocol {
@@ -576,19 +575,19 @@ extension AXClientProtocol {
     switch value {
     case var value as CFRange:
       guard let rangeValue = createAXValue(.cfRange, &value) else { break }
-      return rangeValue
+      return rangeValue as AnyObject
 
     case var value as CGPoint:
       guard let pointValue = createAXValue(.cgPoint, &value) else { break }
-      return pointValue
+      return pointValue as AnyObject
 
     case var value as CGRect:
       guard let rectValue = createAXValue(.cgRect, &value) else { break }
-      return rectValue
+      return rectValue as AnyObject
 
     case var value as CGSize:
       guard let sizeValue = createAXValue(.cgSize, &value) else { break }
-      return sizeValue
+      return sizeValue as AnyObject
 
     default:
       break

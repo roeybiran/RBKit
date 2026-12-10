@@ -51,6 +51,18 @@ Watch it with:
 log stream --level debug --predicate 'subsystem == "com.roeybiran.RBKit"'
 ```
 
+## Clients with opaque CF handles
+
+Clients that hand out opaque system objects (`CFMachPort`, `CFRunLoopSource`, `AXUIElement`, `AXObserver`, `TISInputSource`, …) all follow one shape, in `Sources/RBKit/Dependencies/<Name>Client/`:
+
+- **`<Name>ClientProtocol`**: `Sendable`. Each handle is an `associatedtype` constrained to `Hashable & Sendable`, never `AnyObject`. Feature code is generic over the client, so it only knows a handle is `Hashable`: it can't hold one weakly or compare it with `===`. Those behave differently for CF objects than for mocks, and the compiler now rejects them.
+- **`<Name>ClientLive`**: a `struct` whose handle typealiases are the real CF types. It forwards each call to the system API and is the only place that deals with `Unmanaged` ownership and bridging casts.
+- **`<Name>ClientMock`**: a `final class` with one `public nonisolated(unsafe) var _method` closure per method, each with a harmless default.
+- **Handle mocks** (`MachPortMock`, `RunLoopSourceMock`, `UIElementMock`, `ObserverMock`, `UIElementValueMock`, `TextInputSourceMock`): `public final class …: Hashable, Sendable` with an `id`, equal when their `id`s are equal.
+- **`<Name>ClientKey`**: `liveValue` is the live client, `testValue` the mock.
+
+In Live and Mock, a concrete handle type appears only on its `typealias` line; signatures and closure types use the associated type's name (`MachPort`, `RunLoopSource`, …).
+
 ## AXKit
 
 ### Testability

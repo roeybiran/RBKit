@@ -1,4 +1,4 @@
-import CoreFoundation
+@preconcurrency import CoreFoundation
 
 public final class CFRunLoopClientMock: CFRunLoopClientProtocol {
 

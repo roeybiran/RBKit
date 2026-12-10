@@ -13,41 +13,36 @@ public final class TextInputSourcesClientMock: TextInputSourcesClientProtocol {
 
   public typealias InputSourceRef = TextInputSourceMock
 
-  public nonisolated(unsafe) var TISGetInputSourcePropertyHandler: @Sendable (
-    _ inputSource: TextInputSourceMock,
+  public nonisolated(unsafe) var _TISGetInputSourceProperty: (
+    _ inputSource: InputSourceRef,
     _ propertyKey: CFString,
   ) -> UnsafeMutableRawPointer? = { _, _ in nil }
-  public nonisolated(unsafe) var TISCreateInputSourceListHandler: @Sendable (
+
+  public nonisolated(unsafe) var _TISCreateInputSourceList: (
     _ properties: CFDictionary,
     _ includeAllInstalled: Bool,
-  ) -> Unmanaged<CFArray>? = { _, _ in
-    Unmanaged.passRetained([] as CFArray)
-  }
+  ) -> [InputSourceRef] = { _, _ in [] }
 
-  public nonisolated(unsafe) var TISCopyCurrentKeyboardInputSourceHandler: @Sendable () -> Unmanaged<TextInputSourceMock>? = {
-    nil
-  }
+  public nonisolated(unsafe) var _TISCopyCurrentKeyboardInputSource: () -> InputSourceRef? = { nil }
 
-  public nonisolated(unsafe) var TISSelectInputSourceHandler: @Sendable (_ inputSource: TextInputSourceMock) -> OSStatus = {
-    _ in noErr
-  }
+  public nonisolated(unsafe) var _TISSelectInputSource: (_ inputSource: InputSourceRef) -> OSStatus = { _ in noErr }
 
   public func TISGetInputSourceProperty(
-    _ inputSource: TextInputSourceMock,
+    _ inputSource: InputSourceRef,
     _ propertyKey: CFString,
   ) -> UnsafeMutableRawPointer? {
-    TISGetInputSourcePropertyHandler(inputSource, propertyKey)
+    _TISGetInputSourceProperty(inputSource, propertyKey)
   }
 
-  public func TISCreateInputSourceList(_ properties: CFDictionary, _ includeAllInstalled: Bool) -> Unmanaged<CFArray>? {
-    TISCreateInputSourceListHandler(properties, includeAllInstalled)
+  public func TISCreateInputSourceList(_ properties: CFDictionary, _ includeAllInstalled: Bool) -> [InputSourceRef] {
+    _TISCreateInputSourceList(properties, includeAllInstalled)
   }
 
-  public func TISCopyCurrentKeyboardInputSource() -> Unmanaged<TextInputSourceMock>? {
-    TISCopyCurrentKeyboardInputSourceHandler()
+  public func TISCopyCurrentKeyboardInputSource() -> InputSourceRef? {
+    _TISCopyCurrentKeyboardInputSource()
   }
 
-  public func TISSelectInputSource(_ inputSource: TextInputSourceMock) -> OSStatus {
-    TISSelectInputSourceHandler(inputSource)
+  public func TISSelectInputSource(_ inputSource: InputSourceRef) -> OSStatus {
+    _TISSelectInputSource(inputSource)
   }
 }

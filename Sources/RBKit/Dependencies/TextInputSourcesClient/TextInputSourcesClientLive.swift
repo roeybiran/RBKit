@@ -14,21 +14,21 @@ public struct TextInputSourcesClientLive: TextInputSourcesClientProtocol {
   public typealias InputSourceRef = TISInputSource
 
   public func TISGetInputSourceProperty(
-    _ inputSource: TISInputSource,
+    _ inputSource: InputSourceRef,
     _ propertyKey: CFString,
   ) -> UnsafeMutableRawPointer? {
     Carbon.TISGetInputSourceProperty(inputSource, propertyKey)
   }
 
-  public func TISCreateInputSourceList(_ properties: CFDictionary, _ includeAllInstalled: Bool) -> Unmanaged<CFArray>? {
-    Carbon.TISCreateInputSourceList(properties, includeAllInstalled)
+  public func TISCreateInputSourceList(_ properties: CFDictionary, _ includeAllInstalled: Bool) -> [InputSourceRef] {
+    Carbon.TISCreateInputSourceList(properties, includeAllInstalled)?.takeRetainedValue() as? [InputSourceRef] ?? []
   }
 
-  public func TISCopyCurrentKeyboardInputSource() -> Unmanaged<TISInputSource>? {
-    Carbon.TISCopyCurrentKeyboardInputSource()
+  public func TISCopyCurrentKeyboardInputSource() -> InputSourceRef? {
+    Carbon.TISCopyCurrentKeyboardInputSource()?.takeRetainedValue()
   }
 
-  public func TISSelectInputSource(_ inputSource: TISInputSource) -> OSStatus {
+  public func TISSelectInputSource(_ inputSource: InputSourceRef) -> OSStatus {
     Carbon.TISSelectInputSource(inputSource)
   }
 }

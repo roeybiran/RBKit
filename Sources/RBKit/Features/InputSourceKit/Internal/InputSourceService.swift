@@ -66,10 +66,7 @@ final class InputSourceService<Client: TextInputSourcesClientProtocol> {
     }
 
     let currentInputSourceID: InputSource.ID? =
-      if
-        let currentInputSourceRef = textInputSourcesClient.TISCopyCurrentKeyboardInputSource()?
-          .takeRetainedValue()
-      {
+      if let currentInputSourceRef = textInputSourcesClient.TISCopyCurrentKeyboardInputSource() {
         getInputSourceID(ref: currentInputSourceRef)
       } else {
         nil
@@ -116,9 +113,7 @@ final class InputSourceService<Client: TextInputSourcesClientProtocol> {
       kTISPropertyInputSourceCategory: kTISCategoryKeyboardInputSource,
     ]
     let includeAllInstalled = false
-    let inputSourceRefs = textInputSourcesClient
-      .TISCreateInputSourceList(properties as CFDictionary, includeAllInstalled)?
-      .takeRetainedValue() as? [Client.InputSourceRef] ?? []
+    let inputSourceRefs = textInputSourcesClient.TISCreateInputSourceList(properties as CFDictionary, includeAllInstalled)
 
     inputSourceList = inputSourceRefs.reduce(into: InputSourceList()) { list, inputSourceRef in
       guard

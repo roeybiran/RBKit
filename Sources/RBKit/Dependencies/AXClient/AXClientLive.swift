@@ -187,8 +187,8 @@ public struct AXClientLive: AXClientProtocol {
     _AXUIElementGetWindow(axUiElement, &wid)
   }
 
-  public func _createElement(withRemoteToken remoteToken: CFData) -> Unmanaged<UIElement>? {
-    _AXUIElementCreateWithRemoteToken(remoteToken)
+  public func _createElement(withRemoteToken remoteToken: CFData) -> UIElement? {
+    _AXUIElementCreateWithRemoteToken(remoteToken)?.takeRetainedValue()
   }
 }
 

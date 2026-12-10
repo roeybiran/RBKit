@@ -230,7 +230,7 @@ struct EventTapManagerTests {
     // Set up first tap
     cgEventMock._createEventTap = { _, _, _, _, _ in mockMachPort }
     cfMachPortMock._createRunLoopSource = { _, _ in mockRunLoopSource }
-    cfRunLoopMock._addSource = { (_: CFRunLoop, _: RunLoopSourceMock, _: CFRunLoopMode) in }
+    cfRunLoopMock._addSource = { _, _, _ in }
 
     await sut.add(id: "test", eventsOfInterest: [.keyDown]) { _, _ in nil }
 
@@ -247,7 +247,7 @@ struct EventTapManagerTests {
       createRunLoopSourceCallCount += 1
       return mockRunLoopSource
     }
-    cfRunLoopMock._addSource = { (_: CFRunLoop, _: RunLoopSourceMock, _: CFRunLoopMode) in
+    cfRunLoopMock._addSource = { _, _, _ in
       addCallCount += 1
     }
 
@@ -270,7 +270,7 @@ struct EventTapManagerTests {
 
     cgEventMock._createEventTap = { _, _, _, _, _ in mockMachPort }
     cfMachPortMock._createRunLoopSource = { _, _ in mockRunLoopSource }
-    cfMachPortMock._invalidate = { (_: MachPortMock) in }
+    cfMachPortMock._invalidate = { _ in }
     cfRunLoopMock._getCurrent = { currentRunLoop }
     cfRunLoopMock._removeSource = { runLoop, source, mode in
       #expect(source === mockRunLoopSource)
@@ -298,7 +298,7 @@ struct EventTapManagerTests {
       #expect(machPort === mockMachPort)
       invalidateCalls += 1
     }
-    cfRunLoopMock._removeSource = { (_: CFRunLoop, _: RunLoopSourceMock, _: CFRunLoopMode) in }
+    cfRunLoopMock._removeSource = { _, _, _ in }
 
     await sut.add(id: "test", eventsOfInterest: [.keyDown]) { _, _ in nil }
     await sut.remove(id: "test")
@@ -316,8 +316,8 @@ struct EventTapManagerTests {
 
     cgEventMock._createEventTap = { _, _, _, _, _ in mockMachPort }
     cfMachPortMock._createRunLoopSource = { _, _ in mockRunLoopSource }
-    cfMachPortMock._invalidate = { (_: MachPortMock) in invalidateCalls += 1 }
-    cfRunLoopMock._removeSource = { (_: CFRunLoop, _: RunLoopSourceMock, _: CFRunLoopMode) in removeCalls += 1 }
+    cfMachPortMock._invalidate = { _ in invalidateCalls += 1 }
+    cfRunLoopMock._removeSource = { _, _, _ in removeCalls += 1 }
 
     await sut.add(id: "test", eventsOfInterest: [.keyDown]) { _, _ in nil }
     await sut.remove(id: "test")
@@ -345,34 +345,6 @@ struct EventTapManagerTests {
     await sut.setIsEnabled(id: "test", true)
 
     #expect(setEnabledCalls == 1)
-  }
-
-  @Test
-  func `Works with a real CFMachPort without forming a weak reference`() async throws {
-    let createdPort = CFMachPortCreate(nil, { _, _, _, _ in }, nil, nil)
-    let realMachPort = try #require(createdPort)
-    defer { CFMachPortInvalidate(realMachPort) }
-    let cgEventStub = RealMachPortCGEventStub(machPort: realMachPort)
-    let cfMachPortStub = RealMachPortCFMachPortStub(runLoopSource: RunLoopSourceMock(id: "RUN_LOOP_SOURCE"))
-    let cfRunLoopMock = CFRunLoopClientMock()
-    let sut = EventTapManager(
-      cgEventClient: cgEventStub,
-      cfMachPortClient: cfMachPortStub,
-      cfRunLoopClient: cfRunLoopMock,
-    )
-
-    await sut.add(id: "real", eventsOfInterest: [.keyDown]) { _, event in event }
-
-    let box = Unmanaged<BoxedEventHandler>
-      .fromOpaque(try #require(cgEventStub.userInfo))
-      .takeUnretainedValue()
-    let proxy = unsafeBitCast(0, to: CGEventTapProxy.self)
-    let originalEvent = try #require(CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: true))
-    let returned = box.eventHandler(proxy, .tapDisabledByTimeout, originalEvent)?.takeUnretainedValue()
-
-    #expect(cgEventStub.setEnabledCalls == [true])
-    #expect(returned === originalEvent)
-    await sut.remove(id: "real")
   }
 
   @Test
@@ -430,61 +402,4 @@ func makeMockManager() -> (
     cfRunLoopClient: cfRunLoopMock,
   )
   return (cgEventMock, cfMachPortMock, cfRunLoopMock, manager)
-}
-
-// MARK: - RealMachPortCGEventStub
-
-private final class RealMachPortCGEventStub: CGEventClientProtocol {
-
-  // MARK: Lifecycle
-
-  init(machPort: CFMachPort) {
-    self.machPort = machPort
-  }
-
-  // MARK: Internal
-
-  typealias MachPort = CFMachPort
-
-  let machPort: CFMachPort
-  var userInfo: UnsafeMutableRawPointer?
-  var setEnabledCalls = [Bool]()
-
-  func createEventTap(
-    tap _: CGEventTapLocation,
-    place _: CGEventTapPlacement,
-    options _: CGEventTapOptions,
-    eventsOfInterest _: CGEventMask,
-    userInfo: UnsafeMutableRawPointer?,
-  ) -> CFMachPort? {
-    self.userInfo = userInfo
-    return machPort
-  }
-
-  func getEnabled(tap _: CFMachPort) -> Bool {
-    true
-  }
-
-  func setEnabled(tap _: CFMachPort, isEnabled: Bool) {
-    setEnabledCalls.append(isEnabled)
-  }
-
-  func post(event _: CGEvent, tap _: CGEventTapLocation) { }
-
-  func postToPid(event _: CGEvent, pid _: pid_t) { }
-}
-
-// MARK: - RealMachPortCFMachPortStub
-
-private struct RealMachPortCFMachPortStub: CFMachPortClientProtocol {
-  typealias MachPort = CFMachPort
-  typealias RunLoopSource = RunLoopSourceMock
-
-  let runLoopSource: RunLoopSourceMock
-
-  func invalidate(machPort _: CFMachPort) { }
-
-  func createRunLoopSource(port _: CFMachPort, order _: CFIndex) -> RunLoopSourceMock {
-    runLoopSource
-  }
 }

@@ -1,4 +1,6 @@
 import Carbon
+import Dependencies
+import Foundation
 import RBKit
 import Testing
 
@@ -365,6 +367,45 @@ struct EventTapManagerTests {
     #expect(cgEventStub.setEnabledCalls == [true])
     #expect(returned === originalEvent)
     await sut.remove(id: "real")
+  }
+
+  @Test
+  func `Retries installing pending tap when accessibility notification fires`() async throws {
+    let center = NotificationCenter()
+    let notificationName = Notification.Name("com.apple.accessibility.api")
+    let (cgEventMock, cfMachPortMock, cfRunLoopMock, sut) = withDependencies {
+      $0.distributedNotificationCenterClient.notifications = { named in
+        #expect(named == notificationName)
+        return center.notifications(named: named)
+      }
+    } operation: {
+      makeMockManager()
+    }
+
+    var shouldFail = true
+    var addSourceCalls = 0
+    cgEventMock._createEventTap = { _, _, _, _, _ in
+      shouldFail ? nil : MachPortMock(id: "PENDING_TAP")
+    }
+    cfMachPortMock._createRunLoopSource = { _, _ in RunLoopSourceMock(id: "PENDING_SOURCE") }
+    cfRunLoopMock._addSource = { _, _, _ in addSourceCalls += 1 }
+
+    await sut.add(id: "pending", eventsOfInterest: [.rightMouseDown]) { _, event in event }
+    #expect(await sut.activeTaps["pending"] == nil)
+    #expect(await sut.pendingTaps["pending"] != nil)
+
+    // Allow the observer task to subscribe before posting
+    try await Task.sleep(for: .milliseconds(20))
+
+    shouldFail = false
+    center.post(name: notificationName, object: nil)
+    try await Task.sleep(for: .milliseconds(30))
+
+    #expect(await sut.activeTaps["pending"] != nil)
+    #expect(await sut.pendingTaps["pending"] == nil)
+    #expect(addSourceCalls == 1)
+
+    await sut.remove(id: "pending")
   }
 
   @Test

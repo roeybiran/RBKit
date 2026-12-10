@@ -20,43 +20,57 @@ extension UnicodeUtilitiesClient: DependencyKey {
   public static let liveValue = Self(
     translate: { keyCode in
       guard
-        let source = TISCopyCurrentASCIICapableKeyboardLayoutInputSource()?.takeRetainedValue(),
-        let layoutDataPointer = TISGetInputSourceProperty(
-          source,
-          kTISPropertyUnicodeKeyLayoutData,
-        )
+        let source = TISCopyCurrentASCIICapableKeyboardLayoutInputSource()?.takeRetainedValue()
       else {
         return nil
       }
 
-      let layoutData = unsafeBitCast(layoutDataPointer, to: CFData.self)
-      let keyLayout = unsafeBitCast(
-        CFDataGetBytePtr(layoutData),
-        to: UnsafePointer<UCKeyboardLayout>.self,
-      )
-      var deadKeyState: UInt32 = 0
-      let maxLength = 4
-      var length = 0
-      var characters = [UniChar](repeating: 0, count: maxLength)
+      let layoutData: CFData? = withExtendedLifetime(source) {
+        guard
+          let layoutDataPointer = TISGetInputSourceProperty(
+            source,
+            kTISPropertyUnicodeKeyLayoutData,
+          )
+        else {
+          return nil
+        }
+        return Unmanaged<CFData>.fromOpaque(layoutDataPointer).takeUnretainedValue()
+      }
 
-      let result = UCKeyTranslate(
-        keyLayout,
-        UInt16(keyCode),
-        UInt16(kUCKeyActionDisplay),
-        0,
-        UInt32(LMGetKbdType()),
-        OptionBits(kUCKeyTranslateNoDeadKeysBit),
-        &deadKeyState,
-        maxLength,
-        &length,
-        &characters,
-      )
-
-      guard result == noErr else {
+      guard let layoutData else {
         return nil
       }
 
-      return String(utf16CodeUnits: characters, count: length)
+      return withExtendedLifetime(layoutData) {
+        guard let bytePtr = CFDataGetBytePtr(layoutData) else {
+          return nil
+        }
+
+        let keyLayout = UnsafeRawPointer(bytePtr).assumingMemoryBound(to: UCKeyboardLayout.self)
+        var deadKeyState: UInt32 = 0
+        let maxLength = 4
+        var length = 0
+        var characters = [UniChar](repeating: 0, count: maxLength)
+
+        let result = UCKeyTranslate(
+          keyLayout,
+          UInt16(keyCode),
+          UInt16(kUCKeyActionDisplay),
+          0,
+          UInt32(LMGetKbdType()),
+          OptionBits(kUCKeyTranslateNoDeadKeysBit),
+          &deadKeyState,
+          maxLength,
+          &length,
+          &characters,
+        )
+
+        guard result == noErr else {
+          return nil
+        }
+
+        return String(utf16CodeUnits: characters, count: length)
+      }
     }
   )
 

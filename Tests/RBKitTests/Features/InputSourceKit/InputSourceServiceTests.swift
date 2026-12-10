@@ -474,15 +474,15 @@ struct InputSourceServiceTests {
     let sourceRefA = TextInputSourceMock()
     let sourceRefB = TextInputSourceMock()
     let currentSourceRef = TextInputSourceMock()
-    let sourceIDByRef: [ObjectIdentifier: String] = [
-      ObjectIdentifier(sourceRefA): sourceA.id,
-      ObjectIdentifier(sourceRefB): sourceB.id,
-      ObjectIdentifier(currentSourceRef): "missing",
+    let sourceIDByRef: [ObjectIdentifier: NSString] = [
+      ObjectIdentifier(sourceRefA): sourceA.id as NSString,
+      ObjectIdentifier(sourceRefB): sourceB.id as NSString,
+      ObjectIdentifier(currentSourceRef): "missing" as NSString,
     ]
-    let sourceNameByRef: [ObjectIdentifier: String] = [
-      ObjectIdentifier(sourceRefA): sourceA.name,
-      ObjectIdentifier(sourceRefB): sourceB.name,
-      ObjectIdentifier(currentSourceRef): "Missing",
+    let sourceNameByRef: [ObjectIdentifier: NSString] = [
+      ObjectIdentifier(sourceRefA): sourceA.name as NSString,
+      ObjectIdentifier(sourceRefB): sourceB.name as NSString,
+      ObjectIdentifier(currentSourceRef): "Missing" as NSString,
     ]
 
     let textInputSourcesClient = TextInputSourcesClientMock()
@@ -497,13 +497,13 @@ struct InputSourceServiceTests {
         propertyKey == kTISPropertyInputSourceID,
         let sourceID = sourceIDByRef[ObjectIdentifier(inputSource)]
       {
-        return UnsafeMutableRawPointer(Unmanaged.passUnretained(sourceID as NSString).toOpaque())
+        return UnsafeMutableRawPointer(Unmanaged.passUnretained(sourceID).toOpaque())
       }
       if
         propertyKey == kTISPropertyLocalizedName,
         let sourceName = sourceNameByRef[ObjectIdentifier(inputSource)]
       {
-        return UnsafeMutableRawPointer(Unmanaged.passUnretained(sourceName as NSString).toOpaque())
+        return UnsafeMutableRawPointer(Unmanaged.passUnretained(sourceName).toOpaque())
       }
       return nil
     }
@@ -511,7 +511,7 @@ struct InputSourceServiceTests {
     nonisolated(unsafe) var selectedSourceIDs = [String]()
     textInputSourcesClient.TISSelectInputSourceHandler = { inputSource in
       if let sourceID = sourceIDByRef[ObjectIdentifier(inputSource)] {
-        selectedSourceIDs.append(sourceID)
+        selectedSourceIDs.append(sourceID as String)
       }
       return noErr
     }

@@ -170,10 +170,13 @@ struct PathWatcherTests {
     nonisolated(unsafe) var setDispatchQueueQueue: DispatchQueue?
     nonisolated(unsafe) var startCalled = false
     nonisolated(unsafe) var stopCalled = false
+    nonisolated(unsafe) var invalidateCalled = false
+    nonisolated(unsafe) var releaseCalled = false
 
     try await withDependencies {
       $0.fsEventStreamClient.create = {
         _, callback, context, paths, sinceWhen, latency, flags in
+        _ = context.pointee.retain?(context.pointee.info)
         capturedCallback = callback
         capturedContext = context.pointee
         capturedPaths = paths
@@ -184,7 +187,9 @@ struct PathWatcherTests {
       }
       $0.fsEventStreamClient.setDispatchQueue = { _, queue in
         setDispatchQueueCalled = true
-        setDispatchQueueQueue = queue
+        if let queue {
+          setDispatchQueueQueue = queue
+        }
       }
       $0.fsEventStreamClient.start = { _ in
         startCalled = true
@@ -192,6 +197,13 @@ struct PathWatcherTests {
       }
       $0.fsEventStreamClient.stop = { _ in
         stopCalled = true
+      }
+      $0.fsEventStreamClient.invalidate = { _ in
+        invalidateCalled = true
+      }
+      $0.fsEventStreamClient.release = { _ in
+        releaseCalled = true
+        capturedContext?.release?(capturedContext?.info)
       }
       $0.pathWatcherClient = PathWatcherClient.liveValue
     } operation: {
@@ -230,17 +242,19 @@ struct PathWatcherTests {
         ]
         let eventIds: [FSEventStreamEventId] = [1]
 
-        eventFlags.withUnsafeBufferPointer { flagsPtr in
-          eventIds.withUnsafeBufferPointer { idsPtr in
-            guard let mockStreamRef = OpaquePointer(bitPattern: 1) else { return }
-            callback(
-              mockStreamRef,
-              context.info,
-              1,
-              Unmanaged.passUnretained(eventPaths).toOpaque(),
-              flagsPtr.baseAddress!,
-              idsPtr.baseAddress!,
-            )
+        withExtendedLifetime(eventPaths) {
+          eventFlags.withUnsafeBufferPointer { flagsPtr in
+            eventIds.withUnsafeBufferPointer { idsPtr in
+              guard let mockStreamRef = OpaquePointer(bitPattern: 1) else { return }
+              callback(
+                mockStreamRef,
+                context.info,
+                1,
+                Unmanaged.passUnretained(eventPaths).toOpaque(),
+                flagsPtr.baseAddress!,
+                idsPtr.baseAddress!,
+              )
+            }
           }
         }
       }
@@ -259,6 +273,8 @@ struct PathWatcherTests {
       #expect(setDispatchQueueQueue != nil)
       #expect(startCalled)
       #expect(stopCalled)
+      #expect(invalidateCalled)
+      #expect(releaseCalled)
     }
   }
 
@@ -298,6 +314,9 @@ struct PathWatcherTests {
 
   @Test
   func `events, with stream start failure, should throw streamStartFailed`() async {
+    nonisolated(unsafe) var invalidateCalled = false
+    nonisolated(unsafe) var releaseCalled = false
+
     await withDependencies {
       $0.fsEventStreamClient.create = { _, _, _, _, _, _, _ in
         // Return a mock pointer
@@ -305,6 +324,8 @@ struct PathWatcherTests {
       }
       $0.fsEventStreamClient.setDispatchQueue = { _, _ in }
       $0.fsEventStreamClient.start = { _ in false }
+      $0.fsEventStreamClient.invalidate = { _ in invalidateCalled = true }
+      $0.fsEventStreamClient.release = { _ in releaseCalled = true }
       $0.pathWatcherClient = PathWatcherClient.liveValue
     } operation: {
       @Dependency(\.pathWatcherClient) var client
@@ -332,12 +353,16 @@ struct PathWatcherTests {
 
       #expect(didThrow)
       #expect(thrownError == .streamStartFailed)
+      #expect(invalidateCalled)
+      #expect(releaseCalled)
     }
   }
 
   @Test
   func `events, when cancelled, should call stop`() async throws {
     nonisolated(unsafe) var stopCalled = false
+    nonisolated(unsafe) var invalidateCalled = false
+    nonisolated(unsafe) var releaseCalled = false
     nonisolated(unsafe) var mockRef: FSEventStreamRef?
 
     try await withDependencies {
@@ -350,6 +375,16 @@ struct PathWatcherTests {
       $0.fsEventStreamClient.stop = { ref in
         if ref == mockRef {
           stopCalled = true
+        }
+      }
+      $0.fsEventStreamClient.invalidate = { ref in
+        if ref == mockRef {
+          invalidateCalled = true
+        }
+      }
+      $0.fsEventStreamClient.release = { ref in
+        if ref == mockRef {
+          releaseCalled = true
         }
       }
       $0.pathWatcherClient = PathWatcherClient.liveValue
@@ -372,6 +407,8 @@ struct PathWatcherTests {
       try await Task.sleep(for: .milliseconds(50))
 
       #expect(stopCalled)
+      #expect(invalidateCalled)
+      #expect(releaseCalled)
     }
   }
 
@@ -385,10 +422,14 @@ struct PathWatcherTests {
         OpaquePointer(bitPattern: 1)
       }
       $0.fsEventStreamClient.setDispatchQueue = { _, queue in
-        capturedQueue = queue
+        if let queue {
+          capturedQueue = queue
+        }
       }
       $0.fsEventStreamClient.start = { _ in true }
       $0.fsEventStreamClient.stop = { _ in }
+      $0.fsEventStreamClient.invalidate = { _ in }
+      $0.fsEventStreamClient.release = { _ in }
       $0.pathWatcherClient = PathWatcherClient.liveValue
     } operation: {
       @Dependency(\.pathWatcherClient) var client
@@ -424,6 +465,8 @@ struct PathWatcherTests {
       $0.fsEventStreamClient.setDispatchQueue = { _, _ in }
       $0.fsEventStreamClient.start = { _ in true }
       $0.fsEventStreamClient.stop = { _ in }
+      $0.fsEventStreamClient.invalidate = { _ in }
+      $0.fsEventStreamClient.release = { _ in }
       $0.pathWatcherClient = PathWatcherClient.liveValue
     } operation: {
       @Dependency(\.pathWatcherClient) var client
@@ -459,6 +502,8 @@ struct PathWatcherTests {
       $0.fsEventStreamClient.setDispatchQueue = { _, _ in }
       $0.fsEventStreamClient.start = { _ in true }
       $0.fsEventStreamClient.stop = { _ in }
+      $0.fsEventStreamClient.invalidate = { _ in }
+      $0.fsEventStreamClient.release = { _ in }
       $0.pathWatcherClient = PathWatcherClient.liveValue
     } operation: {
       @Dependency(\.pathWatcherClient) var client

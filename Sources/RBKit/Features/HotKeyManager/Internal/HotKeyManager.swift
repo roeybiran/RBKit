@@ -8,6 +8,14 @@ import Foundation
 @MainActor
 final class HotKeyManager {
 
+  // MARK: Lifecycle
+
+  isolated deinit {
+    if let eventHandlerRef {
+      _ = removeEventHandler?(eventHandlerRef)
+    }
+  }
+
   // MARK: Internal
 
   typealias HotKeyHandler = (_ event: EventType) -> Void
@@ -38,8 +46,9 @@ final class HotKeyManager {
     if eventHandlerRef != nil { return }
     guard let eventTargetRef = carbonEventsCoreClient.getEventDispatcherTarget() else { return }
 
-    eventHandlerBox.callback = { [self] event in
-      handle(event: event)
+    eventHandlerBox.callback = { [weak self] event in
+      guard let self else { return OSStatus(eventNotHandledErr) }
+      return handle(event: event)
     }
     let (eventHandlerRef, status) = carbonEventsCoreClient.installEventHandler(
       eventTargetRef,
@@ -49,6 +58,7 @@ final class HotKeyManager {
     )
     if status == noErr {
       self.eventHandlerRef = eventHandlerRef
+      removeEventHandler = carbonEventsCoreClient.removeEventHandler
     }
   }
 
@@ -188,6 +198,7 @@ final class HotKeyManager {
   ]
 
   private let eventHandlerBox = BoxedHotKeyHandler()
+  private var removeEventHandler: (@Sendable (EventHandlerRef) -> OSStatus)?
 
   private func savedHotKeys() -> [HotKey.ID: HotKey] {
     (userDefaultsClient.dictionary(forKey: .DEFAULTS_ALL_HOT_KEYS_KEY) ?? [:])

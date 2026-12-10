@@ -24,7 +24,7 @@ actor EventTapManager<
   }
 
   deinit {
-    accessibilityObserverTask?.cancel()
+    retryTask?.cancel()
     let runLoopMode = CFRunLoopMode.commonModes as CFRunLoopMode
     for activeTap in activeTaps.values {
       cfRunLoopClient.removeSource(runLoop: activeTap.runLoop, source: activeTap.runLoopSource, mode: runLoopMode)
@@ -50,11 +50,11 @@ actor EventTapManager<
     var isEnabled = true
   }
 
-  @Dependency(\.distributedNotificationCenterClient) var distributedNotificationCenterClient
+  @Dependency(\.continuousClock) var continuousClock
 
   var activeTaps = [ID: ActiveTap]()
   var pendingTaps = [ID: PendingTap]()
-  var accessibilityObserverTask: Task<Void, Never>?
+  var retryTask: Task<Void, Never>?
 
   let cgEventClient: EventClient
   let cfMachPortClient: MachPortClient
@@ -81,13 +81,13 @@ actor EventTapManager<
         place: place,
         clientCallback: clientCallback,
       )
-      startObservingAccessibilityIfNeeded()
+      startRetryingPendingTapsIfNeeded()
     }
   }
 
   func remove(id: ID) {
     if pendingTaps.removeValue(forKey: id) != nil, pendingTaps.isEmpty {
-      stopObservingAccessibility()
+      stopRetryingPendingTaps()
     }
 
     guard let activeTap = activeTaps.removeValue(forKey: id) else { return }
@@ -112,8 +112,8 @@ actor EventTapManager<
 
   // MARK: Private
 
-  private static var accessibilityNotificationName: Notification.Name {
-    Notification.Name("com.apple.accessibility.api")
+  private static var retryInterval: Duration {
+    .seconds(1)
   }
 
   @discardableResult
@@ -164,20 +164,20 @@ actor EventTapManager<
     return true
   }
 
-  private func startObservingAccessibilityIfNeeded() {
-    guard accessibilityObserverTask == nil else { return }
-    let notifications = distributedNotificationCenterClient.notifications(Self.accessibilityNotificationName)
-    accessibilityObserverTask = Task { [weak self] in
-      for await _ in notifications {
+  private func startRetryingPendingTapsIfNeeded() {
+    guard retryTask == nil else { return }
+    let clock = continuousClock
+    retryTask = Task { [weak self] in
+      for await _ in clock.timer(interval: Self.retryInterval) {
         guard !Task.isCancelled, let self else { return }
         await retryPendingTaps()
       }
     }
   }
 
-  private func stopObservingAccessibility() {
-    accessibilityObserverTask?.cancel()
-    accessibilityObserverTask = nil
+  private func stopRetryingPendingTaps() {
+    retryTask?.cancel()
+    retryTask = nil
   }
 
   private func retryPendingTaps() {
@@ -195,7 +195,7 @@ actor EventTapManager<
     }
 
     if pendingTaps.isEmpty {
-      stopObservingAccessibility()
+      stopRetryingPendingTaps()
     }
   }
 

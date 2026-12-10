@@ -31,7 +31,12 @@ struct EventTapManagerTests {
 
   @Test
   func `Does nothing when event tap creation fails`() async {
-    let (cgEventMock, cfMachPortMock, cfRunLoopMock, sut) = makeMockManager()
+    let clock = TestClock()
+    let (cgEventMock, cfMachPortMock, cfRunLoopMock, sut) = withDependencies {
+      $0.continuousClock = clock
+    } operation: {
+      makeMockManager()
+    }
     var createRunLoopSourceCalls = 0
     var addCalls = 0
     cgEventMock._createEventTap = { _, _, _, _, _ in nil }
@@ -45,6 +50,7 @@ struct EventTapManagerTests {
 
     #expect(createRunLoopSourceCalls == 0)
     #expect(addCalls == 0)
+    await sut.remove(id: "test")
   }
 
   @Test
@@ -370,14 +376,10 @@ struct EventTapManagerTests {
   }
 
   @Test
-  func `Retries installing pending tap when accessibility notification fires`() async throws {
-    let center = NotificationCenter()
-    let notificationName = Notification.Name("com.apple.accessibility.api")
+  func `Retries installing pending tap on poll tick`() async {
+    let clock = TestClock()
     let (cgEventMock, cfMachPortMock, cfRunLoopMock, sut) = withDependencies {
-      $0.distributedNotificationCenterClient.notifications = { named in
-        #expect(named == notificationName)
-        return center.notifications(named: named)
-      }
+      $0.continuousClock = clock
     } operation: {
       makeMockManager()
     }
@@ -394,12 +396,8 @@ struct EventTapManagerTests {
     #expect(await sut.activeTaps["pending"] == nil)
     #expect(await sut.pendingTaps["pending"] != nil)
 
-    // Allow the observer task to subscribe before posting
-    try await Task.sleep(for: .milliseconds(20))
-
     shouldFail = false
-    center.post(name: notificationName, object: nil)
-    try await Task.sleep(for: .milliseconds(30))
+    await clock.advance(by: .seconds(1))
 
     #expect(await sut.activeTaps["pending"] != nil)
     #expect(await sut.pendingTaps["pending"] == nil)

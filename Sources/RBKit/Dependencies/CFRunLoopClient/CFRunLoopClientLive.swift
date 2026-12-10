@@ -25,7 +25,12 @@ public enum CFRunLoopClientLive {
   }
 
   public struct Main: CFRunLoopClientProtocol {
+
+    // MARK: Lifecycle
+
     public init() { }
+
+    // MARK: Public
 
     public typealias RunLoop = CFRunLoop
     public typealias RunLoopSource = CFRunLoopSource
@@ -35,11 +40,33 @@ public enum CFRunLoopClientLive {
     }
 
     public func addSource(runLoop: RunLoop, source: RunLoopSource, mode: CFRunLoopMode) {
-      CFRunLoopAddSource(runLoop, source, mode)
+      Self.onMainThread {
+        CFRunLoopAddSource(runLoop, source, mode)
+      }
     }
 
     public func removeSource(runLoop: RunLoop, source: RunLoopSource, mode: CFRunLoopMode) {
-      CFRunLoopRemoveSource(runLoop, source, mode)
+      Self.onMainThread {
+        CFRunLoopRemoveSource(runLoop, source, mode)
+      }
+    }
+
+    // MARK: Private
+
+    /// The main run loop's sources must only change on the main thread.
+    ///
+    /// `CFRunLoopAddSource` and `CFRunLoopRemoveSource` take the run loop's lock, but `CFCopyDescription` of a run loop
+    /// walks its sources without it. System frameworks describe the main run loop from the main thread (LaunchServices
+    /// does so when a `NSRunningApplication` key-value observer is removed and its debug log is being collected), so a
+    /// source removed and released from another thread at that moment is read after it was freed.
+    ///
+    /// Returning only once the change is made lets a caller release whatever owns the source right after removing it.
+    private static func onMainThread(_ body: @Sendable () -> Void) {
+      if Thread.isMainThread {
+        body()
+      } else {
+        DispatchQueue.main.sync(execute: body)
+      }
     }
   }
 

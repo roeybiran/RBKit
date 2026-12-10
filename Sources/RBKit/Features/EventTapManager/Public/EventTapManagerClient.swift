@@ -37,7 +37,10 @@ extension EventTapManagerClient: DependencyKey {
   static let manager = EventTapManager(
     cgEventClient: CGEventClientLive(),
     cfMachPortClient: CFMachPortClientLive(),
-    cfRunLoopClient: CFRunLoopClientLive.Main(),
+    cfRunLoopClient: CFRunLoopClientLive.Background(
+      name: "EventTapManager",
+      qualityOfService: .userInteractive,
+    ),
   )
 
 }

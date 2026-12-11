@@ -469,14 +469,6 @@ private final class RealMachPortCGEventStub: CGEventClientProtocol {
     setEnabledCalls.append(isEnabled)
   }
 
-  func flags(event _: CGEvent) -> CGEventFlags {
-    []
-  }
-
-  func getIntegerValue(event _: CGEvent, field _: CGEventField) -> Int64 {
-    0
-  }
-
   func post(event _: CGEvent, tap _: CGEventTapLocation) { }
 
   func postToPid(event _: CGEvent, pid _: pid_t) { }

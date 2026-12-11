@@ -22,10 +22,6 @@ public final class CGEventClientMock: CGEventClientProtocol {
 
   public var _setEnabled: (_ tap: MachPortMock, _ isEnabled: Bool) -> Void = { _, _ in }
 
-  public var _flags: @Sendable (_ event: CGEvent) -> CGEventFlags = { _ in [] }
-
-  public var _getIntegerValue: @Sendable (_ event: CGEvent, _ field: CGEventField) -> Int64 = { _, _ in 0 }
-
   public var _post: @Sendable (_ event: CGEvent, _ tap: CGEventTapLocation) -> Void = { _, _ in }
 
   public var _postToPid: @Sendable (_ event: CGEvent, _ pid: pid_t) -> Void = { _, _ in }
@@ -46,14 +42,6 @@ public final class CGEventClientMock: CGEventClientProtocol {
 
   public func setEnabled(tap: MachPortMock, isEnabled: Bool) {
     _setEnabled(tap, isEnabled)
-  }
-
-  public func flags(event: CGEvent) -> CGEventFlags {
-    _flags(event)
-  }
-
-  public func getIntegerValue(event: CGEvent, field: CGEventField) -> Int64 {
-    _getIntegerValue(event, field)
   }
 
   public func post(event: CGEvent, tap: CGEventTapLocation) {

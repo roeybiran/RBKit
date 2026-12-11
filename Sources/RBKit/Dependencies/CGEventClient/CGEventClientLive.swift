@@ -39,14 +39,6 @@ public struct CGEventClientLive: CGEventClientProtocol {
     CGEvent.tapEnable(tap: tap, enable: isEnabled)
   }
 
-  public func flags(event: CGEvent) -> CGEventFlags {
-    event.flags
-  }
-
-  public func getIntegerValue(event: CGEvent, field: CGEventField) -> Int64 {
-    event.getIntegerValueField(field)
-  }
-
   public func post(event: CGEvent, tap: CGEventTapLocation) {
     event.post(tap: tap)
   }

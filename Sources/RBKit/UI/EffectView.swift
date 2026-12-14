@@ -88,7 +88,8 @@ public final class EffectView: NSView {
   private func makeTranslucentEffectView(containing contentView: NSView) -> NSVisualEffectView {
     let effectView = NSVisualEffectView()
     effectView.blendingMode = .behindWindow
-    effectView.material = .underWindowBackground
+    effectView.material = .sidebar
+    effectView.state = .active
     effectView.addSubview(contentView)
     contentView.translatesAutoresizingMaskIntoConstraints = true
     contentView.autoresizingMask = [.width, .height]

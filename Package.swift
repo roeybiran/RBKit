@@ -18,9 +18,11 @@ let package = Package(
     ),
     // Opt-in libraries. Each pulls in third-party packages that the `RBKit` product never does.
     .library(name: "HotKeyRecorder", targets: ["HotKeyRecorder"]),
+    .library(name: "LicenseKit", targets: ["LicenseKit"]),
     .library(name: "PermissionsKit", targets: ["PermissionsKit"]),
     .library(name: "OnboardingKit", targets: ["OnboardingKit"]),
     .library(name: "RBAnalytics", targets: ["RBAnalytics"]),
+    .library(name: "RBMenuBarApp", targets: ["RBMenuBarApp"]),
     .library(name: "SparkleExtras", targets: ["SparkleExtras"]),
   ],
   dependencies: [
@@ -123,6 +125,42 @@ let package = Package(
     .testTarget(
       name: "SparkleExtrasTests",
       dependencies: ["SparkleExtras"],
+    ),
+    .target(
+      name: "LicenseKit",
+      dependencies: [
+        "RBKit",
+        .product(name: "Dependencies", package: "swift-dependencies"),
+        .product(name: "DependenciesMacros", package: "swift-dependencies"),
+        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+      ],
+    ),
+    .testTarget(
+      name: "LicenseKitTests",
+      dependencies: [
+        "LicenseKit",
+        .product(name: "DependenciesTestSupport", package: "swift-dependencies"),
+      ],
+    ),
+    .target(
+      name: "RBMenuBarApp",
+      dependencies: [
+        "RBKit",
+        "LicenseKit",
+        "OnboardingKit",
+        "PermissionsKit",
+        "RBAnalytics",
+        "SparkleExtras",
+        .product(name: "Dependencies", package: "swift-dependencies"),
+        .product(name: "DependenciesMacros", package: "swift-dependencies"),
+      ],
+    ),
+    .testTarget(
+      name: "RBMenuBarAppTests",
+      dependencies: [
+        "RBMenuBarApp",
+        .product(name: "Dependencies", package: "swift-dependencies"),
+      ],
     ),
   ],
   swiftLanguageModes: [.v5],

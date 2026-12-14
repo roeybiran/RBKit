@@ -28,9 +28,11 @@ These are separate products. Importing `RBKit` never compiles or links them or t
 | Product | Adds |
 |---|---|
 | `HotKeyRecorder` | ComposableArchitecture |
+| `LicenseKit` | ComposableArchitecture |
 | `PermissionsKit` | ComposableArchitecture |
 | `OnboardingKit` | ComposableArchitecture, PermissionsKit, RBAnalytics |
 | `RBAnalytics` | TelemetryDeck |
+| `RBMenuBarApp` | LicenseKit, OnboardingKit, PermissionsKit, RBAnalytics, SparkleExtras |
 | `SparkleExtras` | Sparkle |
 
 The `RBKitDemo` app (`RBKitDemo/RBKitDemo.xcodeproj`) has a page for each area.

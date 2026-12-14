@@ -68,8 +68,7 @@ struct InputSourceServiceTests {
     let textInputSourcesClient = TextInputSourcesClientMock()
     textInputSourcesClient._TISCreateInputSourceList = { _, _ in
       createInputSourceListCallCount += 1
-      let sourceRefs = installedSourceIDs.value.compactMap { sourceRefByID[$0] }
-      return sourceRefs
+      return installedSourceIDs.value.compactMap { sourceRefByID[$0] }
     }
     textInputSourcesClient._TISGetInputSourceProperty = { inputSource, propertyKey in
       if let propertyValue = propertiesBySourceRef[ObjectIdentifier(inputSource)]?[propertyKey] {
@@ -133,8 +132,7 @@ struct InputSourceServiceTests {
     let textInputSourcesClient = TextInputSourcesClientMock()
     textInputSourcesClient._TISCreateInputSourceList = { _, _ in
       createInputSourceListCallCount += 1
-      let sourceRefs = installedSourceIDs.compactMap { sourceRefByID[$0] }
-      return sourceRefs
+      return installedSourceIDs.compactMap { sourceRefByID[$0] }
     }
     textInputSourcesClient._TISGetInputSourceProperty = { inputSource, propertyKey in
       if let propertyValue = propertiesBySourceRef[ObjectIdentifier(inputSource)]?[propertyKey] {
@@ -197,8 +195,7 @@ struct InputSourceServiceTests {
 
     let textInputSourcesClient = TextInputSourcesClientMock()
     textInputSourcesClient._TISCreateInputSourceList = { _, _ in
-      let sourceRefs = installedSourceIDs.value.compactMap { sourceRefByID[$0] }
-      return sourceRefs
+      installedSourceIDs.value.compactMap { sourceRefByID[$0] }
     }
     textInputSourcesClient._TISGetInputSourceProperty = { inputSource, propertyKey in
       if let propertyValue = propertiesBySourceRef[ObjectIdentifier(inputSource)]?[propertyKey] {
@@ -582,8 +579,7 @@ struct InputSourceServiceTests {
     let textInputSourcesClient = TextInputSourcesClientMock()
     textInputSourcesClient._TISCreateInputSourceList = { _, _ in
       createInputSourceListCallCount += 1
-      let sourceRefs = installedSourceIDs.value.compactMap { sourceRefByID[$0] }
-      return sourceRefs
+      return installedSourceIDs.value.compactMap { sourceRefByID[$0] }
     }
     textInputSourcesClient._TISGetInputSourceProperty = { inputSource, propertyKey in
       if let propertyValue = propertiesBySourceRef[ObjectIdentifier(inputSource)]?[propertyKey] {
@@ -650,8 +646,7 @@ struct InputSourceServiceTests {
     let textInputSourcesClient = TextInputSourcesClientMock()
     textInputSourcesClient._TISCreateInputSourceList = { _, _ in
       createInputSourceListCallCount += 1
-      let sourceRefs = installedSourceIDs.value.compactMap { sourceRefByID[$0] }
-      return sourceRefs
+      return installedSourceIDs.value.compactMap { sourceRefByID[$0] }
     }
     textInputSourcesClient._TISCopyCurrentKeyboardInputSource = {
       if let sourceRef = sourceRefByID[sourceA.id] {

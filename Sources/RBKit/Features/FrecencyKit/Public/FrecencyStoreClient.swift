@@ -14,10 +14,10 @@ public struct FrecencyStoreClient<Key: FrecencyID>: Sendable {
 
 extension FrecencyStoreClient: DependencyKey {
   public static var liveValue: Self {
-    var store = FrecencyStore<Key>()
+    let store = LockIsolated(FrecencyStore<Key>())
     return .init(
-      add: { store.add($0) },
-      score: { store.score(for: $0) },
+      add: { item in store.withValue { $0.add(item) } },
+      score: { item in store.withValue { $0.score(for: item) } },
     )
   }
 

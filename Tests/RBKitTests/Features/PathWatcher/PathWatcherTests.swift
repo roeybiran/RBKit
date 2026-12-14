@@ -58,7 +58,8 @@ struct PathWatcherTests {
       }
       $0.pathWatcherClient = PathWatcherClient.liveValue
     } operation: {
-      @Dependency(\.pathWatcherClient) var client
+      @Dependency(\.pathWatcherClient) var pathWatcherClient
+      let client = pathWatcherClient
 
       let task = Task {
         do {
@@ -98,7 +99,8 @@ struct PathWatcherTests {
       }
       $0.pathWatcherClient = PathWatcherClient.liveValue
     } operation: {
-      @Dependency(\.pathWatcherClient) var client
+      @Dependency(\.pathWatcherClient) var pathWatcherClient
+      let client = pathWatcherClient
 
       let nonExistingPath = FilePath("/non/existing/path")
 
@@ -141,7 +143,8 @@ struct PathWatcherTests {
       }
       $0.pathWatcherClient = PathWatcherClient.liveValue
     } operation: {
-      @Dependency(\.pathWatcherClient) var client
+      @Dependency(\.pathWatcherClient) var pathWatcherClient
+      let client = pathWatcherClient
 
       let task = Task {
         let tempPath = FilePath(NSTemporaryDirectory())
@@ -207,7 +210,8 @@ struct PathWatcherTests {
       }
       $0.pathWatcherClient = PathWatcherClient.liveValue
     } operation: {
-      @Dependency(\.pathWatcherClient) var client
+      @Dependency(\.pathWatcherClient) var pathWatcherClient
+      let client = pathWatcherClient
 
       let paths = ["/tmp/test"]
       let task = Task {
@@ -284,7 +288,8 @@ struct PathWatcherTests {
       $0.fsEventStreamClient.create = { _, _, _, _, _, _, _ in nil }
       $0.pathWatcherClient = PathWatcherClient.liveValue
     } operation: {
-      @Dependency(\.pathWatcherClient) var client
+      @Dependency(\.pathWatcherClient) var pathWatcherClient
+      let client = pathWatcherClient
 
       var didThrow = false
       var thrownError: PathWatcherError?
@@ -328,7 +333,8 @@ struct PathWatcherTests {
       $0.fsEventStreamClient.release = { _ in releaseCalled = true }
       $0.pathWatcherClient = PathWatcherClient.liveValue
     } operation: {
-      @Dependency(\.pathWatcherClient) var client
+      @Dependency(\.pathWatcherClient) var pathWatcherClient
+      let client = pathWatcherClient
 
       var didThrow = false
       var thrownError: PathWatcherError?
@@ -389,7 +395,8 @@ struct PathWatcherTests {
       }
       $0.pathWatcherClient = PathWatcherClient.liveValue
     } operation: {
-      @Dependency(\.pathWatcherClient) var client
+      @Dependency(\.pathWatcherClient) var pathWatcherClient
+      let client = pathWatcherClient
 
       let task = Task {
         for try await _ in client.events(
@@ -432,7 +439,8 @@ struct PathWatcherTests {
       $0.fsEventStreamClient.release = { _ in }
       $0.pathWatcherClient = PathWatcherClient.liveValue
     } operation: {
-      @Dependency(\.pathWatcherClient) var client
+      @Dependency(\.pathWatcherClient) var pathWatcherClient
+      let client = pathWatcherClient
 
       let task = Task {
         for try await _ in client.events(
@@ -469,7 +477,8 @@ struct PathWatcherTests {
       $0.fsEventStreamClient.release = { _ in }
       $0.pathWatcherClient = PathWatcherClient.liveValue
     } operation: {
-      @Dependency(\.pathWatcherClient) var client
+      @Dependency(\.pathWatcherClient) var pathWatcherClient
+      let client = pathWatcherClient
 
       let task = Task {
         for try await _ in client.events(
@@ -506,7 +515,8 @@ struct PathWatcherTests {
       $0.fsEventStreamClient.release = { _ in }
       $0.pathWatcherClient = PathWatcherClient.liveValue
     } operation: {
-      @Dependency(\.pathWatcherClient) var client
+      @Dependency(\.pathWatcherClient) var pathWatcherClient
+      let client = pathWatcherClient
 
       let task = Task {
         for try await _ in client.events(

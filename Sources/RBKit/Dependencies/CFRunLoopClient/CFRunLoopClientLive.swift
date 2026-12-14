@@ -71,39 +71,73 @@ public enum CFRunLoopClientLive {
   }
 
   /// https://github.com/lwouis/alt-tab-macos/blob/master/src/util/BackgroundWork.swift
-  public final class Background: Thread {
+  public final class Background: Sendable {
 
     // MARK: Lifecycle
 
     public init(name: String, qualityOfService: QualityOfService = .userInitiated) {
-      super.init()
-      self.name = name
-      self.qualityOfService = qualityOfService
-      start()
-      ready.wait()
+      let thread = WorkerThread(name: name, qualityOfService: qualityOfService)
+      self.thread = thread
+      thread.start()
+      thread.ready.wait()
     }
 
     // MARK: Public
 
-    public override func main() {
-      runLoop = CFRunLoopGetCurrent()
-      addDummySourceToPreventRunLoopTermination()
-      ready.signal()
-      CFRunLoopRun()
+    public var isExecuting: Bool {
+      thread.isExecuting
+    }
+
+    public var name: String? {
+      thread.name
+    }
+
+    public var qualityOfService: QualityOfService {
+      thread.qualityOfService
+    }
+
+    // MARK: Fileprivate
+
+    fileprivate var runLoop: CFRunLoop? {
+      thread.runLoop
     }
 
     // MARK: Private
 
-    private let ready = DispatchSemaphore(value: 0)
-    private nonisolated(unsafe) var runLoop: CFRunLoop?
+    private final class WorkerThread: Thread {
 
-    private func addDummySourceToPreventRunLoopTermination() {
-      var context = CFRunLoopSourceContext()
-      context.perform = { _ in }
+      // MARK: Lifecycle
 
-      guard let source = CFRunLoopSourceCreate(nil, 0, &context) else { return }
-      CFRunLoopAddSource(runLoop, source, .commonModes)
+      init(name: String, qualityOfService: QualityOfService) {
+        super.init()
+        self.name = name
+        self.qualityOfService = qualityOfService
+      }
+
+      // MARK: Internal
+
+      let ready = DispatchSemaphore(value: 0)
+      nonisolated(unsafe) var runLoop: CFRunLoop?
+
+      override func main() {
+        runLoop = CFRunLoopGetCurrent()
+        addDummySourceToPreventRunLoopTermination()
+        ready.signal()
+        CFRunLoopRun()
+      }
+
+      // MARK: Private
+
+      private func addDummySourceToPreventRunLoopTermination() {
+        var context = CFRunLoopSourceContext()
+        context.perform = { _ in }
+
+        guard let source = CFRunLoopSourceCreate(nil, 0, &context) else { return }
+        CFRunLoopAddSource(runLoop, source, .commonModes)
+      }
     }
+
+    private nonisolated(unsafe) let thread: WorkerThread
 
   }
 

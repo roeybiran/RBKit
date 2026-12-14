@@ -908,6 +908,14 @@ struct HotKeyManagerTests {
   }
 }
 
-let mockEventDispatcherTarget = OpaquePointer(bitPattern: 0x1)
-let mockEventHandlerRef = OpaquePointer(bitPattern: 0x2)
-let mockEventHotKeyRef = OpaquePointer(bitPattern: 0x3)
+var mockEventDispatcherTarget: OpaquePointer? {
+  OpaquePointer(bitPattern: 0x1)
+}
+
+var mockEventHandlerRef: OpaquePointer? {
+  OpaquePointer(bitPattern: 0x2)
+}
+
+var mockEventHotKeyRef: OpaquePointer? {
+  OpaquePointer(bitPattern: 0x3)
+}

@@ -31,12 +31,12 @@ public struct FSEventStreamClient: Sendable {
 
 extension FSEventStreamClient: DependencyKey {
   public static let liveValue = Self(
-    create: { FSEventStreamCreate($0, $1, $2, $3, $4, $5, $6) },
-    setDispatchQueue: { FSEventStreamSetDispatchQueue($0, $1) },
-    start: { FSEventStreamStart($0) },
-    stop: { FSEventStreamStop($0) },
-    invalidate: { FSEventStreamInvalidate($0) },
-    release: { FSEventStreamRelease($0) },
+    create: FSEventStreamCreate,
+    setDispatchQueue: FSEventStreamSetDispatchQueue,
+    start: FSEventStreamStart,
+    stop: FSEventStreamStop,
+    invalidate: FSEventStreamInvalidate,
+    release: FSEventStreamRelease,
   )
 
   public static let testValue = Self()

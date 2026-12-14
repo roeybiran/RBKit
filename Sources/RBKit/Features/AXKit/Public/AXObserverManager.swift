@@ -15,7 +15,7 @@ public actor AXObserverManager<AXClient: AXClientProtocol, RunLoopClient: CFRunL
     self.runLoopClient = runLoopClient
   }
 
-  deinit {
+  isolated deinit {
     let runLoopMode = CFRunLoopMode.commonModes as CFRunLoopMode
     for observerData in observers.values {
       if let runLoop = observerData.runLoop, let source = observerData.runLoopSource {

@@ -1,4 +1,4 @@
-import AppKit
+@preconcurrency import AppKit
 import Dependencies
 import DependenciesMacros
 import Foundation
@@ -7,74 +7,44 @@ import Foundation
 /// "newValue and oldValue will only be non-nil if .new/.old is passed to observe(). In general, get the most up to date value by accessing it directly on the observed object instead."
 /// https://stackoverflow.com/questions/56427889/kvo-swift-newvalue-is-always-nil
 @MainActor
-struct AppWatcher {
+struct AppWatcher: Sendable {
 
   // MARK: Internal
 
   func events() -> AsyncStream<AppWatcherEvent> {
-    @Dependency(\.nsWorkspaceClient) var nsWorkspaceClient
+    @Dependency(\.nsWorkspaceClient) var workspaceClient
+    let nsWorkspaceClient = workspaceClient
     let (stream, continuation) = AsyncStream.makeStream(of: AppWatcherEvent.self)
 
     let task = Task { [self] in
-      var observedApps = Set<NSRunningApplication>()
+      let observedApps = ObservedApps()
 
       await withTaskGroup(of: Void.self) { workspaceTaskGroup in
         // MARK: - Running Applications
-        workspaceTaskGroup.addTask { @MainActor [self] in
-          await withTaskGroup(of: Void.self) { appTaskGroup in
-            for await potentiallyUnsafeApps in nsWorkspaceClient
-              .runningApplications(options: [.initial, .new])
-              .compactMap(\.newValue)
-            {
-              let batchOfSafeApps = potentiallyUnsafeApps.filter { isSafe($0) }
-              continuation.yield(.launched(batchOfSafeApps))
-
-              for safeApp in batchOfSafeApps {
-                debugLog(event: .launched, app: safeApp)
-                observedApps.insert(safeApp)
-                appTaskGroup.addTask { @MainActor [self] in
-                  do {
-                    try await observeRunningApplication(safeApp, continuation: continuation)
-                  } catch ObservationError.terminated {
-                    observedApps.remove(safeApp)
-                  } catch is CancellationError {
-                  } catch {
-                    assertionFailure("Unexpected AppWatcher observation error: \(error)")
-                  }
-                }
-              }
-            }
-          }
+        workspaceTaskGroup.addTask { [self] in
+          await observeRunningApplications(
+            nsWorkspaceClient: nsWorkspaceClient,
+            observedApps: observedApps,
+            continuation: continuation,
+          )
         }
 
         // MARK: - Frontmost Application
-        workspaceTaskGroup.addTask { @MainActor in
-          for await change in nsWorkspaceClient.frontmostApplication(options: [.initial, .old, .new]) {
-            if let deactivatedApp = change.oldValue ?? nil, observedApps.contains(deactivatedApp) {
-              debugLog(event: .deactivated, app: deactivatedApp)
-              continuation.yield(.deactivated(deactivatedApp))
-            }
-
-            if let activatedApp = change.newValue ?? nil, observedApps.contains(activatedApp) {
-              debugLog(event: .activated, app: activatedApp)
-              continuation.yield(.activated(activatedApp))
-            }
-          }
+        workspaceTaskGroup.addTask {
+          await Self.observeFrontmostApplication(
+            nsWorkspaceClient: nsWorkspaceClient,
+            observedApps: observedApps,
+            continuation: continuation,
+          )
         }
 
         // MARK: - Menu Bar Owning Application
-        workspaceTaskGroup.addTask { @MainActor in
-          for await change in nsWorkspaceClient.menuBarOwningApplication(options: [.initial, .old, .new]) {
-            if let disownedApp = change.oldValue ?? nil, observedApps.contains(disownedApp) {
-              debugLog(event: .disownedMenuBar, app: disownedApp)
-              continuation.yield(.disownedMenuBar(disownedApp))
-            }
-
-            if let owningApp = change.newValue ?? nil, observedApps.contains(owningApp) {
-              debugLog(event: .ownedMenuBar, app: owningApp)
-              continuation.yield(.ownedMenuBar(owningApp))
-            }
-          }
+        workspaceTaskGroup.addTask {
+          await Self.observeMenuBarOwningApplication(
+            nsWorkspaceClient: nsWorkspaceClient,
+            observedApps: observedApps,
+            continuation: continuation,
+          )
         }
       }
 
@@ -90,60 +60,191 @@ struct AppWatcher {
 
   // MARK: Private
 
+  @MainActor
+  private final class ObservedApps {
+    var set = Set<NSRunningApplication>()
+  }
+
   private enum ObservationError: Error {
     case terminated
+  }
+
+  private static func observeFrontmostApplication(
+    nsWorkspaceClient: NSWorkspaceClient,
+    observedApps: ObservedApps,
+    continuation: AsyncStream<AppWatcherEvent>.Continuation,
+  ) async {
+    for await change in nsWorkspaceClient.frontmostApplication(options: [.initial, .old, .new]) {
+      if let deactivatedApp = change.oldValue ?? nil, observedApps.set.contains(deactivatedApp) {
+        debugLog(event: .deactivated, app: deactivatedApp)
+        continuation.yield(.deactivated(deactivatedApp))
+      }
+
+      if let activatedApp = change.newValue ?? nil, observedApps.set.contains(activatedApp) {
+        debugLog(event: .activated, app: activatedApp)
+        continuation.yield(.activated(activatedApp))
+      }
+    }
+  }
+
+  private static func observeMenuBarOwningApplication(
+    nsWorkspaceClient: NSWorkspaceClient,
+    observedApps: ObservedApps,
+    continuation: AsyncStream<AppWatcherEvent>.Continuation,
+  ) async {
+    for await change in nsWorkspaceClient.menuBarOwningApplication(options: [.initial, .old, .new]) {
+      if let disownedApp = change.oldValue ?? nil, observedApps.set.contains(disownedApp) {
+        debugLog(event: .disownedMenuBar, app: disownedApp)
+        continuation.yield(.disownedMenuBar(disownedApp))
+      }
+
+      if let owningApp = change.newValue ?? nil, observedApps.set.contains(owningApp) {
+        debugLog(event: .ownedMenuBar, app: owningApp)
+        continuation.yield(.ownedMenuBar(owningApp))
+      }
+    }
+  }
+
+  private static func observeIsFinishedLaunching(
+    _ app: NSRunningApplication,
+    client: NSRunningApplicationClient,
+    continuation: AsyncStream<AppWatcherEvent>.Continuation,
+  ) async {
+    for await isFinishedLaunching in client
+      .boolChanges(app, \.isFinishedLaunching, [.initial, .new])
+      .compactMap(\.newValue)
+      .filter(\.self)
+    {
+      assert(isFinishedLaunching)
+      debugLog(event: .isFinishedLaunching(isFinishedLaunching), app: app)
+      continuation.yield(.didFinishedLaunching(app))
+    }
+  }
+
+  private static func observeActivationPolicy(
+    _ app: NSRunningApplication,
+    client: NSRunningApplicationClient,
+    continuation: AsyncStream<AppWatcherEvent>.Continuation,
+  ) async {
+    for await activationPolicy in client
+      .activationPolicyChanges(app, \.activationPolicy, [.new])
+      .compactMap(\.newValue)
+    {
+      debugLog(event: .activationPolicy(activationPolicy), app: app)
+      continuation.yield(.activationPolicyChanged(app))
+    }
+  }
+
+  private static func observeIsHidden(
+    _ app: NSRunningApplication,
+    client: NSRunningApplicationClient,
+    continuation: AsyncStream<AppWatcherEvent>.Continuation,
+  ) async {
+    for await isHidden in client
+      .boolChanges(app, \.isHidden, [.new])
+      .compactMap(\.newValue)
+    {
+      debugLog(event: .isHidden(isHidden), app: app)
+      continuation.yield(isHidden ? .hidden(app) : .unhidden(app))
+    }
+  }
+
+  private static func observeIsTerminated(
+    _ app: NSRunningApplication,
+    client: NSRunningApplicationClient,
+    continuation: AsyncStream<AppWatcherEvent>.Continuation,
+  ) async throws {
+    for await isTerminated in client
+      .boolChanges(app, \.isTerminated, [.new])
+      .compactMap(\.newValue)
+      .filter(\.self)
+    {
+      assert(isTerminated)
+      debugLog(event: .terminated(isTerminated), app: app)
+      continuation.yield(.terminated(app))
+      throw ObservationError.terminated
+    }
+  }
+
+  private func observeRunningApplications(
+    nsWorkspaceClient: NSWorkspaceClient,
+    observedApps: ObservedApps,
+    continuation: AsyncStream<AppWatcherEvent>.Continuation,
+  ) async {
+    await withTaskGroup(of: Void.self) { appTaskGroup in
+      for await potentiallyUnsafeApps in nsWorkspaceClient
+        .runningApplications(options: [.initial, .new])
+        .compactMap(\.newValue)
+      {
+        let batchOfSafeApps = potentiallyUnsafeApps.filter { isSafe($0) }
+        continuation.yield(.launched(batchOfSafeApps))
+
+        for safeApp in batchOfSafeApps {
+          debugLog(event: .launched, app: safeApp)
+          observedApps.set.insert(safeApp)
+          nonisolated(unsafe) let app = safeApp
+          appTaskGroup.addTask { [self] in
+            await observeSingleApp(app, observedApps: observedApps, continuation: continuation)
+          }
+        }
+      }
+    }
+  }
+
+  private func observeSingleApp(
+    _ app: NSRunningApplication,
+    observedApps: ObservedApps,
+    continuation: AsyncStream<AppWatcherEvent>.Continuation,
+  ) async {
+    do {
+      try await observeRunningApplication(app, continuation: continuation)
+    } catch ObservationError.terminated {
+      observedApps.set.remove(app)
+    } catch is CancellationError {
+    } catch {
+      assertionFailure("Unexpected AppWatcher observation error: \(error)")
+    }
   }
 
   private func observeRunningApplication(
     _ app: NSRunningApplication,
     continuation: AsyncStream<AppWatcherEvent>.Continuation,
   ) async throws {
-    @Dependency(\.nsRunningApplicationClient) var nsRunningApplicationClient
+    @Dependency(\.nsRunningApplicationClient) var runningAppClient
+    let nsRunningApplicationClient = runningAppClient
+    nonisolated(unsafe) let app = app
     try await withThrowingTaskGroup(of: Void.self) { taskGroup in
-      taskGroup.addTask { @MainActor in
-        for await isFinishedLaunching in nsRunningApplicationClient
-          .boolChanges(app, \.isFinishedLaunching, [.initial, .new])
-          .compactMap(\.newValue)
-          .filter(\.self)
-        {
-          assert(isFinishedLaunching)
-          debugLog(event: .isFinishedLaunching(isFinishedLaunching), app: app)
-          continuation.yield(.didFinishedLaunching(app))
-        }
+      taskGroup.addTask {
+        await Self.observeIsFinishedLaunching(
+          app,
+          client: nsRunningApplicationClient,
+          continuation: continuation,
+        )
       }
 
-      taskGroup.addTask { @MainActor in
-        for await activationPolicy in nsRunningApplicationClient
-          .activationPolicyChanges(app, \.activationPolicy, [.new])
-          .compactMap(\.newValue)
-        {
-          debugLog(event: .activationPolicy(activationPolicy), app: app)
-          continuation.yield(.activationPolicyChanged(app))
-        }
+      taskGroup.addTask {
+        await Self.observeActivationPolicy(
+          app,
+          client: nsRunningApplicationClient,
+          continuation: continuation,
+        )
       }
 
-      taskGroup.addTask { @MainActor in
-        for await isHidden in nsRunningApplicationClient
-          .boolChanges(app, \.isHidden, [.new])
-          .compactMap(\.newValue)
-        {
-          debugLog(event: .isHidden(isHidden), app: app)
-          continuation.yield(isHidden ? .hidden(app) : .unhidden(app))
-        }
+      taskGroup.addTask {
+        await Self.observeIsHidden(
+          app,
+          client: nsRunningApplicationClient,
+          continuation: continuation,
+        )
       }
 
       // Throwing here cancels the sibling observers for this app.
-      taskGroup.addTask { @MainActor in
-        for await isTerminated in nsRunningApplicationClient
-          .boolChanges(app, \.isTerminated, [.new])
-          .compactMap(\.newValue)
-          .filter(\.self)
-        {
-          assert(isTerminated)
-          debugLog(event: .terminated(isTerminated), app: app)
-          continuation.yield(.terminated(app))
-          throw ObservationError.terminated
-        }
+      taskGroup.addTask {
+        try await Self.observeIsTerminated(
+          app,
+          client: nsRunningApplicationClient,
+          continuation: continuation,
+        )
       }
 
       while try await taskGroup.next() != nil { }

@@ -42,11 +42,11 @@ public struct CFMessagePortClient: Sendable {
 
 extension CFMessagePortClient: DependencyKey {
   public static let liveValue = Self(
-    createLocal: { CFMessagePortCreateLocal($0, $1, $2, $3, $4) },
-    createRemote: { CFMessagePortCreateRemote($0, $1) },
-    setDispatchQueue: { CFMessagePortSetDispatchQueue($0, $1) },
-    sendRequest: { CFMessagePortSendRequest($0, $1, $2, $3, $4, $5, $6) },
-    invalidate: { CFMessagePortInvalidate($0) },
+    createLocal: CFMessagePortCreateLocal,
+    createRemote: CFMessagePortCreateRemote,
+    setDispatchQueue: CFMessagePortSetDispatchQueue,
+    sendRequest: CFMessagePortSendRequest,
+    invalidate: CFMessagePortInvalidate,
   )
 
   public static let testValue = Self()

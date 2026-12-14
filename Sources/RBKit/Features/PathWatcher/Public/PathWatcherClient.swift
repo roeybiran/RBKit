@@ -138,11 +138,12 @@ extension PathWatcherClient: DependencyKey {
         return stream
       }
 
+      nonisolated(unsafe) let streamRef = ref
       continuation.onTermination = { _ in
-        fsEventStreamClient.stop(streamRef: ref)
-        fsEventStreamClient.setDispatchQueue(streamRef: ref, queue: nil)
-        fsEventStreamClient.invalidate(streamRef: ref)
-        fsEventStreamClient.release(streamRef: ref)
+        fsEventStreamClient.stop(streamRef: streamRef)
+        fsEventStreamClient.setDispatchQueue(streamRef: streamRef, queue: nil)
+        fsEventStreamClient.invalidate(streamRef: streamRef)
+        fsEventStreamClient.release(streamRef: streamRef)
       }
 
       return stream

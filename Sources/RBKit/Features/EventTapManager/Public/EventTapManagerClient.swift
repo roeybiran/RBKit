@@ -26,7 +26,10 @@ extension EventTapManagerClient: DependencyKey {
   // MARK: Public
 
   public static let liveValue = Self(
-    add: { await manager.add(id: $0, eventsOfInterest: $1, place: $2, clientCallback: $3) },
+    add: { id, events, place, callback in
+      nonisolated(unsafe) let callback = callback
+      await manager.add(id: id, eventsOfInterest: events, place: place, clientCallback: callback)
+    },
     remove: { await manager.remove(id: $0) },
     setIsEnabled: { await manager.setIsEnabled(id: $0, $1) },
   )

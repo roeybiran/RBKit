@@ -8,7 +8,6 @@ import Testing
 
 // MARK: - EventTapManagerTests
 
-@MainActor
 struct EventTapManagerTests {
 
   @Test
@@ -65,10 +64,10 @@ struct EventTapManagerTests {
       return mockMachPort
     }
     cfMachPortMock._createRunLoopSource = { _, _ in mockRunLoopSource }
-    var clientCallbackCalls = 0
+    let clientCallbackCalls = LockIsolated(0)
 
     await sut.add(id: "test", eventsOfInterest: []) { _, _ in
-      clientCallbackCalls += 1
+      clientCallbackCalls.withValue { $0 += 1 }
       return nil
     }
 
@@ -78,7 +77,7 @@ struct EventTapManagerTests {
     let proxy = unsafeBitCast(0, to: CGEventTapProxy.self)
     _ = box.eventHandler(proxy, .flagsChanged, try #require(.init(keyboardEventSource: nil, virtualKey: 0, keyDown: true)))
 
-    #expect(clientCallbackCalls == 1)
+    #expect(clientCallbackCalls.value == 1)
   }
 
   @Test
@@ -88,7 +87,7 @@ struct EventTapManagerTests {
     let mockRunLoopSource = RunLoopSourceMock(id: "RUN_LOOP_SOURCE")
     var userInfo: UnsafeMutableRawPointer?
     nonisolated(unsafe) var setEnabledCalls = [Bool]()
-    var clientCallbackCalls = 0
+    let clientCallbackCalls = LockIsolated(0)
 
     cgEventMock._createEventTap = { _, _, _, _, eventTapUserInfo in
       userInfo = eventTapUserInfo
@@ -101,7 +100,7 @@ struct EventTapManagerTests {
     cfMachPortMock._createRunLoopSource = { _, _ in mockRunLoopSource }
 
     await sut.add(id: "test", eventsOfInterest: [.keyDown]) { _, _ in
-      clientCallbackCalls += 1
+      clientCallbackCalls.withValue { $0 += 1 }
       return nil
     }
 
@@ -113,7 +112,7 @@ struct EventTapManagerTests {
     let returned = box.eventHandler(proxy, .tapDisabledByTimeout, originalEvent)?.takeUnretainedValue()
 
     #expect(setEnabledCalls == [true])
-    #expect(clientCallbackCalls == 0)
+    #expect(clientCallbackCalls.value == 0)
     #expect(returned === originalEvent)
   }
 
@@ -124,7 +123,7 @@ struct EventTapManagerTests {
     let mockRunLoopSource = RunLoopSourceMock(id: "RUN_LOOP_SOURCE")
     var userInfo: UnsafeMutableRawPointer?
     nonisolated(unsafe) var setEnabledCalls = [Bool]()
-    var clientCallbackCalls = 0
+    let clientCallbackCalls = LockIsolated(0)
 
     cgEventMock._createEventTap = { _, _, _, _, eventTapUserInfo in
       userInfo = eventTapUserInfo
@@ -136,7 +135,7 @@ struct EventTapManagerTests {
     cfMachPortMock._createRunLoopSource = { _, _ in mockRunLoopSource }
 
     await sut.add(id: "test", eventsOfInterest: [.keyDown]) { _, event in
-      clientCallbackCalls += 1
+      clientCallbackCalls.withValue { $0 += 1 }
       return event
     }
 
@@ -148,7 +147,7 @@ struct EventTapManagerTests {
     let returned = box.eventHandler(proxy, .tapDisabledByUserInput, originalEvent)?.takeUnretainedValue()
 
     #expect(setEnabledCalls.isEmpty)
-    #expect(clientCallbackCalls == 1)
+    #expect(clientCallbackCalls.value == 1)
     #expect(returned === originalEvent)
   }
 
@@ -365,14 +364,14 @@ struct EventTapManagerTests {
     cfRunLoopMock._addSource = { _, _, _ in addSourceCalls += 1 }
 
     await sut.add(id: "pending", eventsOfInterest: [.rightMouseDown]) { _, event in event }
-    #expect(await sut.activeTaps["pending"] == nil)
-    #expect(await sut.pendingTaps["pending"] != nil)
+    #expect(await !sut.hasActiveTap(id: "pending"))
+    #expect(await sut.hasPendingTap(id: "pending"))
 
     shouldFail = false
     await clock.advance(by: .seconds(1))
 
-    #expect(await sut.activeTaps["pending"] != nil)
-    #expect(await sut.pendingTaps["pending"] == nil)
+    #expect(await sut.hasActiveTap(id: "pending"))
+    #expect(await !sut.hasPendingTap(id: "pending"))
     #expect(addSourceCalls == 1)
 
     await sut.remove(id: "pending")

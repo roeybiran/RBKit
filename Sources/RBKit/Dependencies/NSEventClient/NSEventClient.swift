@@ -36,7 +36,7 @@ extension NSEventClient: DependencyKey {
     mouseLocation: { NSEvent.mouseLocation },
     globalEvents: { mask in
       let (stream, continuation) = AsyncStream.makeStream(of: NSEventValue.self)
-      let monitor =
+      nonisolated(unsafe) let monitor =
         NSEvent
           .addGlobalMonitorForEvents(
             matching: mask,

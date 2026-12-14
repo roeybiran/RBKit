@@ -163,7 +163,7 @@ let package = Package(
       ],
     ),
   ],
-  swiftLanguageModes: [.v5],
+  swiftLanguageModes: [.v6],
 )
 
 for target in package.targets {
@@ -172,9 +172,5 @@ for target in package.targets {
     .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
     .enableUpcomingFeature("InferIsolatedConformances"),
   ])
-  // RBKit itself is Swift 5 mode; the opt-in targets were written for Swift 6.
-  if !["RBKit", "RBKitTestSupport", "RBKitTests"].contains(target.name) {
-    settings.append(.swiftLanguageMode(.v6))
-  }
   target.swiftSettings = settings
 }

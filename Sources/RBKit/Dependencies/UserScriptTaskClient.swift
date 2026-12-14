@@ -14,7 +14,7 @@ public struct UserScriptTaskClient: Sendable {
 
 extension UserScriptTaskClient: DependencyKey {
   public static let liveValue = Self(
-    create: { try NSUserScriptTask(url: $0) },
+    create: NSUserScriptTask.init(url:),
     execute: { try await $0.execute() },
   )
 

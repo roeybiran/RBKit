@@ -50,7 +50,8 @@ extension CarbonEventsCoreClient: DependencyKey {
             return OSStatus(eventNotHandledErr)
           }
 
-          let box = Unmanaged<BoxedHotKeyHandler>.fromOpaque(userData).takeUnretainedValue()
+          nonisolated(unsafe) let event = event
+          nonisolated(unsafe) let box = Unmanaged<BoxedHotKeyHandler>.fromOpaque(userData).takeUnretainedValue()
           return MainActor.assumeIsolated {
             box.callback(event)
           }
@@ -62,8 +63,8 @@ extension CarbonEventsCoreClient: DependencyKey {
       )
       return (eventHandlerRef, status)
     },
-    removeEventHandler: { RemoveEventHandler($0) },
-    getEventDispatcherTarget: { GetEventDispatcherTarget() },
+    removeEventHandler: RemoveEventHandler,
+    getEventDispatcherTarget: GetEventDispatcherTarget,
     registerEventHotKey: { keyCode, modifiers, hotKeyID, target, options in
       var eventHotKeyRef: EventHotKeyRef?
       let status = RegisterEventHotKey(
@@ -76,9 +77,9 @@ extension CarbonEventsCoreClient: DependencyKey {
       )
       return (eventHotKeyRef, status)
     },
-    unregisterEventHotKey: { UnregisterEventHotKey($0) },
-    getEventParameter: { GetEventParameter($0, $1, $2, $3, $4, $5, $6) },
-    getEventKind: { GetEventKind($0) },
+    unregisterEventHotKey: UnregisterEventHotKey,
+    getEventParameter: GetEventParameter,
+    getEventKind: GetEventKind,
   )
 
   public static let testValue = Self()

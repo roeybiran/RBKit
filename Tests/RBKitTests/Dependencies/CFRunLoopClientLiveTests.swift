@@ -31,7 +31,7 @@ struct CFRunLoopClientLiveTests {
     let runLoop = try #require(sut.getCurrent())
 
     await Task.detached {
-      #expect(!Thread.isMainThread)
+      #expect(!isCurrentThreadMain())
       sut.addSource(runLoop: runLoop, source: source, mode: .defaultMode)
       #expect(CFRunLoopContainsSource(runLoop, source, .defaultMode))
       sut.removeSource(runLoop: runLoop, source: source, mode: .defaultMode)
@@ -41,6 +41,10 @@ struct CFRunLoopClientLiveTests {
     #expect(recorder.scheduledOnMainThread.value == [true])
     #expect(recorder.cancelledOnMainThread.value == [true])
   }
+}
+
+private func isCurrentThreadMain() -> Bool {
+  Thread.isMainThread
 }
 
 // MARK: - ThreadRecorder

@@ -54,8 +54,8 @@ public struct NSRunningApplicationClient: Sendable {
 
 extension NSRunningApplicationClient: DependencyKey {
   public static let liveValue = NSRunningApplicationClient(
-    initWithPID: { NSRunningApplication(processIdentifier: $0) },
-    runningApplications: { NSRunningApplication.runningApplications(withBundleIdentifier: $0) },
+    initWithPID: NSRunningApplication.init(processIdentifier:),
+    runningApplications: NSRunningApplication.runningApplications(withBundleIdentifier:),
     current: { NSRunningApplication.current },
     activate: { $0.activate(options: $1) },
     activateFromApplication: { app, fromApp, options in

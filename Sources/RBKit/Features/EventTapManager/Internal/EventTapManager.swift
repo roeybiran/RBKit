@@ -23,7 +23,7 @@ actor EventTapManager<
     self.cfRunLoopClient = cfRunLoopClient
   }
 
-  deinit {
+  isolated deinit {
     retryTask?.cancel()
     let runLoopMode = CFRunLoopMode.commonModes as CFRunLoopMode
     for activeTap in activeTaps.values {
@@ -60,11 +60,19 @@ actor EventTapManager<
   let cfMachPortClient: MachPortClient
   let cfRunLoopClient: RunLoopClient
 
+  func hasActiveTap(id: ID) -> Bool {
+    activeTaps[id] != nil
+  }
+
+  func hasPendingTap(id: ID) -> Bool {
+    pendingTaps[id] != nil
+  }
+
   func add(
     id: ID,
     eventsOfInterest: [CGEventType],
     place: CGEventTapPlacement = .headInsertEventTap,
-    clientCallback: @escaping EventTapManagerClient.Callback,
+    clientCallback: sending @escaping EventTapManagerClient.Callback,
   ) {
     guard activeTaps[id] == nil, pendingTaps[id] == nil else { return }
 
@@ -116,6 +124,22 @@ actor EventTapManager<
     .seconds(1)
   }
 
+  private static func makeEventHandler(
+    cgEventClient: EventClient,
+    machPort: EventClient.MachPort,
+    clientCallback: @escaping EventTapManagerClient.Callback,
+  ) -> (_ proxy: CGEventTapProxy, _ type: CGEventType, _ event: CGEvent) -> Unmanaged<CGEvent>? {
+    { _, type, event in
+      if type == .tapDisabledByTimeout {
+        cgEventClient.setEnabled(tap: machPort, isEnabled: true)
+        return Unmanaged.passUnretained(event)
+      }
+      return clientCallback(type, event).map { returned in
+        returned === event ? Unmanaged.passUnretained(returned) : Unmanaged.passRetained(returned)
+      }
+    }
+  }
+
   @discardableResult
   private func installTap(
     id: ID,
@@ -143,16 +167,11 @@ actor EventTapManager<
       return false
     }
 
-    let cgEventClient = cgEventClient
-    box.eventHandler = { _, type, event in
-      if type == .tapDisabledByTimeout {
-        cgEventClient.setEnabled(tap: machPort, isEnabled: true)
-        return Unmanaged.passUnretained(event)
-      }
-      return clientCallback(type, event).map { returned in
-        returned === event ? Unmanaged.passUnretained(returned) : Unmanaged.passRetained(returned)
-      }
-    }
+    box.eventHandler = Self.makeEventHandler(
+      cgEventClient: cgEventClient,
+      machPort: machPort,
+      clientCallback: clientCallback,
+    )
 
     let runLoopSource = cfMachPortClient.createRunLoopSource(port: machPort, order: 0)
     let runLoopMode = CFRunLoopMode.commonModes as CFRunLoopMode

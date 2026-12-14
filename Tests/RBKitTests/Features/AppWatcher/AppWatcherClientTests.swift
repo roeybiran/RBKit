@@ -21,8 +21,14 @@ struct AppWatcherClientTests {
 
     // Each stream emits an initial `.launched` event. Wait for it rather than sleeping a fixed
     // interval, which is flaky on loaded CI runners.
-    let first1 = Task { await client.events().first { _ in true } }
-    let first2 = Task { await client.events().first { _ in true } }
+    let first1 = Task {
+      var iterator = client.events().makeAsyncIterator()
+      return await iterator.next()
+    }
+    let first2 = Task {
+      var iterator = client.events().makeAsyncIterator()
+      return await iterator.next()
+    }
 
     let (event1, event2) = await (first1.value, first2.value)
 

@@ -11,22 +11,22 @@ import Testing
 )
 struct MakeSettingsPanesTests {
   @Test
-  func `makeSettingsPanes, without leadingGeneralSettingsView, should include General pane first`() {
+  func `makeSettingsPanes, without storeID, should omit License pane`() {
     let panes = makeSettingsPanes(
       statusItem: NSStatusItem(),
       permissions: [],
       leadingGeneralSettingsView: nil as EmptyView?,
-      analyticsAppID: "telemetry-app",
-      storeID: "store",
+      analyticsAppID: nil,
+      storeID: nil,
       purchaseURL: URL(filePath: "/tmp/purchase"),
       extraPanes: [],
     )
 
-    #expect(panes.first?.identifier == "general")
+    #expect(panes.map(\.identifier) == ["general"])
   }
 
   @Test
-  func `makeSettingsPanes, with leadingGeneralSettingsView, should build General pane`() throws {
+  func `makeSettingsPanes, with storeID, should include General and License panes`() {
     let panes = makeSettingsPanes(
       statusItem: NSStatusItem(),
       permissions: [],
@@ -37,7 +37,6 @@ struct MakeSettingsPanesTests {
       extraPanes: [],
     )
 
-    let generalPane = try #require(panes.first)
-    #expect(generalPane.identifier == "general")
+    #expect(panes.map(\.identifier) == ["general", "license"])
   }
 }

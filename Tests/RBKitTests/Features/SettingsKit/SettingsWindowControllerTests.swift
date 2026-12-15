@@ -153,6 +153,24 @@ struct SettingsWindowControllerTests {
   }
 
   @Test
+  func `windowDidLoad(), with one pane vs multiple panes, should use narrower default size for single pane`() {
+    UserDefaults.standard.removeObject(forKey: "NSWindow Frame \(SettingsWindowController.frameAutosaveName)")
+
+    let singlePane = SettingsWindowController([makeTestPane("Pane 1", identifier: "pane-1")])
+    _ = singlePane.window
+    #expect(singlePane.window?.contentView?.frame.size == SettingsWindowController.singlePaneDefaultContentSize)
+
+    UserDefaults.standard.removeObject(forKey: "NSWindow Frame \(SettingsWindowController.frameAutosaveName)")
+
+    let multiPane = SettingsWindowController([
+      makeTestPane("Pane 1", identifier: "pane-1"),
+      makeTestPane("Pane 2", identifier: "pane-2"),
+    ])
+    _ = multiPane.window
+    #expect(multiPane.window?.contentView?.frame.size == SettingsWindowController.defaultContentSize)
+  }
+
+  @Test
   func `doCommand(by:), with cancel selector, should close`() {
     class Sub: SettingsWindowController {
       var closed = false

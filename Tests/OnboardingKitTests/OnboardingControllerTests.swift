@@ -178,6 +178,28 @@ struct OnboardingControllerTests {
   }
 
   @Test
+  func `onboardIfNeeded() without analyticsAppID, should run modal and return .didCompleteInitialOnboarding`() async {
+    await confirmation { modalRunConfirmation in
+      let result = withDependencies { d in
+        d.onboardingClient.getIsOnboarded = { false }
+        d.userDefaultsClient.bool = { _ in false }
+        d.nsApplicationClient.activateIgnoringOtherApps = { _ in }
+        d.nsApplicationClient.runModal = { _ in
+          modalRunConfirmation()
+          return .OK
+        }
+      } operation: {
+        OnboardingController.onboardIfNeeded(
+          permissions: [],
+          statusItem: NSStatusItem(),
+        )
+      }
+
+      #expect(result == .didCompleteInitialOnboarding)
+    }
+  }
+
+  @Test
   func `NormalLevelWindow.level with any setter value, should always return .normal`() {
     let window = OnboardingController.NormalLevelWindow(
       contentRect: .zero,

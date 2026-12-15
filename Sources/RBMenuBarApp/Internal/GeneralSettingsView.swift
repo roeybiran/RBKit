@@ -10,7 +10,9 @@ struct GeneralSettingsView<GeneralSettingsContent: View>: View {
 
   let statusItem: NSStatusItem
   let permissions: [Permission]
-  let analyticsAppID: String
+  let showsPreferredScreenSetting: Bool
+  let showsInputSourceSetting: Bool
+  let analyticsAppID: String?
   let leadingGeneralSettingsView: GeneralSettingsContent?
 
   var body: some View {
@@ -30,12 +32,20 @@ struct GeneralSettingsView<GeneralSettingsContent: View>: View {
       Section("Updates") {
         UpdatesSettingsView()
       }
-      Section {
-        PreferredScreenSettingView()
-        InputSourcePickerView()
+      if showsPreferredScreenSetting || showsInputSourceSetting {
+        Section {
+          if showsPreferredScreenSetting {
+            PreferredScreenSettingView()
+          }
+          if showsInputSourceSetting {
+            InputSourcePickerView()
+          }
+        }
       }
-      Section {
-        AnalyticsCheckbox(appID: analyticsAppID)
+      if let analyticsAppID {
+        Section {
+          AnalyticsCheckbox(appID: analyticsAppID)
+        }
       }
     }
   }
@@ -51,6 +61,8 @@ struct GeneralSettingsView<GeneralSettingsContent: View>: View {
   return GeneralSettingsView<Hello>(
     statusItem: .init(),
     permissions: [],
+    showsPreferredScreenSetting: true,
+    showsInputSourceSetting: true,
     analyticsAppID: "telemetry-app",
     leadingGeneralSettingsView: Hello(),
   )

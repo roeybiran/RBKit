@@ -15,7 +15,7 @@ struct OnboardingView<CustomView: View>: View {
   init(
     store: StoreOf<OnboardingFeature>,
     statusItem: NSStatusItem,
-    analyticsAppID: String,
+    analyticsAppID: String? = nil,
     customView: CustomView,
   ) {
     self.store = store
@@ -64,8 +64,10 @@ struct OnboardingView<CustomView: View>: View {
         }
       }
 
-      Section {
-        AnalyticsCheckbox(appID: analyticsAppID)
+      if let analyticsAppID {
+        Section {
+          AnalyticsCheckbox(appID: analyticsAppID)
+        }
       }
     }
     .formStyle(.grouped)
@@ -89,7 +91,7 @@ struct OnboardingView<CustomView: View>: View {
   @Bindable private var store: StoreOf<OnboardingFeature>
 
   private let statusItem: NSStatusItem
-  private let analyticsAppID: String
+  private let analyticsAppID: String?
   private let customView: CustomView
 }
 
@@ -97,7 +99,7 @@ extension OnboardingView where CustomView == EmptyView {
   init(
     store: StoreOf<OnboardingFeature>,
     statusItem: NSStatusItem,
-    analyticsAppID: String,
+    analyticsAppID: String? = nil,
   ) {
     self.init(
       store: store,

@@ -33,7 +33,9 @@ open class RBMenuBarAppDelegate<GeneralSettingsView: View, OnboardingCustomView:
 
     // MARK: - Migrations
 
-    migrateAnalytics()
+    if config.analyticsAppID != nil {
+      migrateAnalytics()
+    }
     // Hosting app migrations run after our built-in migrations.
     config.performMigrations()
 
@@ -65,18 +67,22 @@ open class RBMenuBarAppDelegate<GeneralSettingsView: View, OnboardingCustomView:
 
     // MARK: - License
 
-    Task {
-      await licenseManagerClient.start(
-        productID: config.storeID,
-        serverURL: config.licenseServerURL,
-        usageLimit: config.trialUsageLimit,
-      )
-      await migrateLegacyLicense(productID: config.storeID)
+    if let licensing = config.licensing {
+      Task {
+        await licenseManagerClient.start(
+          productID: licensing.storeID,
+          serverURL: config.licenseServerURL,
+          usageLimit: licensing.trialUsageLimit,
+        )
+        await migrateLegacyLicense(productID: licensing.storeID)
+      }
     }
 
     // MARK: - Crash Reports
 
-    CrashReporterWindow.showModalIfNeeded(email: config.crashReportEmail)
+    if let crashReportEmail = config.crashReportEmail {
+      CrashReporterWindow.showModalIfNeeded(email: crashReportEmail)
+    }
 
     // MARK: - Sparkle
 
@@ -84,11 +90,21 @@ open class RBMenuBarAppDelegate<GeneralSettingsView: View, OnboardingCustomView:
 
     // MARK: - Analytics
 
-    analyticsServiceClient.start(config.analyticsAppID)
+    if let analyticsAppID = config.analyticsAppID {
+      analyticsServiceClient.start(analyticsAppID)
+    }
 
     // MARK: - Status Item
 
-    statusItem.button?.image = NSImage(named: "StatusItem")
+    switch config.statusItemImage {
+    case .named(let name):
+      statusItem.button?.image = NSImage(named: name)
+    case .systemSymbol(let name, let accessibilityDescription):
+      statusItem.button?.image = NSImage(
+        systemSymbolName: name,
+        accessibilityDescription: accessibilityDescription,
+      )
+    }
     statusItem.button?.image?.isTemplate = true
     statusItem.button?.target = statusItem
     #if DEBUG
@@ -104,14 +120,16 @@ open class RBMenuBarAppDelegate<GeneralSettingsView: View, OnboardingCustomView:
 
     // MARK: - Onboarding
 
-    NSApplication.shared.setActivationPolicy(.regular)
-    _ = OnboardingController.onboardIfNeeded(
-      permissions: config.permissions,
-      statusItem: statusItem,
-      analyticsAppID: config.analyticsAppID,
-      onboardingWindowWidth: config.onboardingWindowWidth,
-      customView: config.onboardingCustomView,
-    )
+    if let onboarding = config.onboarding {
+      NSApplication.shared.setActivationPolicy(.regular)
+      _ = OnboardingController.onboardIfNeeded(
+        permissions: config.permissions,
+        statusItem: statusItem,
+        analyticsAppID: config.analyticsAppID,
+        onboardingWindowWidth: onboarding.windowWidth,
+        customView: onboarding.customView,
+      )
+    }
     NSApplication.shared.setActivationPolicy(.accessory)
 
     // MARK: - Settings
@@ -120,8 +138,10 @@ open class RBMenuBarAppDelegate<GeneralSettingsView: View, OnboardingCustomView:
       statusItem: statusItem,
       permissions: config.permissions,
       leadingGeneralSettingsView: config.leadingGeneralSettingsView,
+      showsPreferredScreenSetting: config.showsPreferredScreenSetting,
+      showsInputSourceSetting: config.showsInputSourceSetting,
       analyticsAppID: config.analyticsAppID,
-      storeID: config.storeID,
+      storeID: config.licensing?.storeID,
       purchaseURL: config.purchaseURL,
       extraPanes: config.settingsPanes,
     )

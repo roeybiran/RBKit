@@ -16,7 +16,7 @@ public enum OnboardingController {
   public static func onboardIfNeeded(
     permissions: [Permission],
     statusItem: NSStatusItem,
-    analyticsAppID: String,
+    analyticsAppID: String? = nil,
     onboardingWindowWidth: CGFloat = 480,
     height: Double = 700,
     customView: some View = EmptyView(),

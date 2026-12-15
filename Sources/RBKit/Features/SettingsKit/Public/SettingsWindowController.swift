@@ -36,11 +36,20 @@ open class SettingsWindowController: NSWindowController {
     NSSize(width: 600, height: 360)
   }
 
+  open class var singlePaneDefaultContentSize: NSSize {
+    NSSize(width: 480, height: 560)
+  }
+
+  open class var singlePaneMinimumContentSize: NSSize {
+    NSSize(width: 400, height: 360)
+  }
+
   // MARK: Public
 
   override public func loadWindow() {
+    let defaultSize = model.panes.count > 1 ? Self.defaultContentSize : Self.singlePaneDefaultContentSize
     let window = NSWindow(
-      contentRect: NSRect(origin: .zero, size: Self.defaultContentSize),
+      contentRect: NSRect(origin: .zero, size: defaultSize),
       styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
       backing: .buffered,
       defer: true,
@@ -56,7 +65,9 @@ open class SettingsWindowController: NSWindowController {
     guard let window else { return }
     window.autorecalculatesKeyViewLoop = true
 
-    let minimumSize = Self.minimumContentSize
+    let hasSidebar = model.panes.count > 1
+    let defaultSize = hasSidebar ? Self.defaultContentSize : Self.singlePaneDefaultContentSize
+    let minimumSize = hasSidebar ? Self.minimumContentSize : Self.singlePaneMinimumContentSize
     let hostingController = NSHostingController(
       rootView: SettingsView(model: model)
         .frame(minWidth: minimumSize.width, minHeight: minimumSize.height)
@@ -67,7 +78,7 @@ open class SettingsWindowController: NSWindowController {
 
     let autosaveName = Self.frameAutosaveName
     if !window.setFrameUsingName(autosaveName) {
-      window.setContentSize(Self.defaultContentSize)
+      window.setContentSize(defaultSize)
       window.center()
     }
     windowFrameAutosaveName = autosaveName

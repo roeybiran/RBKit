@@ -9,23 +9,33 @@ func makeSettingsPanes(
   statusItem: NSStatusItem,
   permissions: [Permission],
   leadingGeneralSettingsView: (some View)?,
-  analyticsAppID: String,
-  storeID: String,
+  showsPreferredScreenSetting: Bool = false,
+  showsInputSourceSetting: Bool = false,
+  analyticsAppID: String? = nil,
+  storeID: String? = nil,
   purchaseURL: URL,
   extraPanes: [Pane],
 ) -> [Pane] {
-  [
+  var panes: [Pane] = [
     Pane("General", identifier: "general", systemImage: "gearshape") {
       GeneralSettingsView(
         statusItem: statusItem,
         permissions: permissions,
+        showsPreferredScreenSetting: showsPreferredScreenSetting,
+        showsInputSourceSetting: showsInputSourceSetting,
         analyticsAppID: analyticsAppID,
         leadingGeneralSettingsView: leadingGeneralSettingsView,
       )
     }
-  ] + extraPanes + [
-    Pane("License", identifier: "license", systemImage: "checkmark.seal.text.page") {
-      LicenseDialogView(productID: storeID, purchaseURL: purchaseURL)
-    }
-  ]
+  ] + extraPanes
+
+  if let storeID {
+    panes.append(
+      Pane("License", identifier: "license", systemImage: "checkmark.seal.text.page") {
+        LicenseDialogView(productID: storeID, purchaseURL: purchaseURL)
+      }
+    )
+  }
+
+  return panes
 }

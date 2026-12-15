@@ -223,7 +223,7 @@ struct FzyJSTests {
 
     #expect(FzyJS.score("abc", "xyz") == SCORE_MAX)
     #expect(!FzyJS.hasMatch("abc", "xyz"))
-    #expect(service.score("abc", "xyz") == SCORE_MIN)
+    #expect(service.score("abc", "xyz") == nil)
     #expect(service.ranges("abc", "xyz").isEmpty)
   }
 
@@ -241,24 +241,17 @@ struct FzyJSTests {
     #expect(!FzyJS.hasMatch("obtv", "oaktextview.mm"))
   }
 
+  @MainActor
   @Test
-  func `convenience helpers trim, collapse whitespace, filter, and rank`() {
-    #expect(FzyJS.normalizeQuery("  file   save\t ") == "file save")
-    #expect(FzyJS.normalizeQuery("   ") == "")
-    #expect(FzyJS.normalizedScore("  file   save  ", "File > Save") == FzyJS.score("file save", "File > Save"))
-    #expect(FzyJS.normalizedScore("   ", "File > Save") == SCORE_MIN)
+  func `service trims and collapses whitespace`() {
+    let service = FzyJSService()
+
+    #expect(service.score("  file   save  ", "File > Save") == FzyJS.score("file save", "File > Save"))
+    #expect(service.score("   ", "File > Save") == nil)
     #expect(
-      FzyJS.normalizedRanges("  file   save  ", "File > Save").map(\.lowerBound)
+      service.ranges("  file   save  ", "File > Save").map(\.lowerBound)
         == FzyJS.positions("file save", "File > Save")
     )
-    #expect(FzyJS.normalizedRanges("   ", "File > Save").isEmpty)
-
-    let ranked = FzyJS.filterAndRank(
-      ["Save As...", "Open", "Save"],
-      query: "  save  ",
-      candidate: \.self,
-    )
-    #expect(ranked.map(\.element) == ["Save", "Save As..."])
-    #expect(ranked.first?.score == SCORE_MAX)
+    #expect(service.ranges("   ", "File > Save").isEmpty)
   }
 }

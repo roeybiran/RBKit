@@ -2,42 +2,42 @@ import Foundation
 
 // https://github.com/jhawthorn/fzy.js
 
-public enum FzyJS {
+enum FzyJS {
 
-  // MARK: Public
+  // MARK: Internal
 
   /// https://github.com/jhawthorn/fzy.js/blob/main/index.js#L1
-  public static let SCORE_MIN = -Double.infinity
+  static let SCORE_MIN = -Double.infinity
 
   /// https://github.com/jhawthorn/fzy.js/blob/main/index.js#L2
-  public static let SCORE_MAX = Double.infinity
+  static let SCORE_MAX = Double.infinity
 
   /// https://github.com/jhawthorn/fzy.js/blob/main/index.js#L4
-  public static let SCORE_GAP_LEADING = -0.005
+  static let SCORE_GAP_LEADING = -0.005
 
   /// https://github.com/jhawthorn/fzy.js/blob/main/index.js#L5
-  public static let SCORE_GAP_TRAILING = -0.005
+  static let SCORE_GAP_TRAILING = -0.005
 
   /// https://github.com/jhawthorn/fzy.js/blob/main/index.js#L6
-  public static let SCORE_GAP_INNER = -0.01
+  static let SCORE_GAP_INNER = -0.01
 
   /// https://github.com/jhawthorn/fzy.js/blob/main/index.js#L7
-  public static let SCORE_MATCH_CONSECUTIVE = 1.0
+  static let SCORE_MATCH_CONSECUTIVE = 1.0
 
   /// https://github.com/jhawthorn/fzy.js/blob/main/index.js#L8
-  public static let SCORE_MATCH_SLASH = 0.9
+  static let SCORE_MATCH_SLASH = 0.9
 
   /// https://github.com/jhawthorn/fzy.js/blob/main/index.js#L9
-  public static let SCORE_MATCH_WORD = 0.8
+  static let SCORE_MATCH_WORD = 0.8
 
   /// https://github.com/jhawthorn/fzy.js/blob/main/index.js#L10
-  public static let SCORE_MATCH_CAPITAL = 0.7
+  static let SCORE_MATCH_CAPITAL = 0.7
 
   /// https://github.com/jhawthorn/fzy.js/blob/main/index.js#L11
-  public static let SCORE_MATCH_DOT = 0.6
+  static let SCORE_MATCH_DOT = 0.6
 
   /// https://github.com/jhawthorn/fzy.js/blob/main/index.js#L91-L121
-  public static func score(_ needle: String, _ haystack: String) -> Double {
+  static func score(_ needle: String, _ haystack: String) -> Double {
     let n = needle.count
     let m = haystack.count
 
@@ -70,7 +70,7 @@ public enum FzyJS {
   /// https://github.com/jhawthorn/fzy.js/blob/main/index.js#L123-L176
   /// This mirrors fzy.js' `positions`, except Swift returns `String.Index`
   /// values instead of JavaScript integer offsets.
-  public static func positions(_ needle: String, _ haystack: String) -> [String.Index] {
+  static func positions(_ needle: String, _ haystack: String) -> [String.Index] {
     let n = needle.count
     let m = haystack.count
 
@@ -127,7 +127,7 @@ public enum FzyJS {
   }
 
   /// https://github.com/jhawthorn/fzy.js/blob/main/index.js#L178-L187
-  public static func hasMatch(_ needle: String, _ haystack: String) -> Bool {
+  static func hasMatch(_ needle: String, _ haystack: String) -> Bool {
     let needle = Array(needle.lowercased())
     let haystack = Array(haystack.lowercased())
 
@@ -151,8 +151,6 @@ public enum FzyJS {
 
     return true
   }
-
-  // MARK: Internal
 
   /// https://github.com/jhawthorn/fzy.js/blob/main/index.js#L48-L89
   static func compute(

@@ -4,19 +4,19 @@ import Testing
 @testable import RBKit
 
 @MainActor
-struct FzyJSClientTests {
+struct FzyJSServiceClientTests {
   @Test(
     .dependencies {
-      $0.fzyJS.score = { _, _ in 42 }
-      $0.fzyJS.ranges = { _, candidate in
+      $0.fzyJSServiceClient.score = { _, _ in 42 }
+      $0.fzyJSServiceClient.ranges = { _, candidate in
         [candidate.startIndex ..< candidate.index(after: candidate.startIndex)]
       }
     }
   )
-  func `fzyJS dependency should be overridable`() {
-    @Dependency(\.fzyJS) var fzyJS
-    let resolvedScore = fzyJS.score("amor", "app/models/order")
-    let resolvedRanges = fzyJS.ranges("amor", "app/models/order")
+  func `fzyJSServiceClient dependency should be overridable`() {
+    @Dependency(\.fzyJSServiceClient) var fzyJSServiceClient
+    let resolvedScore = fzyJSServiceClient.score("amor", "app/models/order")
+    let resolvedRanges = fzyJSServiceClient.ranges("amor", "app/models/order")
 
     #expect(resolvedScore == 42)
     #expect(resolvedRanges.count == 1)
@@ -37,7 +37,7 @@ struct FzyJSClientTests {
     let matcher = FzyJSService()
     let score = matcher.score("obtv", "oaktextview.mm")
 
-    #expect(score == FzyJS.SCORE_MIN)
+    #expect(score == nil)
     #expect(matcher.ranges("obtv", "oaktextview.mm").isEmpty)
   }
 
@@ -46,7 +46,7 @@ struct FzyJSClientTests {
     let matcher = FzyJSService()
     let score = matcher.score("abc", "xyz")
 
-    #expect(score == FzyJS.SCORE_MIN)
+    #expect(score == nil)
     #expect(matcher.ranges("abc", "xyz").isEmpty)
   }
 

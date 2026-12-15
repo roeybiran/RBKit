@@ -8,7 +8,6 @@ import Testing
 
 struct TestNode: @MainActor FilterableTreeNode, Equatable {
   var path: [String]
-  var matchRanges = [NSRange]()
   var fuzzyRank = 0.0
   var children = [TestNode]()
 
@@ -238,7 +237,7 @@ struct FilterableTreeNodeTests {
   @Test
   func `No matches returns empty result`() {
     let result = filterTreeNode(items: TestNode.standardTree) { _ in
-      .init(score: 0.0, ranges: [], matchedTitle: "", itemTitle: "")
+      nil
     }
 
     #expect(result.items.isEmpty)
@@ -250,21 +249,17 @@ struct FilterableTreeNodeTests {
   @Test
   func `Match single leaf node at level 4`() {
     let result = filterTreeNode(items: TestNode.standardTree) { item in
-      if item.id == "Document" {
-        return .init(score: 1.0, ranges: [NSRange(location: 0, length: 3)], matchedTitle: "Document", itemTitle: "Document")
-      }
-      return .init(score: 0.0, ranges: [], matchedTitle: "", itemTitle: "")
+      item.id == "Document" ? 1.0 : nil
     }
 
     var tree = TestNode.standardTree
-    tree[0].children[0].children[0].children[0].matchRanges = [NSRange(location: 0, length: 3)]
     tree[0].children[0].children[0].children[0].fuzzyRank = 1.0
     tree[0].children[0].children[0].children = [tree[0].children[0].children[0].children[0]]
     tree[0].children[0].children = [tree[0].children[0].children[0]]
     tree[0].children = [tree[0].children[0]]
 
     #expect(result.items == [tree[0]])
-    #expect(result.bestMatch == TestNode.standardTree[0].children[0].children[0].children[0])
+    #expect(result.bestMatch == tree[0].children[0].children[0].children[0])
     #expect(result.matchingParents == ["App1", "File", "New"])
   }
 
@@ -273,19 +268,14 @@ struct FilterableTreeNodeTests {
   func `Match multiple leaves returns all with best match`() {
     let result = filterTreeNode(items: TestNode.standardTree) { item in
       switch item.id {
-      case "Document":
-        .init(score: 0.8, ranges: [NSRange(location: 0, length: 3)], matchedTitle: "Document", itemTitle: "Document")
-      case "In":
-        .init(score: 1.0, ranges: [NSRange(location: 0, length: 2)], matchedTitle: "In", itemTitle: "In")
-      default:
-        .init(score: 0.0, ranges: [], matchedTitle: "", itemTitle: "")
+      case "Document": 0.8
+      case "In": 1.0
+      default: nil
       }
     }
 
     var tree = TestNode.standardTree
-    tree[0].children[0].children[0].children[0].matchRanges = [NSRange(location: 0, length: 3)]
     tree[0].children[0].children[0].children[0].fuzzyRank = 0.8
-    tree[0].children[2].children[0].children[0].matchRanges = [NSRange(location: 0, length: 2)]
     tree[0].children[2].children[0].children[0].fuzzyRank = 1.0
     tree[0].children[0].children[0].children = [tree[0].children[0].children[0].children[0]]
     tree[0].children[2].children[0].children = [tree[0].children[2].children[0].children[0]]
@@ -294,7 +284,7 @@ struct FilterableTreeNodeTests {
     tree[0].children = [tree[0].children[0], tree[0].children[2]]
 
     #expect(result.items == [tree[0]])
-    #expect(result.bestMatch == TestNode.standardTree[0].children[2].children[0].children[0])
+    #expect(result.bestMatch == tree[0].children[1].children[0].children[0])
     #expect(result.matchingParents == ["App1", "File", "New", "View", "Zoom"])
   }
 
@@ -302,28 +292,21 @@ struct FilterableTreeNodeTests {
   @Test
   func `Match parent includes all descendants`() {
     let result = filterTreeNode(items: TestNode.standardTree) { item in
-      if item.id == "File", item.path.count == 2 { // "File" menu at level 2
-        return .init(score: 1.0, ranges: [NSRange(location: 0, length: 4)], matchedTitle: "File", itemTitle: "File")
-      }
-      return .init(score: 0.0, ranges: [], matchedTitle: "", itemTitle: "")
+      item.id == "File" && item.path.count == 2 ? 1.0 : nil
     }
 
     var tree = TestNode.standardTree
-    tree[0].children[0].matchRanges = [NSRange(location: 0, length: 4)]
     tree[0].children[0].fuzzyRank = 1.0
     tree[0].children = [tree[0].children[0]]
-    tree[1].children[0].matchRanges = [NSRange(location: 0, length: 4)]
     tree[1].children[0].fuzzyRank = 1.0
     tree[1].children = [tree[1].children[0]]
-    tree[2].children[0].matchRanges = [NSRange(location: 0, length: 4)]
     tree[2].children[0].fuzzyRank = 1.0
     tree[2].children = [tree[2].children[0]]
-    tree[3].children[0].matchRanges = [NSRange(location: 0, length: 4)]
     tree[3].children[0].fuzzyRank = 1.0
     tree[3].children = [tree[3].children[0]]
 
     #expect(result.items == tree)
-    #expect(result.bestMatch == TestNode.standardTree[0].children[0])
+    #expect(result.bestMatch == tree[0].children[0])
     #expect(result.matchingParents == ["App1", "App2", "App3", "App4"])
   }
 
@@ -331,31 +314,22 @@ struct FilterableTreeNodeTests {
   @Test
   func `Match across multiple root nodes`() {
     let result = filterTreeNode(items: TestNode.standardTree) { item in
-      // Match "File" in all apps
-      if item.title == "File" {
-        return .init(score: 1.0, ranges: [NSRange(location: 0, length: 4)], matchedTitle: "File", itemTitle: "File")
-      }
-      return .init(score: 0.0, ranges: [], matchedTitle: "", itemTitle: "")
+      item.title == "File" ? 1.0 : nil
     }
 
     var tree = TestNode.standardTree
-    tree[0].children[0].children[1].children[0].matchRanges = [NSRange(location: 0, length: 4)]
     tree[0].children[0].children[1].children[0].fuzzyRank = 1.0
-    tree[0].children[0].matchRanges = [NSRange(location: 0, length: 4)]
     tree[0].children[0].fuzzyRank = 1.0
     tree[0].children = [tree[0].children[0]]
-    tree[1].children[0].matchRanges = [NSRange(location: 0, length: 4)]
     tree[1].children[0].fuzzyRank = 1.0
     tree[1].children = [tree[1].children[0]]
-    tree[2].children[0].matchRanges = [NSRange(location: 0, length: 4)]
     tree[2].children[0].fuzzyRank = 1.0
     tree[2].children = [tree[2].children[0]]
-    tree[3].children[0].matchRanges = [NSRange(location: 0, length: 4)]
     tree[3].children[0].fuzzyRank = 1.0
     tree[3].children = [tree[3].children[0]]
 
     #expect(result.items == tree)
-    #expect(result.bestMatch == TestNode.standardTree[0].children[0].children[1].children[0]) // Deepest match wins
+    #expect(result.bestMatch == tree[0].children[0].children[1].children[0])
     #expect(result.matchingParents == ["App1", "File", "Open", "App2", "App3", "App4"])
   }
 
@@ -365,34 +339,34 @@ struct FilterableTreeNodeTests {
     let items = ContiguousArray(TestNode.standardTree)
 
     let result = filterTreeNode(items: items) { item in
-      if item.title == "Close" {
-        return .init(score: 1.0, ranges: [NSRange(location: 0, length: 5)], matchedTitle: "Close", itemTitle: "Close")
-      }
-      return .init(score: 0.0, ranges: [], matchedTitle: "", itemTitle: "")
+      item.title == "Close" ? 1.0 : nil
     }
 
+    var expectedBest = TestNode.standardTree[0].children[0].children[3]
+    expectedBest.fuzzyRank = 1.0
+
     #expect(type(of: result.items) == ContiguousArray<TestNode>.self)
-    #expect(result.bestMatch == TestNode.standardTree[0].children[0].children[3])
+    #expect(result.bestMatch == expectedBest)
     #expect(result.matchingParents == ["App1", "File"])
   }
 
   @MainActor
   @Test
-  func `Match with negative minimumScore retains negative scores and selects bestMatch`() {
-    let result = filterTreeNode(items: TestNode.standardTree, minimumScore: FzyJS.SCORE_MIN) { item in
+  func `Match with negative scores retains them and selects bestMatch`() {
+    let result = filterTreeNode(items: TestNode.standardTree) { item in
       switch item.id {
-      case "Save":
-        .init(score: -0.5, ranges: [], matchedTitle: "Save", itemTitle: "Save")
-      case "Close":
-        .init(score: -0.2, ranges: [], matchedTitle: "Close", itemTitle: "Close")
-      default:
-        .init(score: FzyJS.SCORE_MIN, ranges: [], matchedTitle: "", itemTitle: "")
+      case "Save": -0.5
+      case "Close": -0.2
+      default: nil
       }
     }
 
+    var expectedBest = TestNode.standardTree[0].children[0].children[3]
+    expectedBest.fuzzyRank = -0.2
+
     #expect(result.items.count == 1)
     #expect(result.items[0].children[0].children.map(\.id) == ["Save", "Close"])
-    #expect(result.bestMatch == TestNode.standardTree[0].children[0].children[3])
+    #expect(result.bestMatch == expectedBest)
     #expect(result.matchingParents == ["App1", "File"])
   }
 }

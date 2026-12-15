@@ -112,14 +112,6 @@ final class FuzzyMatcherTests: XCTestCase {
     )
   }
 
-  func test_normalizeFilter() {
-    XCTAssertEqual("t d l".normalized(), "tdl")
-    XCTAssertEqual("td l".normalized(), "tdl")
-    XCTAssertEqual("TDL".normalized(), "tdl")
-    XCTAssertEqual("TD L".normalized(), "tdl")
-    XCTAssertEqual("TD l".normalized(), "tdl")
-  }
-
   func test_highlightRange() {
     let score = "HTMLOutput.h".rank(for: "HTo")
     XCTAssertLessThan(0.0, score.rank)

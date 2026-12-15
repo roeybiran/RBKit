@@ -15,9 +15,7 @@ public final class FzyJSService {
       return cached
     }
 
-    let score = FzyJS.hasMatch(filter, candidate)
-      ? FzyJS.score(filter, candidate)
-      : FzyJS.SCORE_MIN
+    let score = FzyJS.normalizedScore(filter, candidate)
 
     let isCached = cache[cacheKey] != nil
     if cache.count >= cacheLimit, !isCached, let oldestCacheKey = cacheKeys.first {
@@ -40,11 +38,7 @@ public final class FzyJSService {
       return cached
     }
 
-    let ranges = FzyJS.hasMatch(filter, candidate)
-      ? FzyJS.positions(filter, candidate).map { position in
-        position ..< candidate.index(after: position)
-      }
-      : []
+    let ranges = FzyJS.normalizedRanges(filter, candidate)
 
     let isCached = cache[cacheKey] != nil
     if cache.count >= cacheLimit, !isCached, let oldestCacheKey = cacheKeys.first {

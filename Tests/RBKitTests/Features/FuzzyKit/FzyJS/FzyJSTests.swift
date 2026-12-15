@@ -240,4 +240,19 @@ struct FzyJSTests {
     #expect(FzyJS.score("obtv", "oaktextview.mm") == SCORE_MIN)
     #expect(!FzyJS.hasMatch("obtv", "oaktextview.mm"))
   }
+
+  @Test
+  func `convenience helpers trim and collapse whitespace and round rank`() {
+    #expect(FzyJS.normalizeQuery("  file   save\t ") == "file save")
+    #expect(FzyJS.normalizeQuery("   ") == "")
+    #expect(FzyJS.normalizedScore("  file   save  ", "File > Save") == FzyJS.score("file save", "File > Save"))
+    #expect(FzyJS.normalizedScore("   ", "File > Save") == SCORE_MIN)
+    #expect(
+      FzyJS.normalizedRanges("  file   save  ", "File > Save").map(\.lowerBound)
+        == FzyJS.positions("file save", "File > Save")
+    )
+    #expect(FzyJS.normalizedRanges("   ", "File > Save").isEmpty)
+    #expect(FzyJS.roundedRank(for: SCORE_MAX) == SCORE_MAX)
+    #expect(FzyJS.roundedRank(for: 1.236) == 1.24)
+  }
 }

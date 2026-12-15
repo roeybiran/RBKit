@@ -62,7 +62,7 @@ public struct FileManagerClient: Sendable {
 // MARK: DependencyKey
 
 extension FileManagerClient: DependencyKey {
-  public static let liveValue = FileManagerClient(
+  public static let liveValue = Self(
     url: { try FileManager.default.url(for: $0, in: $1, appropriateFor: $2, create: $3) },
     urls: { FileManager.default.urls(for: $0, in: $1) },
     contentsOfDirectory: { try FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: $1, options: $2) },
@@ -72,7 +72,7 @@ extension FileManagerClient: DependencyKey {
     displayName: { FileManager.default.displayName(atPath: $0) },
     homeDirectoryForCurrentUser: { FileManager.default.homeDirectoryForCurrentUser },
   )
-  public static let testValue = FileManagerClient()
+  public static let testValue = Self()
 }
 
 extension DependencyValues {

@@ -14,7 +14,7 @@ public struct UserNotificationCenterClient: Sendable {
 // MARK: DependencyKey
 
 extension UserNotificationCenterClient: DependencyKey {
-  public static let liveValue = UserNotificationCenterClient(
+  public static let liveValue = Self(
     requestAuthorization: {
       try await UNUserNotificationCenter.current().requestAuthorization(options: $0)
     },
@@ -23,7 +23,7 @@ extension UserNotificationCenterClient: DependencyKey {
     },
   )
 
-  public static let testValue = UserNotificationCenterClient()
+  public static let testValue = Self()
 }
 
 extension DependencyValues {

@@ -18,7 +18,7 @@ extension StringClient: DependencyKey {
     }
   )
 
-  public static let testValue = StringClient()
+  public static let testValue = Self()
 }
 
 extension DependencyValues {

@@ -17,7 +17,7 @@ public struct BundleClient: Sendable {
 // MARK: DependencyKey
 
 extension BundleClient: DependencyKey {
-  public static let liveValue = BundleClient(
+  public static let liveValue = Self(
     main: { .main },
     initWithURL: Bundle.init(url:),
     initWithPath: Bundle.init(path:),
@@ -25,7 +25,7 @@ extension BundleClient: DependencyKey {
     infoDictionary: { $0.infoDictionary },
     object: { $0.object(forInfoDictionaryKey: $1) },
   )
-  public static let testValue = BundleClient()
+  public static let testValue = Self()
 }
 
 extension DependencyValues {

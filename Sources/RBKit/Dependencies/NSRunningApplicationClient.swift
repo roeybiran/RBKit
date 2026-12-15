@@ -53,7 +53,7 @@ public struct NSRunningApplicationClient: Sendable {
 // MARK: DependencyKey
 
 extension NSRunningApplicationClient: DependencyKey {
-  public static let liveValue = NSRunningApplicationClient(
+  public static let liveValue = Self(
     initWithPID: NSRunningApplication.init(processIdentifier:),
     runningApplications: NSRunningApplication.runningApplications(withBundleIdentifier:),
     current: { NSRunningApplication.current },
@@ -83,7 +83,7 @@ extension NSRunningApplicationClient: DependencyKey {
     terminate: { $0.terminate() },
   )
 
-  public static let testValue = NSRunningApplicationClient()
+  public static let testValue = Self()
 }
 
 extension DependencyValues {

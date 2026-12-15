@@ -13,11 +13,11 @@ public struct NSCursorClient: Sendable {
 // MARK: DependencyKey
 
 extension NSCursorClient: DependencyKey {
-  public static let liveValue = NSCursorClient(
+  public static let liveValue = Self(
     hide: { NSCursor.hide() },
     unhide: { NSCursor.unhide() },
   )
-  public static let testValue = NSCursorClient()
+  public static let testValue = Self()
 }
 
 extension DependencyValues {

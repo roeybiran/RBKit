@@ -12,10 +12,10 @@ public struct SoundClient: Sendable {
 // MARK: DependencyKey
 
 extension SoundClient: DependencyKey {
-  public static let liveValue = SoundClient(
+  public static let liveValue = Self(
     beep: { NSSound.beep() }
   )
-  public static let testValue = SoundClient()
+  public static let testValue = Self()
 }
 
 extension DependencyValues {

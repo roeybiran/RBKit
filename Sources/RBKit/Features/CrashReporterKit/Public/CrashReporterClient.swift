@@ -80,7 +80,7 @@ extension CrashReporterClient {
 
 extension CrashReporterClient: DependencyKey {
   public static let liveValue = Self(mostRecent: { mostRecent() })
-  public static let testValue = CrashReporterClient()
+  public static let testValue = Self()
 }
 
 extension DependencyValues {

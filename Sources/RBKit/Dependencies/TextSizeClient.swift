@@ -9,11 +9,9 @@ import Foundation
 public struct TextSizeClient: Sendable, DependencyKey {
   public static let testValue = Self()
 
-  public static var liveValue: TextSizeClient {
-    Self(
-      size: { TextSizeCache.shared.size(for: $0) }
-    )
-  }
+  public static let liveValue = Self(
+    size: { TextSizeCache.shared.size(for: $0) }
+  )
 
   public var size: @MainActor @Sendable (_ key: TextSizeCache.Key) -> CGSize = { _ in .zero }
 }

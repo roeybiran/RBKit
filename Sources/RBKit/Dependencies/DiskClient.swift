@@ -14,12 +14,12 @@ public struct DiskClient: Sendable {
 // MARK: DependencyKey
 
 extension DiskClient: DependencyKey {
-  public static let liveValue = DiskClient(
+  public static let liveValue = Self(
     read: { try Data(contentsOf: $0) },
     write: { data, destinationURL, options in try data.write(to: destinationURL, options: options) },
   )
 
-  public static let testValue = DiskClient()
+  public static let testValue = Self()
 }
 
 extension DependencyValues {

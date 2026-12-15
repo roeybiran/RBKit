@@ -18,7 +18,7 @@ extension NSPasteboardClient: DependencyKey {
     setString: { NSPasteboard.general.setString($0, forType: $1) },
   )
 
-  public static let testValue = NSPasteboardClient()
+  public static let testValue = Self()
 }
 
 extension DependencyValues {

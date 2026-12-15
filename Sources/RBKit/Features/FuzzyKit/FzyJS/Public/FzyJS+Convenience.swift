@@ -23,7 +23,22 @@ extension FzyJS {
     }
   }
 
-  public static func roundedRank(for score: Double) -> Double {
-    score == SCORE_MAX ? SCORE_MAX : round(score * 100) / 100
+  /// Filters items matching `query` and returns them sorted by descending score.
+  /// Pass `fzyJS.score` as `score` to use the cached `FzyJSService`.
+  public static func filterAndRank<Element>(
+    _ items: some Sequence<Element>,
+    query: String,
+    candidate: (Element) -> String,
+    score: (String, String) -> Double = FzyJS.normalizedScore,
+  ) -> [(element: Element, score: Double)] {
+    let normalized = normalizeQuery(query)
+    guard !normalized.isEmpty else { return [] }
+    return items
+      .compactMap { item -> (element: Element, score: Double)? in
+        let itemScore = score(normalized, candidate(item))
+        guard itemScore > SCORE_MIN else { return nil }
+        return (item, itemScore)
+      }
+      .sorted { $0.score > $1.score }
   }
 }

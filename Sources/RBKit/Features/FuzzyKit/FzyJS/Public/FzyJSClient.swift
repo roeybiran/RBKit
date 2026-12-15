@@ -24,7 +24,14 @@ extension FzyJSClient: DependencyKey {
     },
   )
 
-  public static let testValue = Self()
+  public static let testValue = Self(
+    score: { filter, candidate in
+      FzyJS.normalizedScore(filter, candidate)
+    },
+    ranges: { filter, candidate in
+      FzyJS.normalizedRanges(filter, candidate)
+    },
+  )
 
   // MARK: Internal
 

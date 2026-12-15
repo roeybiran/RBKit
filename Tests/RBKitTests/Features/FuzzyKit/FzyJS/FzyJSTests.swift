@@ -242,7 +242,7 @@ struct FzyJSTests {
   }
 
   @Test
-  func `convenience helpers trim and collapse whitespace and round rank`() {
+  func `convenience helpers trim, collapse whitespace, filter, and rank`() {
     #expect(FzyJS.normalizeQuery("  file   save\t ") == "file save")
     #expect(FzyJS.normalizeQuery("   ") == "")
     #expect(FzyJS.normalizedScore("  file   save  ", "File > Save") == FzyJS.score("file save", "File > Save"))
@@ -252,7 +252,13 @@ struct FzyJSTests {
         == FzyJS.positions("file save", "File > Save")
     )
     #expect(FzyJS.normalizedRanges("   ", "File > Save").isEmpty)
-    #expect(FzyJS.roundedRank(for: SCORE_MAX) == SCORE_MAX)
-    #expect(FzyJS.roundedRank(for: 1.236) == 1.24)
+
+    let ranked = FzyJS.filterAndRank(
+      ["Save As...", "Open", "Save"],
+      query: "  save  ",
+      candidate: \.self,
+    )
+    #expect(ranked.map(\.element) == ["Save", "Save As..."])
+    #expect(ranked.first?.score == SCORE_MAX)
   }
 }

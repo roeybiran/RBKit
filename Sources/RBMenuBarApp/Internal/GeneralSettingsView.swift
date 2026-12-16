@@ -20,7 +20,7 @@ struct GeneralSettingsView<GeneralSettingsContent: View>: View {
       if let leadingGeneralSettingsView {
         leadingGeneralSettingsView
       }
-      Section {
+      Section("App") {
         MenuBarExtraSettingView(statusItem: statusItem)
         LoginItemView()
       }
@@ -33,7 +33,7 @@ struct GeneralSettingsView<GeneralSettingsContent: View>: View {
         UpdatesSettingsView()
       }
       if showsPreferredScreenSetting || showsInputSourceSetting {
-        Section {
+        Section("Advanced") {
           if showsPreferredScreenSetting {
             PreferredScreenSettingView()
           }
@@ -43,7 +43,7 @@ struct GeneralSettingsView<GeneralSettingsContent: View>: View {
         }
       }
       if let analyticsAppID {
-        Section {
+        Section("Privacy") {
           AnalyticsCheckbox(appID: analyticsAppID)
         }
       }

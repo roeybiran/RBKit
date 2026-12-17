@@ -1,8 +1,8 @@
 import AppKit
 
-// MARK: - VisualEffect
+// MARK: - VisualEffectStyle
 
-public enum VisualEffect: Int, Codable, Hashable, Sendable {
+public enum VisualEffectStyle: Int, Codable, Hashable, Sendable {
   case none
   case translucency
   case glass
@@ -31,7 +31,7 @@ public final class VisualEffectView: NSView {
     }
   }
 
-  public var visualEffect = VisualEffect.none {
+  public var visualEffect = VisualEffectStyle.none {
     didSet {
       guard visualEffect != oldValue else { return }
       updateContentView()

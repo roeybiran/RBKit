@@ -3,7 +3,6 @@ import AppKit
 // MARK: - VisualEffectStyle
 
 public enum VisualEffectStyle: Int, Codable, Hashable, Sendable {
-  case none
   case translucency
   case glass
 }
@@ -31,7 +30,7 @@ public final class VisualEffectView: NSView {
     }
   }
 
-  public var visualEffect = VisualEffectStyle.none {
+  public var visualEffect: VisualEffectStyle? {
     didSet {
       guard visualEffect != oldValue else { return }
       updateContentView()
@@ -69,7 +68,7 @@ public final class VisualEffectView: NSView {
       nextContainerView = makeTranslucentVisualEffectView(containing: contentView)
       resizesContentView = true
 
-    case .none:
+    case nil:
       let plainView = NSView()
       plainView.addSubview(contentView)
       contentView.translatesAutoresizingMaskIntoConstraints = true

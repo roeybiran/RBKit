@@ -39,6 +39,10 @@ public struct NSWorkspaceClient: Sendable {
 
   public var activateFileViewerSelecting: @Sendable (_ fileURLs: [URL]) -> Void
 
+  public var recycle: @Sendable (_ urls: [URL]) async throws -> [URL: URL] = { _ in
+    throw CancellationError()
+  }
+
   public var urlForApplication: @Sendable (_ withBundleIdentifier: String) -> URL?
 
   public var frontmostApplication: @Sendable () -> NSRunningApplication? = { nil }
@@ -95,6 +99,7 @@ extension NSWorkspaceClient: DependencyKey {
     open: { instance.open($0) },
     openApplication: { try await instance.openApplication(at: $0, configuration: $1) },
     activateFileViewerSelecting: { instance.activateFileViewerSelecting($0) },
+    recycle: { try await instance.recycle($0) },
     urlForApplication: { instance.urlForApplication(withBundleIdentifier: $0) },
     frontmostApplication: { instance.frontmostApplication },
     frontmostApplicationChanges: { options in

@@ -46,6 +46,12 @@ public struct FileManagerClient: Sendable {
       _ attributes: [FileAttributeKey: Any]?,
     ) throws -> Void
 
+  public var setAttributes:
+    @Sendable (
+      _ attributes: [FileAttributeKey: Any],
+      _ ofItemAtPath: String,
+    ) throws -> Void
+
   public var fileExists:
     @Sendable (
       _ atPath: String
@@ -68,6 +74,7 @@ extension FileManagerClient: DependencyKey {
     contentsOfDirectory: { try FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: $1, options: $2) },
     enumerator: { FileManager.default.enumerator(at: $0, includingPropertiesForKeys: $1, options: $2, errorHandler: $3) },
     createDirectory: { try FileManager.default.createDirectory(at: $0, withIntermediateDirectories: $1, attributes: $2) },
+    setAttributes: { try FileManager.default.setAttributes($0, ofItemAtPath: $1) },
     fileExists: { FileManager.default.fileExists(atPath: $0) },
     displayName: { FileManager.default.displayName(atPath: $0) },
     homeDirectoryForCurrentUser: { FileManager.default.homeDirectoryForCurrentUser },

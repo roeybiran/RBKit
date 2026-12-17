@@ -1,8 +1,16 @@
 import AppKit
 
-// MARK: - EffectView
+// MARK: - VisualEffect
 
-public final class EffectView: NSView {
+public enum VisualEffect: Int, Codable, Hashable, Sendable {
+  case none
+  case translucency
+  case glass
+}
+
+// MARK: - VisualEffectView
+
+public final class VisualEffectView: NSView {
 
   // MARK: Lifecycle
 
@@ -16,12 +24,6 @@ public final class EffectView: NSView {
 
   // MARK: Public
 
-  public enum Effect: Int, Codable, Hashable, Sendable {
-    case none
-    case translucency
-    case glass
-  }
-
   public var contentView: NSView? {
     didSet {
       guard contentView !== oldValue else { return }
@@ -29,28 +31,28 @@ public final class EffectView: NSView {
     }
   }
 
-  public var effect = Effect.none {
+  public var visualEffect = VisualEffect.none {
     didSet {
-      guard effect != oldValue else { return }
+      guard visualEffect != oldValue else { return }
       updateContentView()
     }
   }
 
   // MARK: Private
 
-  private var effectView: NSView?
+  private var visualEffectView: NSView?
 
   private func updateContentView() {
-    if #available(macOS 26.0, *), let glassView = effectView as? NSGlassEffectView {
+    if #available(macOS 26.0, *), let glassView = visualEffectView as? NSGlassEffectView {
       glassView.contentView = nil
     }
-    effectView?.removeFromSuperview()
+    visualEffectView?.removeFromSuperview()
 
     guard let contentView else { return }
 
     let nextContainerView: NSView
     let resizesContentView: Bool
-    switch effect {
+    switch visualEffect {
     case .glass:
       if #available(macOS 26.0, *) {
         let glassView = NSGlassEffectView()
@@ -59,12 +61,12 @@ public final class EffectView: NSView {
         nextContainerView = glassView
         resizesContentView = false
       } else {
-        nextContainerView = makeTranslucentEffectView(containing: contentView)
+        nextContainerView = makeTranslucentVisualEffectView(containing: contentView)
         resizesContentView = true
       }
 
     case .translucency:
-      nextContainerView = makeTranslucentEffectView(containing: contentView)
+      nextContainerView = makeTranslucentVisualEffectView(containing: contentView)
       resizesContentView = true
 
     case .none:
@@ -82,17 +84,17 @@ public final class EffectView: NSView {
     if resizesContentView {
       contentView.frame = nextContainerView.bounds
     }
-    effectView = nextContainerView
+    visualEffectView = nextContainerView
   }
 
-  private func makeTranslucentEffectView(containing contentView: NSView) -> NSVisualEffectView {
-    let effectView = NSVisualEffectView()
-    effectView.blendingMode = .behindWindow
-    effectView.material = .sidebar
-    effectView.state = .active
-    effectView.addSubview(contentView)
+  private func makeTranslucentVisualEffectView(containing contentView: NSView) -> NSVisualEffectView {
+    let visualEffectView = NSVisualEffectView()
+    visualEffectView.blendingMode = .behindWindow
+    visualEffectView.material = .sidebar
+    visualEffectView.state = .active
+    visualEffectView.addSubview(contentView)
     contentView.translatesAutoresizingMaskIntoConstraints = true
     contentView.autoresizingMask = [.width, .height]
-    return effectView
+    return visualEffectView
   }
 }

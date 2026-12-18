@@ -64,7 +64,7 @@ struct HotKeyRecorderTests {
       $0.submittedHotKey = hotKey
       $0.draftKey = hotKey.key
       $0.draftModifiers = hotKey.modifiers.modifierFlags
-      $0.issue = .init(kind: .error, text: "The chosen keyboard shortcut conflicts with an existing one.")
+      $0.issue = HotKeyRecorder.State.Issue(kind: .error, text: "The chosen keyboard shortcut conflicts with an existing one.")
     }
   }
 
@@ -93,7 +93,7 @@ struct HotKeyRecorderTests {
     await store.receive(.onStatusResponse(.registered(hotKey))) {
       $0.hotKey = hotKey
       $0.submittedHotKey = hotKey
-      $0.issue = .init(kind: .warning, text: "System shortcuts may take precedence over this shortcut.")
+      $0.issue = HotKeyRecorder.State.Issue(kind: .warning, text: "System shortcuts may take precedence over this shortcut.")
       $0.draftKey = hotKey.key
       $0.draftModifiers = hotKey.modifiers.modifierFlags
     }
@@ -137,10 +137,10 @@ struct HotKeyRecorderTests {
       initialState: .mock(
         id: 1,
         hotKey: hotKey,
-        issue: .init(kind: .error, text: "The chosen keyboard shortcut conflicts with an existing one."),
+        issue: HotKeyRecorder.State.Issue(kind: .error, text: "The chosen keyboard shortcut conflicts with an existing one."),
         draftKey: hotKey.key,
         draftModifiers: hotKey.modifiers.modifierFlags,
-        saveValidationPopover: .init(message: "Invalid hot key"),
+        saveValidationPopover: HotKeyRecorder.State.SaveValidationPopover(message: "Invalid hot key"),
       )
     ) {
       HotKeyRecorder()
@@ -187,8 +187,8 @@ struct HotKeyRecorderTests {
     let store = TestStore(
       initialState: .mock(
         id: 1,
-        issue: .init(kind: .warning, text: "System shortcuts may take precedence over this shortcut."),
-        saveValidationPopover: .init(message: "Invalid hot key"),
+        issue: HotKeyRecorder.State.Issue(kind: .warning, text: "System shortcuts may take precedence over this shortcut."),
+        saveValidationPopover: HotKeyRecorder.State.SaveValidationPopover(message: "Invalid hot key"),
       )
     ) {
       HotKeyRecorder()
@@ -206,8 +206,8 @@ struct HotKeyRecorderTests {
     let store = TestStore(
       initialState: .mock(
         id: 1,
-        issue: .init(kind: .error, text: "The chosen keyboard shortcut conflicts with an existing one."),
-        saveValidationPopover: .init(message: "Invalid hot key"),
+        issue: HotKeyRecorder.State.Issue(kind: .error, text: "The chosen keyboard shortcut conflicts with an existing one."),
+        saveValidationPopover: HotKeyRecorder.State.SaveValidationPopover(message: "Invalid hot key"),
       )
     ) {
       HotKeyRecorder()
@@ -224,8 +224,8 @@ struct HotKeyRecorderTests {
     let store = TestStore(
       initialState: .mock(
         id: 1,
-        issue: .init(kind: .warning, text: "System shortcuts may take precedence over this shortcut."),
-        saveValidationPopover: .init(message: "Invalid hot key"),
+        issue: HotKeyRecorder.State.Issue(kind: .warning, text: "System shortcuts may take precedence over this shortcut."),
+        saveValidationPopover: HotKeyRecorder.State.SaveValidationPopover(message: "Invalid hot key"),
       )
     ) {
       HotKeyRecorder()
@@ -244,7 +244,7 @@ struct HotKeyRecorderTests {
       initialState: .mock(
         id: 1,
         draftKey: .a,
-        saveValidationPopover: .init(message: "Invalid hot key"),
+        saveValidationPopover: HotKeyRecorder.State.SaveValidationPopover(message: "Invalid hot key"),
       )
     ) {
       HotKeyRecorder()
@@ -261,8 +261,8 @@ struct HotKeyRecorderTests {
     let store = TestStore(
       initialState: .mock(
         id: 1,
-        issue: .init(kind: .error, text: "The chosen keyboard shortcut conflicts with an existing one."),
-        saveValidationPopover: .init(message: "Invalid hot key"),
+        issue: HotKeyRecorder.State.Issue(kind: .error, text: "The chosen keyboard shortcut conflicts with an existing one."),
+        saveValidationPopover: HotKeyRecorder.State.SaveValidationPopover(message: "Invalid hot key"),
       )
     ) {
       HotKeyRecorder()
@@ -294,7 +294,7 @@ struct HotKeyRecorderTests {
   func `issue should reflect the current error`() {
     var state = HotKeyRecorder.State.mock(
       id: 1,
-      issue: .init(kind: .error, text: "The chosen keyboard shortcut conflicts with an existing one."),
+      issue: HotKeyRecorder.State.Issue(kind: .error, text: "The chosen keyboard shortcut conflicts with an existing one."),
     )
 
     #expect(state.issue?.text == "The chosen keyboard shortcut conflicts with an existing one.")
@@ -307,7 +307,7 @@ struct HotKeyRecorderTests {
   func `state presentation properties should reflect the selected key and current error`() {
     var state = HotKeyRecorder.State.mock(
       id: 1,
-      issue: .init(kind: .error, text: "This keyboard shortcut is already in use by another application."),
+      issue: HotKeyRecorder.State.Issue(kind: .error, text: "This keyboard shortcut is already in use by another application."),
     )
 
     #expect(state.issue?.text == "This keyboard shortcut is already in use by another application.")
@@ -315,13 +315,13 @@ struct HotKeyRecorderTests {
     #expect(state.keyPickerLabel == String.DEFAULT_RECORD_BUTTON_TEXT)
     #expect(state.recordedHotKeyLabel == String.DEFAULT_RECORD_BUTTON_TEXT)
 
-    state.issue = .init(kind: .error, text: "The chosen keyboard shortcut conflicts with an existing one.")
+    state.issue = HotKeyRecorder.State.Issue(kind: .error, text: "The chosen keyboard shortcut conflicts with an existing one.")
     #expect(state.issue?.text == "The chosen keyboard shortcut conflicts with an existing one.")
 
-    state.hotKey = .init(key: .a, modifiers: [.command])
+    state.hotKey = HotKey(key: .a, modifiers: [.command])
     #expect(state.recordedHotKeyLabel == "⌘A")
 
-    state.hotKey = .init(key: .backtick, modifiers: [.command])
+    state.hotKey = HotKey(key: .backtick, modifiers: [.command])
     #expect(state.recordedHotKeyLabel == "⌘`")
 
     state.draftKey = .f1
@@ -340,7 +340,7 @@ struct HotKeyRecorderTests {
   func `state derived properties should reflect modifier toggles and issue styling`() {
     var state = HotKeyRecorder.State.mock(
       id: 1,
-      issue: .init(kind: .warning, text: "System shortcuts may take precedence over this shortcut."),
+      issue: HotKeyRecorder.State.Issue(kind: .warning, text: "System shortcuts may take precedence over this shortcut."),
     )
 
     #expect(state.issue?.text == "System shortcuts may take precedence over this shortcut.")
@@ -413,7 +413,7 @@ struct HotKeyRecorderTests {
         submittedHotKey: unsavedHotKey,
         draftKey: unsavedHotKey.key,
         draftModifiers: unsavedHotKey.modifiers.modifierFlags,
-        saveValidationPopover: .init(message: "Invalid hot key"),
+        saveValidationPopover: HotKeyRecorder.State.SaveValidationPopover(message: "Invalid hot key"),
       )
     ) {
       HotKeyRecorder()
@@ -447,7 +447,7 @@ struct HotKeyRecorderTests {
         id: 1,
         isEditorPresented: true,
         hotKey: savedHotKey,
-        submittedHotKey: .init(key: .b, modifiers: [.option]),
+        submittedHotKey: HotKey(key: .b, modifiers: [.option]),
         draftKey: .b,
         draftModifiers: [.option],
       )
@@ -460,7 +460,7 @@ struct HotKeyRecorderTests {
       $0.submittedHotKey = savedHotKey
       $0.draftKey = savedHotKey.key
       $0.draftModifiers = savedHotKey.modifiers.modifierFlags
-      $0.issue = .init(kind: .warning, text: "System shortcuts may take precedence over this shortcut.")
+      $0.issue = HotKeyRecorder.State.Issue(kind: .warning, text: "System shortcuts may take precedence over this shortcut.")
     }
   }
 
@@ -480,7 +480,7 @@ struct HotKeyRecorderTests {
     }
 
     await store.send(.saveButtonClicked) {
-      $0.saveValidationPopover = .init(
+      $0.saveValidationPopover = HotKeyRecorder.State.SaveValidationPopover(
         message: "A valid shortcut requires a key and a modifier, or a function key. Shift may be used only in combination with another modifier."
       )
     }
@@ -552,7 +552,7 @@ struct HotKeyRecorderTests {
       $0.submittedHotKey = hotKey
       $0.draftKey = hotKey.key
       $0.draftModifiers = hotKey.modifiers.modifierFlags
-      $0.issue = .init(kind: .warning, text: "System shortcuts may take precedence over this shortcut.")
+      $0.issue = HotKeyRecorder.State.Issue(kind: .warning, text: "System shortcuts may take precedence over this shortcut.")
     }
   }
 
@@ -662,10 +662,10 @@ struct HotKeyRecorderTests {
       initialState: .mock(
         id: 1,
         hotKey: savedHotKey,
-        issue: .init(kind: .error, text: "The chosen keyboard shortcut conflicts with an existing one."),
+        issue: HotKeyRecorder.State.Issue(kind: .error, text: "The chosen keyboard shortcut conflicts with an existing one."),
         draftKey: draftHotKey.key,
         draftModifiers: draftHotKey.modifiers.modifierFlags,
-        saveValidationPopover: .init(message: "Invalid hot key"),
+        saveValidationPopover: HotKeyRecorder.State.SaveValidationPopover(message: "Invalid hot key"),
       )
     ) {
       HotKeyRecorder()
@@ -711,7 +711,7 @@ struct HotKeyRecorderTests {
       $0.submittedHotKey = draftHotKey
     }
     await store.receive(.onRegistrationResponse(draftHotKey, .failedToRegister(hotKey: draftHotKey, error: .userConflict))) {
-      $0.issue = .init(kind: .error, text: "The chosen keyboard shortcut conflicts with an existing one.")
+      $0.issue = HotKeyRecorder.State.Issue(kind: .error, text: "The chosen keyboard shortcut conflicts with an existing one.")
     }
 
     #expect(store.state.hotKey == savedHotKey)
@@ -762,10 +762,10 @@ struct HotKeyRecorderTests {
     let store = TestStore(
       initialState: .mock(
         id: 1,
-        hotKey: .init(key: .a, modifiers: [.command]),
+        hotKey: HotKey(key: .a, modifiers: [.command]),
         draftKey: .a,
         draftModifiers: [.command],
-        saveValidationPopover: .init(message: "Invalid hot key"),
+        saveValidationPopover: HotKeyRecorder.State.SaveValidationPopover(message: "Invalid hot key"),
       )
     ) {
       HotKeyRecorder()

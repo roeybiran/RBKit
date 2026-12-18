@@ -19,6 +19,6 @@ extension Sequence {
 
 extension Sequence where Element: Hashable {
   public func toSet() -> Set<Element> {
-    .init(self)
+    Set(self)
   }
 }

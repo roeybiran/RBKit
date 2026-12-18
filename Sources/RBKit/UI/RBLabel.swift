@@ -71,7 +71,7 @@ public final class RBLabel: NSView {
     let textWidth = measuredTextFittingSize.width
     let height = ceil(max(measuredTextFittingSize.height, image?.size.height ?? 0) + (verticalPadding * 2))
     let imageWidth = image == nil ? 0 : max(0, height - (verticalPadding * 2))
-    return .init(
+    return NSSize(
       width: ceil((horizontalPadding * 2) + imageWidth + textWidth),
       height: height,
     )

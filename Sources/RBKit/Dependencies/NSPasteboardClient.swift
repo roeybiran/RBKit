@@ -22,7 +22,7 @@ extension NSPasteboardClient: DependencyKey {
 }
 
 extension DependencyValues {
-  public var pasteboard: NSPasteboardClient {
+  public var nsPasteboardClient: NSPasteboardClient {
     get { self[NSPasteboardClient.self] }
     set { self[NSPasteboardClient.self] = newValue }
   }

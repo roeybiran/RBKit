@@ -13,7 +13,7 @@ struct NSTableViewTests {
 
     let view = tableView.makeView(ofType: FooView.self)
 
-    #expect(view.identifier == .init("FooView"))
+    #expect(view.identifier == NSUserInterfaceItemIdentifier("FooView"))
   }
 
   @Test
@@ -22,7 +22,7 @@ struct NSTableViewTests {
 
     let view = tableView.makeView(ofType: GroupRowCell.self)
 
-    #expect(view.identifier == .init("GroupRowCell"))
+    #expect(view.identifier == NSUserInterfaceItemIdentifier("GroupRowCell"))
     #expect(view.textField != nil)
   }
 }

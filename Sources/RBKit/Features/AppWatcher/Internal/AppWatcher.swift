@@ -12,11 +12,10 @@ struct AppWatcher: Sendable {
   // MARK: Internal
 
   func events() -> AsyncStream<AppWatcherEvent> {
-    @Dependency(\.nsWorkspaceClient) var workspaceClient
-    let nsWorkspaceClient = workspaceClient
+    @Dependency(\.nsWorkspaceClient) var nsWorkspaceClient
     let (stream, continuation) = AsyncStream.makeStream(of: AppWatcherEvent.self)
 
-    let task = Task { [self] in
+    let task = Task { [self, nsWorkspaceClient] in
       let observedApps = ObservedApps()
 
       await withTaskGroup(of: Void.self) { workspaceTaskGroup in
@@ -210,11 +209,10 @@ struct AppWatcher: Sendable {
     _ app: NSRunningApplication,
     continuation: AsyncStream<AppWatcherEvent>.Continuation,
   ) async throws {
-    @Dependency(\.nsRunningApplicationClient) var runningAppClient
-    let nsRunningApplicationClient = runningAppClient
+    @Dependency(\.nsRunningApplicationClient) var nsRunningApplicationClient
     nonisolated(unsafe) let app = app
     try await withThrowingTaskGroup(of: Void.self) { taskGroup in
-      taskGroup.addTask {
+      taskGroup.addTask { [nsRunningApplicationClient] in
         await Self.observeIsFinishedLaunching(
           app,
           client: nsRunningApplicationClient,
@@ -222,7 +220,7 @@ struct AppWatcher: Sendable {
         )
       }
 
-      taskGroup.addTask {
+      taskGroup.addTask { [nsRunningApplicationClient] in
         await Self.observeActivationPolicy(
           app,
           client: nsRunningApplicationClient,
@@ -230,7 +228,7 @@ struct AppWatcher: Sendable {
         )
       }
 
-      taskGroup.addTask {
+      taskGroup.addTask { [nsRunningApplicationClient] in
         await Self.observeIsHidden(
           app,
           client: nsRunningApplicationClient,
@@ -239,7 +237,7 @@ struct AppWatcher: Sendable {
       }
 
       // Throwing here cancels the sibling observers for this app.
-      taskGroup.addTask {
+      taskGroup.addTask { [nsRunningApplicationClient] in
         try await Self.observeIsTerminated(
           app,
           client: nsRunningApplicationClient,

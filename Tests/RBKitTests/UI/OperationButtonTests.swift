@@ -6,19 +6,19 @@ import Testing
 func `OperationButton, should update appearance from status`() {
   let sut = OperationButton(idleTitle: "idle")
 
-  sut.status = .init(.busy, title: "busy")
+  sut.status = OperationButton.Status(.busy, title: "busy")
   #expect(sut.title == "busy")
   #expect(sut.isEnabled == false)
   #expect(sut.image == nil)
   #expect(sut.bezelColor == nil)
 
-  sut.status = .init(.success, title: "ok")
+  sut.status = OperationButton.Status(.success, title: "ok")
   #expect(sut.title == "ok")
   #expect(sut.isEnabled == false)
   #expect(sut.image == OperationButton.successImage)
   #expect(sut.bezelColor == .systemGreen)
 
-  sut.status = .init(.error, title: "err")
+  sut.status = OperationButton.Status(.error, title: "err")
   #expect(sut.title == "err")
   #expect(sut.isEnabled == true)
   #expect(sut.image == OperationButton.errorImage)

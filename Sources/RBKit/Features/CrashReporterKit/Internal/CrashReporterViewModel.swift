@@ -61,8 +61,8 @@ final class CrashReporterViewModel {
   }
 
   func copyToClipboard() {
-    pasteboardClient.clearContents()
-    let result = pasteboardClient.setString(string: report.contents, dataType: .string)
+    nsPasteboardClient.clearContents()
+    let result = nsPasteboardClient.setString(string: report.contents, dataType: .string)
     copyFailed = !result
     showCopied = true
 
@@ -76,29 +76,29 @@ final class CrashReporterViewModel {
   func emailReport() {
     var components = URLComponents(string: "mailto:\(email)")
     var queryItems = [URLQueryItem]()
-    queryItems.append(.init(name: "subject", value: "\(Bundle.main.appName) Crash Report"))
-    queryItems.append(.init(name: "body", value: report.contents))
+    queryItems.append(URLQueryItem(name: "subject", value: "\(Bundle.main.appName) Crash Report"))
+    queryItems.append(URLQueryItem(name: "body", value: report.contents))
     components?.queryItems = queryItems
 
     if let url = components?.url {
-      _ = workspaceClient.open(url: url)
+      _ = nsWorkspaceClient.open(url: url)
     }
     close()
   }
 
   func revealInFinder() {
-    workspaceClient.activateFileViewerSelecting(fileURLs: [report.url])
+    nsWorkspaceClient.activateFileViewerSelecting(fileURLs: [report.url])
   }
 
   func close() {
-    applicationClient.stopModal()
+    nsApplicationClient.stopModal()
   }
 
   // MARK: Private
 
-  @ObservationIgnored @Dependency(\.pasteboard) private var pasteboardClient
-  @ObservationIgnored @Dependency(\.nsWorkspaceClient) private var workspaceClient
-  @ObservationIgnored @Dependency(\.nsApplicationClient) private var applicationClient
+  @ObservationIgnored @Dependency(\.nsPasteboardClient) private var nsPasteboardClient
+  @ObservationIgnored @Dependency(\.nsWorkspaceClient) private var nsWorkspaceClient
+  @ObservationIgnored @Dependency(\.nsApplicationClient) private var nsApplicationClient
   @ObservationIgnored @Dependency(\.continuousClock) private var continuousClock
 
 }

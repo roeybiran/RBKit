@@ -5,7 +5,7 @@ open class GroupRowCell: NSTableCellView {
   public override init(frame frameRect: NSRect) {
     super.init(frame: frameRect)
 
-    identifier = .init("\(Self.self)")
+    identifier = NSUserInterfaceItemIdentifier("\(Self.self)")
     let textField = NSTextField(labelWithString: "")
     textField.lineBreakMode = .byTruncatingMiddle
     textField.frame = bounds

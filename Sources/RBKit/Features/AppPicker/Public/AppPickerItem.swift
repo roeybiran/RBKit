@@ -48,5 +48,5 @@ public struct AppPickerItem: Hashable, Identifiable, Sendable, Codable, Transfer
 }
 
 extension NSImage {
-  static let questionMark = NSImage(systemSymbolName: "questionmark.app", accessibilityDescription: nil) ?? .init()
+  static let questionMark = NSImage(systemSymbolName: "questionmark.app", accessibilityDescription: nil) ?? NSImage()
 }

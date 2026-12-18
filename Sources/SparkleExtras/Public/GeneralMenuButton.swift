@@ -42,7 +42,7 @@ public final class GeneralMenuButton: NSPopUpButton {
 
   // MARK: Internal
 
-  let updateAvailableOverlayDot = NSImageView(image: .init(named: NSImage.statusUnavailableName) ?? .init())
+  let updateAvailableOverlayDot = NSImageView(image: NSImage(named: NSImage.statusUnavailableName) ?? NSImage())
 
   // MARK: Private
 

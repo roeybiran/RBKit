@@ -6,7 +6,7 @@ nonisolated public func withRetryingOnAXTimeout<T>(
   until timeout: Duration = .seconds(120),
   execute closure: @Sendable () async throws -> T,
 ) async throws -> T {
-  @Dependency(\.continuousClock) var clock
+  @Dependency(\.continuousClock) var continuousClock
 
   func retry(on clock: some Clock<Duration>) async throws -> T {
     let start = clock.now
@@ -29,5 +29,5 @@ nonisolated public func withRetryingOnAXTimeout<T>(
     throw AXClientError.cannotComplete
   }
 
-  return try await retry(on: clock)
+  return try await retry(on: continuousClock)
 }

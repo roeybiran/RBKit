@@ -9,10 +9,10 @@ struct TrialExpiredModalClientTests {
     let presented = LockIsolated(0)
 
     withDependencies {
-      $0.trialExpiredModal.present = { presented.withValue { $0 += 1 } }
+      $0.trialExpiredModalClient.present = { presented.withValue { $0 += 1 } }
     } operation: {
-      @Dependency(\.trialExpiredModal) var trialExpiredModal
-      trialExpiredModal.present()
+      @Dependency(\.trialExpiredModalClient) var trialExpiredModalClient
+      trialExpiredModalClient.present()
     }
 
     #expect(presented.value == 1)

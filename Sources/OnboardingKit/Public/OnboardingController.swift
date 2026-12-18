@@ -42,7 +42,7 @@ public enum OnboardingController {
       .scrollDisabled(true)
     )
 
-    hostingController.preferredContentSize = .init(
+    hostingController.preferredContentSize = NSSize(
       width: onboardingWindowWidth,
       height: CGFloat(height),
     )
@@ -71,7 +71,7 @@ public enum OnboardingController {
   }
 
   @MainActor static var window: NSWindow = NormalLevelWindow(
-    contentRect: .init(origin: .zero, size: .zero),
+    contentRect: NSRect(origin: .zero, size: .zero),
     styleMask: [.fullSizeContentView, .titled],
     backing: .buffered,
     defer: true,

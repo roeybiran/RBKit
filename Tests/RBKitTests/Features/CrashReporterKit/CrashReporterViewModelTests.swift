@@ -42,8 +42,8 @@ struct CrashReporterViewModelTests {
 
     let viewModel = withDependencies {
       $0.continuousClock = clock
-      $0.pasteboard.clearContents = { clearContentsCalled = true }
-      $0.pasteboard.setString = { string, dataType in
+      $0.nsPasteboardClient.clearContents = { clearContentsCalled = true }
+      $0.nsPasteboardClient.setString = { string, dataType in
         setStringString = string
         setStringDataType = dataType
         return true
@@ -93,8 +93,8 @@ struct CrashReporterViewModelTests {
 
     let viewModel = withDependencies {
       $0.continuousClock = clock
-      $0.pasteboard.clearContents = { clearContentsCalled = true }
-      $0.pasteboard.setString = { string, dataType in
+      $0.nsPasteboardClient.clearContents = { clearContentsCalled = true }
+      $0.nsPasteboardClient.setString = { string, dataType in
         setStringString = string
         setStringDataType = dataType
         return false

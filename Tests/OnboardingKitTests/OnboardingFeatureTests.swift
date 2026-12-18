@@ -13,7 +13,7 @@ struct OnboardingFeatureTests {
       await confirmation("stopModal called") { stopModalCalled in
         let store = TestStore(
           initialState: OnboardingFeature.State(
-            permissions: .init(permissions: [
+            permissions: PermissionsFeature.State(permissions: [
               Permission(
                 kind: .accessibility,
                 required: true,
@@ -46,7 +46,7 @@ struct OnboardingFeatureTests {
   func `doneButtonClicked() with permissions denied, should show popover`() async {
     let store = TestStore(
       initialState: OnboardingFeature.State(
-        permissions: .init(permissions: [
+        permissions: PermissionsFeature.State(permissions: [
           Permission(
             kind: .accessibility,
             required: true,
@@ -69,7 +69,7 @@ struct OnboardingFeatureTests {
   func `isPopoverShownChanged() with false value, should update state`() async {
     let store = TestStore(
       initialState: OnboardingFeature.State(
-        permissions: .init(permissions: [
+        permissions: PermissionsFeature.State(permissions: [
           Permission(
             kind: .accessibility,
             required: true,

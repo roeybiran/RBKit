@@ -137,7 +137,7 @@ final class SparkleManager: NSObject {
 extension SparkleManager: SPUUserDriver {
   func show(_: SPUUpdatePermissionRequest) async -> SUUpdatePermissionResponse {
     log.os.debug("SPUUserDriver.show(_:)")
-    return .init(
+    return SUUpdatePermissionResponse(
       automaticUpdateChecks: updater.automaticallyChecksForUpdates,
       automaticUpdateDownloading: updater.automaticallyDownloadsUpdates as NSNumber,
       sendSystemProfile: updater.sendsSystemProfile,
@@ -159,7 +159,7 @@ extension SparkleManager: SPUUserDriver {
       version: appcastItem.displayVersionString,
       releaseNotes: appcastItem.itemDescription,
       isInformationOnly: appcastItem.isInformationOnlyUpdate,
-      stage: .init(userUpdateState.stage),
+      stage: State.UpdateStage(userUpdateState.stage),
     )
     return .dismiss
   }

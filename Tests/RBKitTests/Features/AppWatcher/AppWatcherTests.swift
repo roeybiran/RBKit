@@ -52,12 +52,12 @@ struct AppWatcherTests {
         }
       )
       deps.nsWorkspaceClient.runningApplicationsChanges = { _ in
-        stream([.init(newValue: [.current, passwords, xpc, zombie, regular])])
+        stream([KeyValueObservedChange(newValue: [.current, passwords, xpc, zombie, regular])])
       }
-      deps.nsWorkspaceClient.frontmostApplicationChanges = { _ in .init { $0.finish() } }
-      deps.nsWorkspaceClient.menuBarOwningApplicationChanges = { _ in .init { $0.finish() } }
-      deps.nsRunningApplicationClient.boolChanges = { _, _, _ in .init { $0.finish() } }
-      deps.nsRunningApplicationClient.activationPolicyChanges = { _, _, _ in .init { $0.finish() } }
+      deps.nsWorkspaceClient.frontmostApplicationChanges = { _ in AsyncStream { $0.finish() } }
+      deps.nsWorkspaceClient.menuBarOwningApplicationChanges = { _ in AsyncStream { $0.finish() } }
+      deps.nsRunningApplicationClient.boolChanges = { _, _, _ in AsyncStream { $0.finish() } }
+      deps.nsRunningApplicationClient.activationPolicyChanges = { _, _, _ in AsyncStream { $0.finish() } }
     } operation: {
       let sut = AppWatcher()
       return await collectEvents(from: sut.events())
@@ -78,12 +78,12 @@ struct AppWatcherTests {
       deps.sysctlClient = .nonZombie
       deps.nsWorkspaceClient.runningApplicationsChanges = { _ in
         stream([
-          .init(newValue: [app1, app2]),
-          .init(newValue: [app1, app2]),
+          KeyValueObservedChange(newValue: [app1, app2]),
+          KeyValueObservedChange(newValue: [app1, app2]),
         ])
       }
-      deps.nsWorkspaceClient.frontmostApplicationChanges = { _ in .init { $0.finish() } }
-      deps.nsWorkspaceClient.menuBarOwningApplicationChanges = { _ in .init { $0.finish() } }
+      deps.nsWorkspaceClient.frontmostApplicationChanges = { _ in AsyncStream { $0.finish() } }
+      deps.nsWorkspaceClient.menuBarOwningApplicationChanges = { _ in AsyncStream { $0.finish() } }
       deps.nsRunningApplicationClient.boolChanges = { app, keyPath, options in
         let label =
           if keyPath == \.isFinishedLaunching {
@@ -94,11 +94,11 @@ struct AppWatcherTests {
             #keyPath(NSRunningApplication.isTerminated)
           }
         boolObservationCalls.append((app.processIdentifier, label, options))
-        return .init { $0.finish() }
+        return AsyncStream { $0.finish() }
       }
       deps.nsRunningApplicationClient.activationPolicyChanges = { app, _, options in
         activationPolicyObservationCalls.append((app.processIdentifier, options))
-        return .init { $0.finish() }
+        return AsyncStream { $0.finish() }
       }
     } operation: {
       let sut = AppWatcher()
@@ -170,22 +170,22 @@ struct AppWatcherTests {
       deps.processesClient = .nonXPC
       deps.sysctlClient = .nonZombie
       deps.nsWorkspaceClient.runningApplicationsChanges = { _ in
-        stream([.init(newValue: [app1, app2])])
+        stream([KeyValueObservedChange(newValue: [app1, app2])])
       }
       deps.nsWorkspaceClient.frontmostApplicationChanges = { _ in
         AsyncStream { continuation in
           Task { @MainActor in
             await Task.yield()
-            continuation.yield(.init(oldValue: app1, newValue: app2))
-            continuation.yield(.init(oldValue: app2, newValue: .some(nil)))
-            continuation.yield(.init(newValue: unobservedApp))
+            continuation.yield(KeyValueObservedChange(oldValue: app1, newValue: app2))
+            continuation.yield(KeyValueObservedChange(oldValue: app2, newValue: .some(nil)))
+            continuation.yield(KeyValueObservedChange(newValue: unobservedApp))
             continuation.finish()
           }
         }
       }
-      deps.nsWorkspaceClient.menuBarOwningApplicationChanges = { _ in .init { $0.finish() } }
-      deps.nsRunningApplicationClient.boolChanges = { _, _, _ in .init { $0.finish() } }
-      deps.nsRunningApplicationClient.activationPolicyChanges = { _, _, _ in .init { $0.finish() } }
+      deps.nsWorkspaceClient.menuBarOwningApplicationChanges = { _ in AsyncStream { $0.finish() } }
+      deps.nsRunningApplicationClient.boolChanges = { _, _, _ in AsyncStream { $0.finish() } }
+      deps.nsRunningApplicationClient.activationPolicyChanges = { _, _, _ in AsyncStream { $0.finish() } }
     } operation: {
       let sut = AppWatcher()
       return await collectEvents(from: sut.events())
@@ -209,21 +209,21 @@ struct AppWatcherTests {
       deps.processesClient = .nonXPC
       deps.sysctlClient = .nonZombie
       deps.nsWorkspaceClient.runningApplicationsChanges = { _ in
-        stream([.init(newValue: [app])])
+        stream([KeyValueObservedChange(newValue: [app])])
       }
-      deps.nsWorkspaceClient.frontmostApplicationChanges = { _ in .init { $0.finish() } }
+      deps.nsWorkspaceClient.frontmostApplicationChanges = { _ in AsyncStream { $0.finish() } }
       deps.nsWorkspaceClient.menuBarOwningApplicationChanges = { _ in
         AsyncStream { continuation in
           Task { @MainActor in
             await Task.yield()
-            continuation.yield(.init(newValue: app))
-            continuation.yield(.init(oldValue: app, newValue: .some(nil)))
+            continuation.yield(KeyValueObservedChange(newValue: app))
+            continuation.yield(KeyValueObservedChange(oldValue: app, newValue: .some(nil)))
             continuation.finish()
           }
         }
       }
-      deps.nsRunningApplicationClient.boolChanges = { _, _, _ in .init { $0.finish() } }
-      deps.nsRunningApplicationClient.activationPolicyChanges = { _, _, _ in .init { $0.finish() } }
+      deps.nsRunningApplicationClient.boolChanges = { _, _, _ in AsyncStream { $0.finish() } }
+      deps.nsRunningApplicationClient.activationPolicyChanges = { _, _, _ in AsyncStream { $0.finish() } }
     } operation: {
       let sut = AppWatcher()
       return await collectEvents(from: sut.events())
@@ -246,17 +246,17 @@ struct AppWatcherTests {
       deps.processesClient = .nonXPC
       deps.sysctlClient = .nonZombie
       deps.nsWorkspaceClient.runningApplicationsChanges = { _ in
-        stream([.init(newValue: [app])])
+        stream([KeyValueObservedChange(newValue: [app])])
       }
-      deps.nsWorkspaceClient.frontmostApplicationChanges = { _ in .init { $0.finish() } }
-      deps.nsWorkspaceClient.menuBarOwningApplicationChanges = { _ in .init { $0.finish() } }
+      deps.nsWorkspaceClient.frontmostApplicationChanges = { _ in AsyncStream { $0.finish() } }
+      deps.nsWorkspaceClient.menuBarOwningApplicationChanges = { _ in AsyncStream { $0.finish() } }
       deps.nsRunningApplicationClient.boolChanges = { _, keyPath, _ in
         if keyPath == \.isFinishedLaunching {
-          return stream([.init(newValue: true)])
+          return stream([KeyValueObservedChange(newValue: true)])
         }
-        return .init { $0.finish() }
+        return AsyncStream { $0.finish() }
       }
-      deps.nsRunningApplicationClient.activationPolicyChanges = { _, _, _ in .init { $0.finish() } }
+      deps.nsRunningApplicationClient.activationPolicyChanges = { _, _, _ in AsyncStream { $0.finish() } }
     } operation: {
       let sut = AppWatcher()
       return await collectEvents(from: sut.events())
@@ -273,13 +273,13 @@ struct AppWatcherTests {
       deps.processesClient = .nonXPC
       deps.sysctlClient = .nonZombie
       deps.nsWorkspaceClient.runningApplicationsChanges = { _ in
-        stream([.init(newValue: [app])])
+        stream([KeyValueObservedChange(newValue: [app])])
       }
-      deps.nsWorkspaceClient.frontmostApplicationChanges = { _ in .init { $0.finish() } }
-      deps.nsWorkspaceClient.menuBarOwningApplicationChanges = { _ in .init { $0.finish() } }
-      deps.nsRunningApplicationClient.boolChanges = { _, _, _ in .init { $0.finish() } }
+      deps.nsWorkspaceClient.frontmostApplicationChanges = { _ in AsyncStream { $0.finish() } }
+      deps.nsWorkspaceClient.menuBarOwningApplicationChanges = { _ in AsyncStream { $0.finish() } }
+      deps.nsRunningApplicationClient.boolChanges = { _, _, _ in AsyncStream { $0.finish() } }
       deps.nsRunningApplicationClient.activationPolicyChanges = { _, _, _ in
-        stream([.init(newValue: .regular)])
+        stream([KeyValueObservedChange(newValue: .regular)])
       }
     } operation: {
       let sut = AppWatcher()
@@ -297,30 +297,30 @@ struct AppWatcherTests {
       deps.processesClient = .nonXPC
       deps.sysctlClient = .nonZombie
       deps.nsWorkspaceClient.runningApplicationsChanges = { _ in
-        stream([.init(newValue: [app])])
+        stream([KeyValueObservedChange(newValue: [app])])
       }
-      deps.nsWorkspaceClient.frontmostApplicationChanges = { _ in .init { $0.finish() } }
-      deps.nsWorkspaceClient.menuBarOwningApplicationChanges = { _ in .init { $0.finish() } }
+      deps.nsWorkspaceClient.frontmostApplicationChanges = { _ in AsyncStream { $0.finish() } }
+      deps.nsWorkspaceClient.menuBarOwningApplicationChanges = { _ in AsyncStream { $0.finish() } }
       deps.nsRunningApplicationClient.boolChanges = { app, keyPath, _ in
         if keyPath == \.isHidden {
           guard let app = app as? AppMock else {
-            return .init { $0.finish() }
+            return AsyncStream { $0.finish() }
           }
 
           return AsyncStream { continuation in
             app._isHidden = true
-            continuation.yield(.init(newValue: true))
+            continuation.yield(KeyValueObservedChange(newValue: true))
             Task { @MainActor in
               await Task.yield()
               app._isHidden = false
-              continuation.yield(.init(newValue: false))
+              continuation.yield(KeyValueObservedChange(newValue: false))
               continuation.finish()
             }
           }
         }
-        return .init { $0.finish() }
+        return AsyncStream { $0.finish() }
       }
-      deps.nsRunningApplicationClient.activationPolicyChanges = { _, _, _ in .init { $0.finish() } }
+      deps.nsRunningApplicationClient.activationPolicyChanges = { _, _, _ in AsyncStream { $0.finish() } }
     } operation: {
       let sut = AppWatcher()
       return await collectEvents(from: sut.events())
@@ -337,17 +337,17 @@ struct AppWatcherTests {
       deps.processesClient = .nonXPC
       deps.sysctlClient = .nonZombie
       deps.nsWorkspaceClient.runningApplicationsChanges = { _ in
-        stream([.init(newValue: [app])])
+        stream([KeyValueObservedChange(newValue: [app])])
       }
-      deps.nsWorkspaceClient.frontmostApplicationChanges = { _ in .init { $0.finish() } }
-      deps.nsWorkspaceClient.menuBarOwningApplicationChanges = { _ in .init { $0.finish() } }
+      deps.nsWorkspaceClient.frontmostApplicationChanges = { _ in AsyncStream { $0.finish() } }
+      deps.nsWorkspaceClient.menuBarOwningApplicationChanges = { _ in AsyncStream { $0.finish() } }
       deps.nsRunningApplicationClient.boolChanges = { _, keyPath, _ in
         if keyPath == \.isTerminated {
-          return stream([.init(newValue: true)])
+          return stream([KeyValueObservedChange(newValue: true)])
         }
-        return .init { $0.finish() }
+        return AsyncStream { $0.finish() }
       }
-      deps.nsRunningApplicationClient.activationPolicyChanges = { _, _, _ in .init { $0.finish() } }
+      deps.nsRunningApplicationClient.activationPolicyChanges = { _, _, _ in AsyncStream { $0.finish() } }
     } operation: {
       let sut = AppWatcher()
       return await collectEvents(from: sut.events())
@@ -370,7 +370,7 @@ struct AppWatcherTests {
       deps.sysctlClient = .nonZombie
       deps.nsWorkspaceClient.runningApplicationsChanges = { options in
         runningApplicationsOptions.append(options)
-        return stream([.init(newValue: [app])])
+        return stream([KeyValueObservedChange(newValue: [app])])
       }
       deps.nsWorkspaceClient.frontmostApplicationChanges = { options in
         frontmostApplicationOptions.append(options)
@@ -378,7 +378,7 @@ struct AppWatcherTests {
       }
       deps.nsWorkspaceClient.menuBarOwningApplicationChanges = { options in
         menuBarOwningApplicationOptions.append(options)
-        return .init { $0.finish() }
+        return AsyncStream { $0.finish() }
       }
       deps.nsRunningApplicationClient.boolChanges = { _, keyPath, options in
         let label =
@@ -390,11 +390,11 @@ struct AppWatcherTests {
             #keyPath(NSRunningApplication.isTerminated)
           }
         boolObservationCalls.append((label, options))
-        return .init { $0.finish() }
+        return AsyncStream { $0.finish() }
       }
       deps.nsRunningApplicationClient.activationPolicyChanges = { _, _, options in
         activationPolicyObservationCalls.append(options)
-        return .init { $0.finish() }
+        return AsyncStream { $0.finish() }
       }
     } operation: {
       let sut = AppWatcher()

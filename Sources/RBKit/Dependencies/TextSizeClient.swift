@@ -6,14 +6,18 @@ import Foundation
 // MARK: - TextSizeClient
 
 @DependencyClient
-public struct TextSizeClient: Sendable, DependencyKey {
+public struct TextSizeClient: Sendable {
+  public var size: @MainActor @Sendable (_ key: TextSizeCache.Key) -> CGSize = { _ in .zero }
+}
+
+// MARK: DependencyKey
+
+extension TextSizeClient: DependencyKey {
   public static let testValue = Self()
 
   public static let liveValue = Self(
     size: { TextSizeCache.shared.size(for: $0) }
   )
-
-  public var size: @MainActor @Sendable (_ key: TextSizeCache.Key) -> CGSize = { _ in .zero }
 }
 
 extension DependencyValues {

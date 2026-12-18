@@ -68,7 +68,7 @@ public final class VisualEffectView: NSView {
       nextContainerView = makeTranslucentVisualEffectView(containing: contentView)
       resizesContentView = true
 
-    case nil:
+    case .none:
       let plainView = NSView()
       plainView.addSubview(contentView)
       contentView.translatesAutoresizingMaskIntoConstraints = true

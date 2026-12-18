@@ -179,7 +179,7 @@ actor EventTapManager<
     if !isEnabled {
       cgEventClient.setEnabled(tap: machPort, isEnabled: false)
     }
-    activeTaps[id] = .init(box: box, machPort: machPort, runLoop: runLoop, runLoopSource: runLoopSource)
+    activeTaps[id] = ActiveTap(box: box, machPort: machPort, runLoop: runLoop, runLoopSource: runLoopSource)
     return true
   }
 

@@ -77,7 +77,7 @@ struct InputSourceServiceClientTests {
     let sourceA = InputSource(id: "a", name: "A")
     nonisolated(unsafe) var preferredInputSource: InputSource?
     let expectedClient = InputSourceServiceClient(
-      start: { .init { $0.finish() } },
+      start: { AsyncStream { $0.finish() } },
       getPreferredInputSource: { preferredInputSource },
       setPreferredInputSource: { preferredInputSource = $0 },
       activatePreferredSource: { },

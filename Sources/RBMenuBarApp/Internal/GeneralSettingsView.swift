@@ -59,7 +59,7 @@ struct GeneralSettingsView<GeneralSettingsContent: View>: View {
   }
 
   return GeneralSettingsView<Hello>(
-    statusItem: .init(),
+    statusItem: NSStatusItem(),
     permissions: [],
     showsPreferredScreenSetting: true,
     showsInputSourceSetting: true,

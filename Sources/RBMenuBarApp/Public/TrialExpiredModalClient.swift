@@ -18,7 +18,7 @@ extension TrialExpiredModalClient: TestDependencyKey {
 
 extension DependencyValues {
   @available(*, deprecated, message: "Use TrialExpiredText to present a custom trial-expired UI instead.")
-  public var trialExpiredModal: TrialExpiredModalClient {
+  public var trialExpiredModalClient: TrialExpiredModalClient {
     get { self[TrialExpiredModalClient.self] }
     set { self[TrialExpiredModalClient.self] = newValue }
   }

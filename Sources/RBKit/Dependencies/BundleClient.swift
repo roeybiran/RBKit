@@ -6,7 +6,7 @@ import Foundation
 
 @DependencyClient
 public struct BundleClient: Sendable {
-  public var main: @Sendable () -> Bundle = { .init() }
+  public var main: @Sendable () -> Bundle = { Bundle() }
   public var initWithURL: @Sendable (_ url: URL) -> Bundle?
   public var initWithPath: @Sendable (_ path: String) -> Bundle?
   public var bundleIdentifier: @Sendable (_ bundle: Bundle) -> String?

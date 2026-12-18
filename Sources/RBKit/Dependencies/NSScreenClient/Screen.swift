@@ -65,7 +65,7 @@ public struct Screen: Equatable, Sendable {
     maximumRefreshInterval = nsScreen.maximumRefreshInterval
     displayUpdateGranularity = nsScreen.displayUpdateGranularity
     lastDisplayUpdateTimestamp = nsScreen.lastDisplayUpdateTimestamp
-    deviceDescription = .init(deviceDescription: nsScreen.deviceDescription)
+    deviceDescription = ScreenDeviceDescription(deviceDescription: nsScreen.deviceDescription)
   }
 
   // MARK: Public
@@ -118,7 +118,7 @@ extension Screen {
     maximumRefreshInterval: TimeInterval = 0,
     displayUpdateGranularity: TimeInterval = 0,
     lastDisplayUpdateTimestamp: TimeInterval = 0,
-    deviceDescription: ScreenDeviceDescription = .init(
+    deviceDescription: ScreenDeviceDescription = ScreenDeviceDescription(
       resolution: nil,
       colorSpaceName: nil,
       bitsPerSample: nil,
@@ -128,7 +128,7 @@ extension Screen {
       cgDirectDisplayID: nil,
     ),
   ) -> Self {
-    .init(
+    Self(
       depth: depth,
       frame: frame,
       localizedName: localizedName,

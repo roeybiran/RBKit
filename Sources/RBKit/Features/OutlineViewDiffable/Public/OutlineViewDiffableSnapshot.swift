@@ -22,7 +22,7 @@ public struct OutlineViewDiffableSnapshot<Item: TreeNodeProtocol & Hashable & Se
       var outlineItems = [DiffableOutlineItem<Item>]()
       for item in items {
         if seenIDs.insert(item.id).inserted {
-          outlineItems.append(.init(item, children: makeOutlineItems(item.children)))
+          outlineItems.append(DiffableOutlineItem(item, children: makeOutlineItems(item.children)))
         } else {
           duplicateIDs.append(item.id)
         }

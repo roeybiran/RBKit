@@ -84,7 +84,7 @@ public struct LicenseDialogView: View {
       throw StoreError.invalidLicense
     }
   } operation: {
-    LicenseDialogView(store: .init(initialState: .init()) {
+    LicenseDialogView(store: Store(initialState: LicenseDialogFeature.State()) {
       LicenseDialogFeature(productID: "lclhbTXJjTBoNj6pz0inIw==", purchaseURL: .applicationDirectory)
     })
   }
@@ -96,7 +96,7 @@ public struct LicenseDialogView: View {
       AsyncStream { $0.yield(.licensed(key: "1A2B3C4D-5E6F7A8B-9C0D1E2F-3A4B5C6D")) }
     }
   } operation: {
-    LicenseDialogView(store: .init(initialState: .init(licenseKey: "FOO-BAR")) {
+    LicenseDialogView(store: Store(initialState: LicenseDialogFeature.State(licenseKey: "FOO-BAR")) {
       LicenseDialogFeature(productID: "lclhbTXJjTBoNj6pz0inIw==", purchaseURL: .applicationDirectory)
     })
     .frame(width: 480)

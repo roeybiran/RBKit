@@ -113,7 +113,11 @@ struct LicenseManagerTests {
       rawValue: "eyJwcm9kdWN0SUQiOiJwcm9kIiwia2V5IjoiQUFBQUFBQUEtQkJCQkJCQkItQ0NDQ0NDQ0MtREREREREREQiLCJtYWNoaW5lSUQiOiJtYWNoaW5lIn0.egnvIRObVYFK50eYFsCLj1I5cjDZcYec7RCpe9ZfKxzKeLn7p-twXJURuq7VLNjv0Pb69CnDg24kuZVU_NLRCg"
     ))
     #expect(token.isSigned(by: publicKey))
-    #expect(token.payload == .init(productID: "prod", key: "AAAAAAAA-BBBBBBBB-CCCCCCCC-DDDDDDDD", machineID: "machine"))
+    #expect(token.payload == LicenseToken.Payload(
+      productID: "prod",
+      key: "AAAAAAAA-BBBBBBBB-CCCCCCCC-DDDDDDDD",
+      machineID: "machine",
+    ))
   }
 
   @Test

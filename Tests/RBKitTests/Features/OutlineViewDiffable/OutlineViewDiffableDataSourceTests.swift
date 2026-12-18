@@ -33,7 +33,7 @@ struct `OutlineViewDiffableDataSource Tests` {
 
       #expect(
         outlineView.insertedOperations == [
-          .init(indexes: [1], parentID: TestOutlineView.rootParentID)
+          InsertOperation(indexes: [1], parentID: TestOutlineView.rootParentID)
         ]
       )
       #expect(outlineView.reloadDataCallCount == 0)
@@ -134,7 +134,7 @@ struct `OutlineViewDiffableDataSource Tests` {
       #expect(outlineView.moveOperations.isEmpty)
       #expect(
         outlineView.removedOperations == [
-          .init(indexes: [1], parentID: TestOutlineView.rootParentID)
+          RemoveOperation(indexes: [1], parentID: TestOutlineView.rootParentID)
         ]
       )
     }
@@ -169,7 +169,7 @@ struct `OutlineViewDiffableDataSource Tests` {
       #expect(outlineView.moveOperations.isEmpty)
       #expect(
         outlineView.removedOperations == [
-          .init(indexes: [0], parentID: TestOutlineView.rootParentID)
+          RemoveOperation(indexes: [0], parentID: TestOutlineView.rootParentID)
         ]
       )
     }
@@ -309,7 +309,7 @@ struct `OutlineViewDiffableDataSource Tests` {
       #expect(harness.dataSource.itemIdentifier(for: 999) == nil)
       #expect(harness.dataSource.itemIdentifier(forRow: -1) == nil)
       #expect(harness.dataSource.itemIdentifier(forRow: 0) == nil)
-      #expect(harness.dataSource.row(for: .init(id: 999)) == nil)
+      #expect(harness.dataSource.row(for: OutlineViewDiffableTestNode(id: 999)) == nil)
     }
   }
 
@@ -345,8 +345,8 @@ struct `OutlineViewDiffableDataSource Tests` {
       let sidebar = OutlineViewDiffableTestNode(
         id: 0,
         children: [
-          .init(id: 1),
-          .init(id: 2, children: [.init(id: 3)]),
+          OutlineViewDiffableTestNode(id: 1),
+          OutlineViewDiffableTestNode(id: 2, children: [OutlineViewDiffableTestNode(id: 3)]),
         ],
       )
       let footer = OutlineViewDiffableTestNode(id: 4)
@@ -362,14 +362,18 @@ struct `OutlineViewDiffableDataSource Tests` {
 
       let firstChild = harness.dataSource.outlineView(harness.outlineView, child: 0, ofItem: rootItem)
       let secondChild = harness.dataSource.outlineView(harness.outlineView, child: 1, ofItem: rootItem)
-      let firstChildRow = try #require(harness.dataSource.row(for: .init(id: 1)))
-      let secondChildRow = try #require(harness.dataSource.row(for: .init(id: 2)))
+      let firstChildRow = try #require(harness.dataSource.row(for: OutlineViewDiffableTestNode(id: 1)))
+      let secondChildRow = try #require(harness.dataSource.row(for: OutlineViewDiffableTestNode(id: 2)))
 
-      #expect(harness.dataSource.itemIdentifier(forRow: firstChildRow) == .init(id: 1))
-      #expect(harness.dataSource.itemIdentifier(forItem: harness.outlineView.item(atRow: firstChildRow)) == .init(id: 1))
+      #expect(harness.dataSource.itemIdentifier(forRow: firstChildRow) == OutlineViewDiffableTestNode(id: 1))
+      #expect(harness.dataSource
+        .itemIdentifier(forItem: harness.outlineView.item(atRow: firstChildRow)) == OutlineViewDiffableTestNode(id: 1))
       #expect(harness.dataSource.itemIdentifier(forItem: nil) == nil)
       #expect(harness.dataSource.itemIdentifier(forItem: NSObject()) == nil)
-      #expect(harness.dataSource.itemIdentifier(forRow: secondChildRow) == .init(id: 2, children: [.init(id: 3)]))
+      #expect(harness.dataSource.itemIdentifier(forRow: secondChildRow) == OutlineViewDiffableTestNode(
+        id: 2,
+        children: [OutlineViewDiffableTestNode(id: 3)],
+      ))
       #expect(harness.dataSource.outlineView(harness.outlineView, numberOfChildrenOfItem: firstChild) == 0)
       #expect(harness.dataSource.outlineView(harness.outlineView, numberOfChildrenOfItem: secondChild) == 1)
     }
@@ -379,7 +383,7 @@ struct `OutlineViewDiffableDataSource Tests` {
   func `apply(_:animatingDifferences:completion:) with insertions, should update the visible tree without fallback reload`() {
     withOutlineViewDiffableTestLock {
       let harness = OutlineViewDiffableTestHarness()
-      let root = OutlineViewDiffableTestNode(id: 1, children: [.init(id: 10)])
+      let root = OutlineViewDiffableTestNode(id: 1, children: [OutlineViewDiffableTestNode(id: 10)])
       let trailing = OutlineViewDiffableTestNode(id: 5)
 
       harness.dataSource.apply(harness.makeSnapshot([root, trailing]), animatingDifferences: false)
@@ -389,19 +393,19 @@ struct `OutlineViewDiffableDataSource Tests` {
       let updatedRoot = OutlineViewDiffableTestNode(
         id: 1,
         children: [
-          .init(id: 9),
-          .init(id: 10),
-          .init(id: 11),
+          OutlineViewDiffableTestNode(id: 9),
+          OutlineViewDiffableTestNode(id: 10),
+          OutlineViewDiffableTestNode(id: 11),
         ],
       )
       nonisolated(unsafe) var completionArguments = [Bool]()
       harness.dataSource.apply(
         harness.makeSnapshot([
-          .init(id: 0),
+          OutlineViewDiffableTestNode(id: 0),
           updatedRoot,
-          .init(id: 3),
+          OutlineViewDiffableTestNode(id: 3),
           trailing,
-          .init(id: 6),
+          OutlineViewDiffableTestNode(id: 6),
         ]),
         animatingDifferences: true,
       ) { didApply in
@@ -421,9 +425,9 @@ struct `OutlineViewDiffableDataSource Tests` {
     withOutlineViewDiffableTestLock {
       let harness = OutlineViewDiffableTestHarness()
       let nodes = [
-        OutlineViewDiffableTestNode(id: 0, children: [.init(id: 1), .init(id: 2)]),
-        .init(id: 3),
-        .init(id: 4, children: [.init(id: 5)]),
+        OutlineViewDiffableTestNode(id: 0, children: [OutlineViewDiffableTestNode(id: 1), OutlineViewDiffableTestNode(id: 2)]),
+        OutlineViewDiffableTestNode(id: 3),
+        OutlineViewDiffableTestNode(id: 4, children: [OutlineViewDiffableTestNode(id: 5)]),
       ]
 
       harness.dataSource.apply(harness.makeSnapshot(nodes), animatingDifferences: false)
@@ -431,7 +435,7 @@ struct `OutlineViewDiffableDataSource Tests` {
       harness.resetOperationLog()
 
       harness.dataSource.apply(
-        harness.makeSnapshot([.init(id: 0, children: [.init(id: 2)])]),
+        harness.makeSnapshot([OutlineViewDiffableTestNode(id: 0, children: [OutlineViewDiffableTestNode(id: 2)])]),
         animatingDifferences: true,
       )
       harness.expandAllItems()
@@ -451,20 +455,20 @@ struct `OutlineViewDiffableDataSource Tests` {
     withOutlineViewDiffableTestLock {
       let harness = OutlineViewDiffableTestHarness()
       let initialNodes = [
-        OutlineViewDiffableTestNode(id: 0, children: [.init(id: 1)]),
-        .init(id: 2),
+        OutlineViewDiffableTestNode(id: 0, children: [OutlineViewDiffableTestNode(id: 1)]),
+        OutlineViewDiffableTestNode(id: 2),
       ]
 
       harness.dataSource.apply(harness.makeSnapshot(initialNodes), animatingDifferences: false)
       harness.expandAllItems()
 
-      harness.dataSource.apply(harness.makeSnapshot([.init(id: 0)]), animatingDifferences: true)
+      harness.dataSource.apply(harness.makeSnapshot([OutlineViewDiffableTestNode(id: 0)]), animatingDifferences: true)
       harness.expandAllItems()
 
       let reintroducedNodes = [
         OutlineViewDiffableTestNode(id: 0),
-        .init(id: 2, children: [.init(id: 3)]),
-        .init(id: 4),
+        OutlineViewDiffableTestNode(id: 2, children: [OutlineViewDiffableTestNode(id: 3)]),
+        OutlineViewDiffableTestNode(id: 4),
       ]
       nonisolated(unsafe) var completionArguments = [Bool]()
       harness.dataSource.apply(harness.makeSnapshot(reintroducedNodes), animatingDifferences: true) { didApply in
@@ -474,8 +478,11 @@ struct `OutlineViewDiffableDataSource Tests` {
 
       #expect(completionArguments == [true])
       #expect(harness.visibleIDs() == [0, 2, 3, 4])
-      #expect(harness.dataSource.itemIdentifier(for: 2) == .init(id: 2, children: [.init(id: 3)]))
-      #expect(harness.dataSource.itemIdentifier(for: 3) == .init(id: 3))
+      #expect(harness.dataSource.itemIdentifier(for: 2) == OutlineViewDiffableTestNode(
+        id: 2,
+        children: [OutlineViewDiffableTestNode(id: 3)],
+      ))
+      #expect(harness.dataSource.itemIdentifier(for: 3) == OutlineViewDiffableTestNode(id: 3))
     }
   }
 
@@ -486,8 +493,8 @@ struct `OutlineViewDiffableDataSource Tests` {
 
       harness.dataSource.apply(
         harness.makeSnapshot([
-          .init(id: 0, children: [.init(id: 1)]),
-          .init(id: 2),
+          OutlineViewDiffableTestNode(id: 0, children: [OutlineViewDiffableTestNode(id: 1)]),
+          OutlineViewDiffableTestNode(id: 2),
         ]),
         animatingDifferences: false,
       )
@@ -511,8 +518,8 @@ struct `OutlineViewDiffableDataSource Tests` {
       let harness = OutlineViewDiffableTestHarness()
       let initialNodes = [
         OutlineViewDiffableTestNode(id: 0, version: 0),
-        .init(id: 1, version: 0),
-        .init(id: 2, version: 0),
+        OutlineViewDiffableTestNode(id: 1, version: 0),
+        OutlineViewDiffableTestNode(id: 2, version: 0),
       ]
 
       harness.dataSource.apply(harness.makeSnapshot(initialNodes), animatingDifferences: false)
@@ -520,14 +527,14 @@ struct `OutlineViewDiffableDataSource Tests` {
 
       let updatedNodes = [
         OutlineViewDiffableTestNode(id: 0, version: 1),
-        .init(id: 2, version: 2),
+        OutlineViewDiffableTestNode(id: 2, version: 2),
       ]
       harness.dataSource.apply(harness.makeSnapshot(updatedNodes), animatingDifferences: true)
 
       #expect(harness.outlineView.reloadDataCallCount == 0)
-      #expect(harness.dataSource.itemIdentifier(for: 0) == .init(id: 0, version: 1))
+      #expect(harness.dataSource.itemIdentifier(for: 0) == OutlineViewDiffableTestNode(id: 0, version: 1))
       #expect(harness.dataSource.itemIdentifier(for: 1) == nil)
-      #expect(harness.dataSource.itemIdentifier(for: 2) == .init(id: 2, version: 2))
+      #expect(harness.dataSource.itemIdentifier(for: 2) == OutlineViewDiffableTestNode(id: 2, version: 2))
     }
   }
 
@@ -539,8 +546,8 @@ struct `OutlineViewDiffableDataSource Tests` {
       let harness = OutlineViewDiffableTestHarness()
       let initialNodes = [
         OutlineViewDiffableTestNode(id: 0, version: 0),
-        .init(id: 1, version: 0),
-        .init(id: 2, version: 0),
+        OutlineViewDiffableTestNode(id: 1, version: 0),
+        OutlineViewDiffableTestNode(id: 2, version: 0),
       ]
 
       harness.dataSource.apply(harness.makeSnapshot(initialNodes), animatingDifferences: false)
@@ -548,15 +555,15 @@ struct `OutlineViewDiffableDataSource Tests` {
 
       let updatedNodes = [
         OutlineViewDiffableTestNode(id: 2, version: 1),
-        .init(id: 0, version: 0),
-        .init(id: 1, version: 0),
+        OutlineViewDiffableTestNode(id: 0, version: 0),
+        OutlineViewDiffableTestNode(id: 1, version: 0),
       ]
       harness.dataSource.apply(harness.makeSnapshot(updatedNodes), animatingDifferences: true)
 
       #expect(harness.outlineView.reloadDataCallCount == 0)
       #expect(harness.outlineView.moveCallCount > 0)
       #expect(harness.outlineView.noteHeightOfRowsCallCount > 0)
-      #expect(harness.dataSource.itemIdentifier(for: 2) == .init(id: 2, version: 1))
+      #expect(harness.dataSource.itemIdentifier(for: 2) == OutlineViewDiffableTestNode(id: 2, version: 1))
     }
   }
 
@@ -565,8 +572,8 @@ struct `OutlineViewDiffableDataSource Tests` {
     withOutlineViewDiffableTestLock {
       let harness = OutlineViewDiffableTestHarness()
       let initialNodes = [
-        OutlineViewDiffableTestNode(id: 0, children: [.init(id: 1)]),
-        .init(id: 2, children: [.init(id: 3), .init(id: 4)]),
+        OutlineViewDiffableTestNode(id: 0, children: [OutlineViewDiffableTestNode(id: 1)]),
+        OutlineViewDiffableTestNode(id: 2, children: [OutlineViewDiffableTestNode(id: 3), OutlineViewDiffableTestNode(id: 4)]),
       ]
 
       harness.dataSource.apply(harness.makeSnapshot(initialNodes), animatingDifferences: false)
@@ -574,8 +581,8 @@ struct `OutlineViewDiffableDataSource Tests` {
       harness.resetOperationLog()
 
       let updatedNodes = [
-        OutlineViewDiffableTestNode(id: 2, children: [.init(id: 3), .init(id: 1)]),
-        .init(id: 0, children: [.init(id: 4)]),
+        OutlineViewDiffableTestNode(id: 2, children: [OutlineViewDiffableTestNode(id: 3), OutlineViewDiffableTestNode(id: 1)]),
+        OutlineViewDiffableTestNode(id: 0, children: [OutlineViewDiffableTestNode(id: 4)]),
       ]
       harness.dataSource.apply(harness.makeSnapshot(updatedNodes), animatingDifferences: true)
       harness.expandAllItems()
@@ -590,7 +597,7 @@ struct `OutlineViewDiffableDataSource Tests` {
   func `outlineView(_:isItemExpandable:) with closure unset set and unknown item, should follow the closure mapping`() throws {
     try withOutlineViewDiffableTestLock {
       let harness = OutlineViewDiffableTestHarness()
-      let root = OutlineViewDiffableTestNode(id: 0, children: [.init(id: 1)])
+      let root = OutlineViewDiffableTestNode(id: 0, children: [OutlineViewDiffableTestNode(id: 1)])
 
       harness.dataSource.apply(harness.makeSnapshot([root]), animatingDifferences: false)
       harness.expandAllItems()
@@ -672,7 +679,10 @@ struct `OutlineViewDiffableDataSource Tests` {
   func `outlineView(_:acceptDrop:item:childIndex:) with nested item drop, should forward the mapped item and index`() throws {
     try withOutlineViewDiffableTestLock {
       let harness = OutlineViewDiffableTestHarness()
-      let root = OutlineViewDiffableTestNode(id: 0, children: [.init(id: 1), .init(id: 2)])
+      let root = OutlineViewDiffableTestNode(
+        id: 0,
+        children: [OutlineViewDiffableTestNode(id: 1), OutlineViewDiffableTestNode(id: 2)],
+      )
       let draggingInfo = OutlineViewDiffableDraggingInfoStub(draggingSourceOperationMask: .copy)
       nonisolated(unsafe) var forwardedItem: OutlineViewDiffableTestNode?
       nonisolated(unsafe) var forwardedIndex: Int?
@@ -831,14 +841,22 @@ struct `OutlineViewDiffableDataSource Tests` {
     let harness = OutlineViewDiffableTestHarness(isInWindow: true)
 
     harness.dataSource.apply(
-      harness.makeSnapshot([.init(id: 0), .init(id: 1), .init(id: 2)]),
+      harness.makeSnapshot([
+        OutlineViewDiffableTestNode(id: 0),
+        OutlineViewDiffableTestNode(id: 1),
+        OutlineViewDiffableTestNode(id: 2),
+      ]),
       animatingDifferences: false,
     )
     #expect(harness.visibleIDs() == [0, 1, 2])
     harness.resetOperationLog()
 
     harness.dataSource.apply(
-      harness.makeSnapshot([.init(id: 0), .init(id: 2), .init(id: 1, version: 1)]),
+      harness.makeSnapshot([
+        OutlineViewDiffableTestNode(id: 0),
+        OutlineViewDiffableTestNode(id: 2),
+        OutlineViewDiffableTestNode(id: 1, version: 1),
+      ]),
       animatingDifferences: true,
     )
 
@@ -853,17 +871,22 @@ struct `OutlineViewDiffableDataSource Tests` {
   }
 
   @Test
-  func `apply(_:animatingDifferences:completion:) with changed expandability in a window, should reload the item right away`(
-  ) {
+  func `apply(_:animatingDifferences:completion:) with changed expandability in a window, should reload the item right away`() {
     withOutlineViewDiffableTestLock {
       let harness = OutlineViewDiffableTestHarness(isInWindow: true)
 
-      harness.dataSource.apply(harness.makeSnapshot([.init(id: 0), .init(id: 1)]), animatingDifferences: false)
+      harness.dataSource.apply(
+        harness.makeSnapshot([OutlineViewDiffableTestNode(id: 0), OutlineViewDiffableTestNode(id: 1)]),
+        animatingDifferences: false,
+      )
       #expect(harness.visibleIDs() == [0, 1])
       harness.resetOperationLog()
 
       harness.dataSource.apply(
-        harness.makeSnapshot([.init(id: 0, children: [.init(id: 2)]), .init(id: 1, version: 1)]),
+        harness.makeSnapshot([
+          OutlineViewDiffableTestNode(id: 0, children: [OutlineViewDiffableTestNode(id: 2)]),
+          OutlineViewDiffableTestNode(id: 1, version: 1),
+        ]),
         animatingDifferences: true,
       )
 
@@ -881,18 +904,31 @@ struct `OutlineViewDiffableDataSource Tests` {
     let harness = OutlineViewDiffableTestHarness(isInWindow: true)
 
     harness.dataSource.apply(
-      harness.makeSnapshot([.init(id: 0), .init(id: 1), .init(id: 2)]),
+      harness.makeSnapshot([
+        OutlineViewDiffableTestNode(id: 0),
+        OutlineViewDiffableTestNode(id: 1),
+        OutlineViewDiffableTestNode(id: 2),
+      ]),
       animatingDifferences: false,
     )
     #expect(harness.visibleIDs() == [0, 1, 2])
     harness.resetOperationLog()
 
     harness.dataSource.apply(
-      harness.makeSnapshot([.init(id: 0, version: 1), .init(id: 1), .init(id: 2)]),
+      harness.makeSnapshot([
+        OutlineViewDiffableTestNode(id: 0, version: 1),
+        OutlineViewDiffableTestNode(id: 1),
+        OutlineViewDiffableTestNode(id: 2),
+      ]),
       animatingDifferences: true,
     )
     harness.dataSource.apply(
-      harness.makeSnapshot([.init(id: 0, version: 1), .init(id: 1), .init(id: 2, version: 1), .init(id: 3)]),
+      harness.makeSnapshot([
+        OutlineViewDiffableTestNode(id: 0, version: 1),
+        OutlineViewDiffableTestNode(id: 1),
+        OutlineViewDiffableTestNode(id: 2, version: 1),
+        OutlineViewDiffableTestNode(id: 3),
+      ]),
       animatingDifferences: true,
     )
 
@@ -908,15 +944,18 @@ struct `OutlineViewDiffableDataSource Tests` {
   ) async {
     let harness = OutlineViewDiffableTestHarness(isInWindow: true)
 
-    harness.dataSource.apply(harness.makeSnapshot([.init(id: 0), .init(id: 1)]), animatingDifferences: false)
+    harness.dataSource.apply(
+      harness.makeSnapshot([OutlineViewDiffableTestNode(id: 0), OutlineViewDiffableTestNode(id: 1)]),
+      animatingDifferences: false,
+    )
     #expect(harness.visibleIDs() == [0, 1])
 
     harness.dataSource.apply(
-      harness.makeSnapshot([.init(id: 0, version: 1), .init(id: 1)]),
+      harness.makeSnapshot([OutlineViewDiffableTestNode(id: 0, version: 1), OutlineViewDiffableTestNode(id: 1)]),
       animatingDifferences: true,
     )
     harness.dataSource.apply(
-      harness.makeSnapshot([.init(id: 0, version: 2), .init(id: 1)]),
+      harness.makeSnapshot([OutlineViewDiffableTestNode(id: 0, version: 2), OutlineViewDiffableTestNode(id: 1)]),
       animatingDifferences: false,
     )
     harness.resetOperationLog()
@@ -933,13 +972,22 @@ struct `OutlineViewDiffableDataSource Tests` {
     withOutlineViewDiffableTestLock {
       let harness = OutlineViewDiffableTestHarness()
       harness.dataSource.apply(
-        harness.makeSnapshot([.init(id: 1), .init(id: 2), .init(id: 3)]),
+        harness.makeSnapshot([
+          OutlineViewDiffableTestNode(id: 1),
+          OutlineViewDiffableTestNode(id: 2),
+          OutlineViewDiffableTestNode(id: 3),
+        ]),
         animatingDifferences: false,
       )
       harness.outlineView.selectRowIndexes([1, 2], byExtendingSelection: false)
 
       harness.dataSource.apply(
-        harness.makeSnapshot([.init(id: 9), .init(id: 3), .init(id: 1), .init(id: 2)]),
+        harness.makeSnapshot([
+          OutlineViewDiffableTestNode(id: 9),
+          OutlineViewDiffableTestNode(id: 3),
+          OutlineViewDiffableTestNode(id: 1),
+          OutlineViewDiffableTestNode(id: 2),
+        ]),
         animatingDifferences: isAnimated,
       )
 
@@ -953,12 +1001,19 @@ struct `OutlineViewDiffableDataSource Tests` {
     withOutlineViewDiffableTestLock {
       let harness = OutlineViewDiffableTestHarness()
       harness.dataSource.apply(
-        harness.makeSnapshot([.init(id: 1), .init(id: 2), .init(id: 3)]),
+        harness.makeSnapshot([
+          OutlineViewDiffableTestNode(id: 1),
+          OutlineViewDiffableTestNode(id: 2),
+          OutlineViewDiffableTestNode(id: 3),
+        ]),
         animatingDifferences: false,
       )
       harness.outlineView.selectRowIndexes([1], byExtendingSelection: false)
 
-      harness.dataSource.apply(harness.makeSnapshot([.init(id: 1), .init(id: 3)]), animatingDifferences: false)
+      harness.dataSource.apply(
+        harness.makeSnapshot([OutlineViewDiffableTestNode(id: 1), OutlineViewDiffableTestNode(id: 3)]),
+        animatingDifferences: false,
+      )
 
       #expect(harness.selectedIDs().isEmpty)
     }
@@ -970,12 +1025,15 @@ struct `OutlineViewDiffableDataSource Tests` {
   ) {
     withOutlineViewDiffableTestLock {
       let harness = OutlineViewDiffableTestHarness()
-      let wrapped = OutlineViewDiffableTestNode(id: 1, children: [.init(id: 2, children: [.init(id: 3)])])
-      harness.dataSource.apply(harness.makeSnapshot([wrapped, .init(id: 5)]), animatingDifferences: false)
+      let wrapped = OutlineViewDiffableTestNode(
+        id: 1,
+        children: [OutlineViewDiffableTestNode(id: 2, children: [OutlineViewDiffableTestNode(id: 3)])],
+      )
+      harness.dataSource.apply(harness.makeSnapshot([wrapped, OutlineViewDiffableTestNode(id: 5)]), animatingDifferences: false)
       harness.expandAllItems()
 
       harness.dataSource.apply(
-        harness.makeSnapshot([.init(id: 10, children: [wrapped]), .init(id: 5)]),
+        harness.makeSnapshot([OutlineViewDiffableTestNode(id: 10, children: [wrapped]), OutlineViewDiffableTestNode(id: 5)]),
         animatingDifferences: isAnimated,
       )
 
@@ -991,15 +1049,15 @@ struct `OutlineViewDiffableDataSource Tests` {
   ) {
     withOutlineViewDiffableTestLock {
       let harness = OutlineViewDiffableTestHarness()
-      let moved = OutlineViewDiffableTestNode(id: 1, children: [.init(id: 2)])
+      let moved = OutlineViewDiffableTestNode(id: 1, children: [OutlineViewDiffableTestNode(id: 2)])
       harness.dataSource.apply(
-        harness.makeSnapshot([moved, .init(id: 5, children: [.init(id: 6)])]),
+        harness.makeSnapshot([moved, OutlineViewDiffableTestNode(id: 5, children: [OutlineViewDiffableTestNode(id: 6)])]),
         animatingDifferences: false,
       )
       harness.outlineView.expandItem(harness.outlineView.item(atRow: 0))
 
       harness.dataSource.apply(
-        harness.makeSnapshot([.init(id: 5, children: [.init(id: 6), moved])]),
+        harness.makeSnapshot([OutlineViewDiffableTestNode(id: 5, children: [OutlineViewDiffableTestNode(id: 6), moved])]),
         animatingDifferences: isAnimated,
       )
 
@@ -1013,17 +1071,26 @@ struct `OutlineViewDiffableDataSource Tests` {
   func `apply(_:animatingDifferences:completion:) with moved expanded items, should keep them expanded`() {
     withOutlineViewDiffableTestLock {
       let harness = OutlineViewDiffableTestHarness()
-      let first = OutlineViewDiffableTestNode(id: 0, children: [.init(id: 1)])
-      let second = OutlineViewDiffableTestNode(id: 2, children: [.init(id: 3, children: [.init(id: 4)])])
+      let first = OutlineViewDiffableTestNode(id: 0, children: [OutlineViewDiffableTestNode(id: 1)])
+      let second = OutlineViewDiffableTestNode(
+        id: 2,
+        children: [OutlineViewDiffableTestNode(id: 3, children: [OutlineViewDiffableTestNode(id: 4)])],
+      )
 
-      harness.dataSource.apply(harness.makeSnapshot([first, second, .init(id: 5)]), animatingDifferences: false)
+      harness.dataSource.apply(
+        harness.makeSnapshot([first, second, OutlineViewDiffableTestNode(id: 5)]),
+        animatingDifferences: false,
+      )
       harness.expandAllItems()
       harness.resetOperationLog()
 
       harness.dataSource.apply(
         harness.makeSnapshot([
-          .init(id: 5),
-          .init(id: 2, children: [first, .init(id: 3, children: [.init(id: 4)])]),
+          OutlineViewDiffableTestNode(id: 5),
+          OutlineViewDiffableTestNode(
+            id: 2,
+            children: [first, OutlineViewDiffableTestNode(id: 3, children: [OutlineViewDiffableTestNode(id: 4)])],
+          ),
         ]),
         animatingDifferences: true,
       )
@@ -1039,11 +1106,14 @@ struct `OutlineViewDiffableDataSource Tests` {
   ) {
     withOutlineViewDiffableTestLock {
       let harness = OutlineViewDiffableTestHarness()
-      let nodes = [OutlineViewDiffableTestNode(id: 0), .init(id: 1), .init(id: 2)]
+      let nodes = [OutlineViewDiffableTestNode(id: 0), OutlineViewDiffableTestNode(id: 1), OutlineViewDiffableTestNode(id: 2)]
 
       // Nothing asks the outline view for its rows in between, so it only loads the first snapshot lazily.
       harness.dataSource.apply(harness.makeSnapshot(nodes), animatingDifferences: false)
-      harness.dataSource.apply(harness.makeSnapshot([nodes[2], .init(id: 3), nodes[0]]), animatingDifferences: true)
+      harness.dataSource.apply(
+        harness.makeSnapshot([nodes[2], OutlineViewDiffableTestNode(id: 3), nodes[0]]),
+        animatingDifferences: true,
+      )
 
       #expect(harness.visibleIDs() == [2, 3, 0])
     }
@@ -1056,8 +1126,22 @@ struct `OutlineViewDiffableDataSource Tests` {
       let harness = OutlineViewDiffableTestHarness()
       func nodes(version: Int, grandchildren: [Int]) -> [OutlineViewDiffableTestNode] {
         [
-          .init(id: 0, children: [.init(id: 1, version: version, children: grandchildren.map { .init(id: $0) })]),
-          .init(id: 4, children: [.init(id: 6), .init(id: 7), .init(id: 8)]),
+          OutlineViewDiffableTestNode(
+            id: 0,
+            children: [OutlineViewDiffableTestNode(
+              id: 1,
+              version: version,
+              children: grandchildren.map { OutlineViewDiffableTestNode(id: $0) },
+            )],
+          ),
+          OutlineViewDiffableTestNode(
+            id: 4,
+            children: [
+              OutlineViewDiffableTestNode(id: 6),
+              OutlineViewDiffableTestNode(id: 7),
+              OutlineViewDiffableTestNode(id: 8),
+            ],
+          ),
         ]
       }
 
@@ -1068,8 +1152,26 @@ struct `OutlineViewDiffableDataSource Tests` {
       harness.dataSource.apply(harness.makeSnapshot(nodes(version: 1, grandchildren: [2, 3])), animatingDifferences: false)
       harness.dataSource.apply(
         harness.makeSnapshot([
-          .init(id: 4, children: [.init(id: 8), .init(id: 9), .init(id: 6)]),
-          .init(id: 0, children: [.init(id: 1, version: 1, children: [.init(id: 3), .init(id: 5), .init(id: 2)])]),
+          OutlineViewDiffableTestNode(
+            id: 4,
+            children: [
+              OutlineViewDiffableTestNode(id: 8),
+              OutlineViewDiffableTestNode(id: 9),
+              OutlineViewDiffableTestNode(id: 6),
+            ],
+          ),
+          OutlineViewDiffableTestNode(
+            id: 0,
+            children: [OutlineViewDiffableTestNode(
+              id: 1,
+              version: 1,
+              children: [
+                OutlineViewDiffableTestNode(id: 3),
+                OutlineViewDiffableTestNode(id: 5),
+                OutlineViewDiffableTestNode(id: 2),
+              ],
+            )],
+          ),
         ]),
         animatingDifferences: true,
       )
@@ -1090,60 +1192,69 @@ struct `OutlineViewDiffableDataSource Tests` {
       let cases: [([OutlineViewDiffableTestNode], [OutlineViewDiffableTestNode])] = [
         (
           [
-            .init(id: 0, children: [.init(id: 1)]),
-            .init(id: 2),
-            .init(id: 3),
+            OutlineViewDiffableTestNode(id: 0, children: [OutlineViewDiffableTestNode(id: 1)]),
+            OutlineViewDiffableTestNode(id: 2),
+            OutlineViewDiffableTestNode(id: 3),
           ],
           [
-            .init(id: 3, children: [.init(id: 1), .init(id: 2)]),
-            .init(id: 0),
-          ],
-        ),
-        (
-          [
-            .init(id: 0),
-            .init(id: 1),
-            .init(id: 2),
-            .init(id: 3),
-          ],
-          [
-            .init(id: 0),
-            .init(id: 3, children: [.init(id: 1), .init(id: 2)]),
+            OutlineViewDiffableTestNode(
+              id: 3,
+              children: [OutlineViewDiffableTestNode(id: 1), OutlineViewDiffableTestNode(id: 2)],
+            ),
+            OutlineViewDiffableTestNode(id: 0),
           ],
         ),
         (
           [
-            .init(id: 0, children: [.init(id: 1)]),
-            .init(id: 2, children: [.init(id: 3)]),
+            OutlineViewDiffableTestNode(id: 0),
+            OutlineViewDiffableTestNode(id: 1),
+            OutlineViewDiffableTestNode(id: 2),
+            OutlineViewDiffableTestNode(id: 3),
           ],
           [
-            .init(id: 3),
-            .init(id: 0),
-            .init(id: 1),
-          ],
-        ),
-        (
-          [
-            .init(id: 0, children: [.init(id: 1, children: [.init(id: 2)])]),
-            .init(id: 3),
-          ],
-          [
-            .init(id: 2),
-            .init(id: 0),
-            .init(id: 3, children: [.init(id: 1)]),
+            OutlineViewDiffableTestNode(id: 0),
+            OutlineViewDiffableTestNode(
+              id: 3,
+              children: [OutlineViewDiffableTestNode(id: 1), OutlineViewDiffableTestNode(id: 2)],
+            ),
           ],
         ),
         (
           [
-            .init(id: 0, version: 0),
-            .init(id: 1, version: 0),
-            .init(id: 2, version: 0),
-            .init(id: 3, version: 0),
+            OutlineViewDiffableTestNode(id: 0, children: [OutlineViewDiffableTestNode(id: 1)]),
+            OutlineViewDiffableTestNode(id: 2, children: [OutlineViewDiffableTestNode(id: 3)]),
           ],
           [
-            .init(id: 3, version: 1),
-            .init(id: 0, version: 0),
-            .init(id: 2, version: 2),
+            OutlineViewDiffableTestNode(id: 3),
+            OutlineViewDiffableTestNode(id: 0),
+            OutlineViewDiffableTestNode(id: 1),
+          ],
+        ),
+        (
+          [
+            OutlineViewDiffableTestNode(
+              id: 0,
+              children: [OutlineViewDiffableTestNode(id: 1, children: [OutlineViewDiffableTestNode(id: 2)])],
+            ),
+            OutlineViewDiffableTestNode(id: 3),
+          ],
+          [
+            OutlineViewDiffableTestNode(id: 2),
+            OutlineViewDiffableTestNode(id: 0),
+            OutlineViewDiffableTestNode(id: 3, children: [OutlineViewDiffableTestNode(id: 1)]),
+          ],
+        ),
+        (
+          [
+            OutlineViewDiffableTestNode(id: 0, version: 0),
+            OutlineViewDiffableTestNode(id: 1, version: 0),
+            OutlineViewDiffableTestNode(id: 2, version: 0),
+            OutlineViewDiffableTestNode(id: 3, version: 0),
+          ],
+          [
+            OutlineViewDiffableTestNode(id: 3, version: 1),
+            OutlineViewDiffableTestNode(id: 0, version: 0),
+            OutlineViewDiffableTestNode(id: 2, version: 2),
           ],
         ),
       ]
@@ -1184,7 +1295,7 @@ struct `OutlineViewDiffableDataSource Tests` {
     init(id: Int, children: [Self] = [], version: Int = 0) {
       self.id = id
       self.version = version
-      self.children = .init(uniqueElements: children)
+      self.children = IdentifiedArrayOf(uniqueElements: children)
     }
 
     var id: Int
@@ -1243,7 +1354,7 @@ struct `OutlineViewDiffableDataSource Tests` {
       withAnimation _: NSTableView.AnimationOptions = [],
     ) {
       insertedOperations.append(
-        .init(
+        InsertOperation(
           indexes: Array(indexes),
           parentID: parentID(for: parent),
         )
@@ -1252,7 +1363,7 @@ struct `OutlineViewDiffableDataSource Tests` {
 
     override func moveItem(at oldIndex: Int, inParent oldParent: Any?, to newIndex: Int, inParent newParent: Any?) {
       moveOperations.append(
-        .init(
+        MoveOperation(
           fromIndex: oldIndex,
           fromParentID: parentID(for: oldParent),
           toIndex: newIndex,
@@ -1267,7 +1378,7 @@ struct `OutlineViewDiffableDataSource Tests` {
       withAnimation _: NSTableView.AnimationOptions = [],
     ) {
       removedOperations.append(
-        .init(
+        RemoveOperation(
           indexes: Array(indexes),
           parentID: parentID(for: parent),
         )

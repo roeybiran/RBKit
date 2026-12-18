@@ -32,8 +32,8 @@ struct `OutlineViewDiffableSnapshot Tests` {
   func `append(items:) with a second call, should add the items after the existing roots`() {
     var snapshot = OutlineViewDiffableSnapshot<TestNode>()
 
-    snapshot.append(items: [.init(id: 0, children: [.init(id: 1)])])
-    snapshot.append(items: [.init(id: 2, children: [.init(id: 3)])])
+    snapshot.append(items: [TestNode(id: 0, children: [TestNode(id: 1)])])
+    snapshot.append(items: [TestNode(id: 2, children: [TestNode(id: 3)])])
 
     #expect(snapshot.children(of: nil).map(\.value.id) == [0, 2])
     #expect(snapshot.children(parentID: 2).map(\.value.id) == [3])
@@ -42,7 +42,7 @@ struct `OutlineViewDiffableSnapshot Tests` {
     #expect(snapshot.orderedParentIDs == [nil, 0, 1, 2, 3])
 
     var combined = OutlineViewDiffableSnapshot<TestNode>()
-    combined.append(items: [.init(id: 0, children: [.init(id: 1)]), .init(id: 2, children: [.init(id: 3)])])
+    combined.append(items: [TestNode(id: 0, children: [TestNode(id: 1)]), TestNode(id: 2, children: [TestNode(id: 3)])])
     #expect(snapshot.hasSameValues(as: combined))
   }
 
@@ -52,20 +52,20 @@ struct `OutlineViewDiffableSnapshot Tests` {
 
     withKnownIssue {
       snapshot.append(items: [
-        .init(id: 0, children: [.init(id: 1)]),
-        .init(id: 2, children: [.init(id: 1, children: [.init(id: 4)])]),
+        TestNode(id: 0, children: [TestNode(id: 1)]),
+        TestNode(id: 2, children: [TestNode(id: 1, children: [TestNode(id: 4)])]),
       ])
     }
 
     #expect(snapshot.children(parentID: 0).map(\.value.id) == [1])
     #expect(snapshot.children(parentID: 2).isEmpty)
     #expect(snapshot.children(of: snapshot[1]).isEmpty)
-    #expect(snapshot.item(id: 1)?.value == .init(id: 1))
+    #expect(snapshot.item(id: 1)?.value == TestNode(id: 1))
     #expect(snapshot.parentID(id: 1) == 0)
     #expect(snapshot.ids == [0, 1, 2])
 
     withKnownIssue {
-      snapshot.append(items: [.init(id: 0)])
+      snapshot.append(items: [TestNode(id: 0)])
     }
 
     #expect(snapshot.children(of: nil).map(\.value.id) == [0, 2])
@@ -74,7 +74,7 @@ struct `OutlineViewDiffableSnapshot Tests` {
   @Test
   func `children(of:) with nil known and unknown items, should return roots children and nothing`() {
     var snapshot = OutlineViewDiffableSnapshot<TestNode>()
-    snapshot.append(items: [.init(id: 0, children: [.init(id: 1)]), .init(id: 2)])
+    snapshot.append(items: [TestNode(id: 0, children: [TestNode(id: 1)]), TestNode(id: 2)])
 
     #expect(snapshot.children(of: nil).map(\.value.id) == [0, 2])
     #expect(snapshot.children(of: snapshot[0]).map(\.value.id) == [1])
@@ -88,9 +88,9 @@ struct `OutlineViewDiffableSnapshot Tests` {
     var sameValues = OutlineViewDiffableSnapshot<TestNode>()
     var differentValues = OutlineViewDiffableSnapshot<TestNode>()
 
-    snapshot.append(items: [.init(id: 0, version: 0), .init(id: 1, version: 0)])
-    sameValues.append(items: [.init(id: 0, version: 0), .init(id: 1, version: 0)])
-    differentValues.append(items: [.init(id: 0, version: 1), .init(id: 1, version: 0)])
+    snapshot.append(items: [TestNode(id: 0, version: 0), TestNode(id: 1, version: 0)])
+    sameValues.append(items: [TestNode(id: 0, version: 0), TestNode(id: 1, version: 0)])
+    differentValues.append(items: [TestNode(id: 0, version: 1), TestNode(id: 1, version: 0)])
 
     #expect(snapshot.hasSameValues(as: sameValues))
     #expect(snapshot.hasSameValues(as: differentValues) == false)
@@ -102,7 +102,7 @@ struct `OutlineViewDiffableSnapshot Tests` {
     init(id: Int, version: Int = 0, children: [Self] = []) {
       self.id = id
       self.version = version
-      self.children = .init(uniqueElements: children)
+      self.children = IdentifiedArrayOf(uniqueElements: children)
     }
 
     var id: Int

@@ -11,8 +11,8 @@ struct NSObjectTests {
 
     #expect(view.identifier == nil)
 
-    view.set(\.identifier, to: .init("foo"))
+    view.set(\.identifier, to: NSUserInterfaceItemIdentifier("foo"))
 
-    #expect(view.identifier == .init("foo"))
+    #expect(view.identifier == NSUserInterfaceItemIdentifier("foo"))
   }
 }

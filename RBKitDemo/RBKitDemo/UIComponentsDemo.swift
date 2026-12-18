@@ -31,7 +31,7 @@ final class UIComponentsDemoViewController: NSViewController {
   var operationButtonOperationCount = 0
 
   override func loadView() {
-    view = NSView(frame: .init(x: 0, y: 0, width: 600, height: 700))
+    view = NSView(frame: NSRect(x: 0, y: 0, width: 600, height: 700))
   }
 
   override func viewDidLoad() {
@@ -41,7 +41,7 @@ final class UIComponentsDemoViewController: NSViewController {
     operationButton.target = self
     operationButton.action = #selector(startOperation)
 
-    statusItem.button?.image = .init(
+    statusItem.button?.image = NSImage(
       systemSymbolName: "gearshape.fill",
       accessibilityDescription: nil,
     )
@@ -56,7 +56,7 @@ final class UIComponentsDemoViewController: NSViewController {
     ]
     statusItem.menu = menu
 
-    let imageView = BorderedImageView(frame: .init(x: 0, y: 0, width: 48, height: 48))
+    let imageView = BorderedImageView(frame: NSRect(x: 0, y: 0, width: 48, height: 48))
     imageView.borderWidth = 3
     imageView.borerColor = .controlAccentColor
     imageView.image = NSImage(named: NSImage.applicationIconName)
@@ -158,7 +158,7 @@ final class UIComponentsDemoViewController: NSViewController {
     ])
     mainStack.orientation = .vertical
     mainStack.alignment = .leading
-    mainStack.edgeInsets = .init(20)
+    mainStack.edgeInsets = NSEdgeInsets(20)
 
     confettiView.translatesAutoresizingMaskIntoConstraints = false
 
@@ -184,11 +184,11 @@ final class UIComponentsDemoViewController: NSViewController {
 
   @objc
   func startOperation(_: Any) {
-    operationButton.status = .init(.busy, title: "Awaiting Approval…")
+    operationButton.status = OperationButton.Status(.busy, title: "Awaiting Approval…")
     DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
       guard let self else { return }
       if operationButtonOperationCount % 2 == 0 {
-        operationButton.status = .init(.error, title: "Denied")
+        operationButton.status = OperationButton.Status(.error, title: "Denied")
       } else if operationButtonOperationCount % 3 == 0 {
         operationButton.status = nil
       } else {

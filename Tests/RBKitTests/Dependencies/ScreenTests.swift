@@ -45,7 +45,7 @@ struct ScreenTests {
   @Test
   func `Screen mock, should carry deviceDescription`() {
     let value = Screen.mock(
-      deviceDescription: .init(
+      deviceDescription: ScreenDeviceDescription(
         resolution: CGSize(width: 1, height: 2),
         colorSpaceName: "x",
         bitsPerSample: 8,

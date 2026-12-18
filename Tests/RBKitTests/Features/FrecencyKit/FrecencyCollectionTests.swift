@@ -139,7 +139,7 @@ struct FrecencyCollectionTests {
   func encoding() throws {
     let sut = FrecencyCollection(
       items: [
-        "A": .init(
+        "A": FrecencyRecord(
           visits: [
             Date(timeIntervalSince1970: 0),
             Date(timeIntervalSince1970: 1),
@@ -159,7 +159,7 @@ struct FrecencyCollectionTests {
   func decoding() throws {
     let sut = FrecencyCollection(
       items: [
-        "A": .init(
+        "A": FrecencyRecord(
           visits: [
             Date(timeIntervalSince1970: 0),
             Date(timeIntervalSince1970: 1),
@@ -173,7 +173,7 @@ struct FrecencyCollectionTests {
       #"{"items":{"A":{"count":2,"visits":[-978307200,-978307199],"id":"A"}},"queries":{}}"#
     let decoded = try JSONDecoder().decode(
       FrecencyCollection<String>.self,
-      from: str.data(using: .utf8) ?? .init(),
+      from: str.data(using: .utf8) ?? Data(),
     )
 
     #expect(sut == decoded)
@@ -183,7 +183,7 @@ struct FrecencyCollectionTests {
   func `old record payload with id still decodes`() throws {
     let record = try JSONDecoder().decode(
       FrecencyRecord.self,
-      from: #"{"count":2,"visits":[-978307200,-978307199],"id":"A"}"#.data(using: .utf8) ?? .init(),
+      from: #"{"count":2,"visits":[-978307200,-978307199],"id":"A"}"#.data(using: .utf8) ?? Data(),
     )
 
     #expect(

@@ -18,7 +18,7 @@ extension RandomNumberClient: DependencyKey {
 }
 
 extension DependencyValues {
-  public var randomNumber: RandomNumberClient {
+  public var randomNumberClient: RandomNumberClient {
     get { self[RandomNumberClient.self] }
     set { self[RandomNumberClient.self] = newValue }
   }

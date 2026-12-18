@@ -25,7 +25,7 @@ struct FrecencyStoreTests {
         called_urls = true
         return URL(filePath: "/Users/roey/app_support/")
       }
-      $0.bundleClient.main = { .init() }
+      $0.bundleClient.main = { Bundle() }
       $0.bundleClient.bundleIdentifier = { @Sendable _ in "com.foo.bar" }
       $0.fileManagerClient.createDirectory = { @Sendable url, withIntermediateDirs, attrs in
         #expect(URL(filePath: "/Users/roey/app_support/com.foo.bar/") == url)
@@ -44,7 +44,7 @@ struct FrecencyStoreTests {
   @Test(
     .dependencies {
       $0.urlClient.applicationSupportDirectory = { @Sendable in URL(filePath: "/Users/roey/app_support/") }
-      $0.bundleClient.main = { .init() }
+      $0.bundleClient.main = { Bundle() }
       $0.bundleClient.bundleIdentifier = { @Sendable _ in nil }
       $0.fileManagerClient.createDirectory = { @Sendable _, _, _ in }
     }
@@ -58,7 +58,7 @@ struct FrecencyStoreTests {
   @Test(
     .dependencies {
       $0.urlClient.applicationSupportDirectory = { @Sendable in URL(filePath: "/Users/roey/app_support/") }
-      $0.bundleClient.main = { .init() }
+      $0.bundleClient.main = { Bundle() }
       $0.bundleClient.bundleIdentifier = { @Sendable _ in "com.foo.bar" }
       $0.fileManagerClient.createDirectory = { @Sendable _, _, _ in throw TestError() }
     }
@@ -75,7 +75,7 @@ struct FrecencyStoreTests {
 
     withDependencies {
       $0.urlClient.applicationSupportDirectory = { @Sendable in applicationSupportDirectory }
-      $0.bundleClient.main = { .init() }
+      $0.bundleClient.main = { Bundle() }
       $0.bundleClient.bundleIdentifier = { @Sendable _ in "com.foo.bar" }
       $0.fileManagerClient.createDirectory = { @Sendable _, _, _ in }
     } operation: {
@@ -93,7 +93,7 @@ struct FrecencyStoreTests {
   func `stores with different URLs do not share state`() {
     withDependencies {
       $0.urlClient.applicationSupportDirectory = { @Sendable in uniqueApplicationSupportDirectory() }
-      $0.bundleClient.main = { .init() }
+      $0.bundleClient.main = { Bundle() }
       $0.bundleClient.bundleIdentifier = { @Sendable _ in "com.foo.bar" }
       $0.fileManagerClient.createDirectory = { @Sendable _, _, _ in }
     } operation: {
@@ -104,7 +104,7 @@ struct FrecencyStoreTests {
 
     withDependencies {
       $0.urlClient.applicationSupportDirectory = { @Sendable in uniqueApplicationSupportDirectory() }
-      $0.bundleClient.main = { .init() }
+      $0.bundleClient.main = { Bundle() }
       $0.bundleClient.bundleIdentifier = { @Sendable _ in "com.foo.bar" }
       $0.fileManagerClient.createDirectory = { @Sendable _, _, _ in }
     } operation: {
@@ -120,7 +120,7 @@ struct FrecencyStoreTests {
 
     withDependencies {
       $0.urlClient.applicationSupportDirectory = { @Sendable in applicationSupportDirectory }
-      $0.bundleClient.main = { .init() }
+      $0.bundleClient.main = { Bundle() }
       $0.bundleClient.bundleIdentifier = { @Sendable _ in "com.foo.bar" }
       $0.fileManagerClient.createDirectory = { @Sendable _, _, _ in }
     } operation: {
@@ -138,7 +138,7 @@ struct FrecencyStoreTests {
 
     withDependencies {
       $0.urlClient.applicationSupportDirectory = { @Sendable in applicationSupportDirectory }
-      $0.bundleClient.main = { .init() }
+      $0.bundleClient.main = { Bundle() }
       $0.bundleClient.bundleIdentifier = { @Sendable _ in "com.foo.bar" }
       $0.fileManagerClient.createDirectory = { @Sendable _, _, _ in }
     } operation: {

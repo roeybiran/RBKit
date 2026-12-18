@@ -55,7 +55,7 @@ public final class ToastView: NSView {
     toastStackView.addArrangedSubview(textField)
 
     boxContentStackView.orientation = .vertical
-    boxContentStackView.edgeInsets = .init(spacing)
+    boxContentStackView.edgeInsets = NSEdgeInsets(spacing)
     boxContentStackView.addArrangedSubview(toastStackView)
     boxContentStackView.addSubview(progressIndicator)
 
@@ -69,7 +69,7 @@ public final class ToastView: NSView {
 
     box.shadow = NSShadow()
     box.shadow?.shadowBlurRadius = 4
-    box.shadow?.shadowOffset = .init(width: 0, height: -2)
+    box.shadow?.shadowOffset = NSSize(width: 0, height: -2)
 
     guard let boxContentView = box.contentView else { return }
 
@@ -141,7 +141,7 @@ public final class ToastView: NSView {
     selfLayer.anchorPoint = hiddenAnchorPoint
     anchorPointAnimation.fromValue = visibleAnchorPointY
 
-    animationGroup.timingFunction = .init(name: .easeIn)
+    animationGroup.timingFunction = CAMediaTimingFunction(name: .easeIn)
     selfLayer.add(animationGroup, forKey: nil)
   }
 
@@ -168,7 +168,7 @@ public final class ToastView: NSView {
 
   private let animationGroup: CAAnimationGroup = {
     let animationGroup = CAAnimationGroup()
-    animationGroup.timingFunction = .init(name: .easeOut)
+    animationGroup.timingFunction = CAMediaTimingFunction(name: .easeOut)
     return animationGroup
   }()
 

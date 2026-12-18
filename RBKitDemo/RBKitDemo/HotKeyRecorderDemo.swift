@@ -55,8 +55,8 @@ struct HotKeyRecorderDemo: View {
         "toggleSearch": DemoHotKeyID.toggleSearch,
       ])
       hotKeyManagerClient.registerDefaults([
-        DemoHotKeyID.toggleApp: .init(key: .f2, modifiers: []),
-        DemoHotKeyID.toggleSearch: .init(key: .v, modifiers: [.command, .control, .option, .shift]),
+        DemoHotKeyID.toggleApp: HotKey(key: .f2, modifiers: []),
+        DemoHotKeyID.toggleSearch: HotKey(key: .v, modifiers: [.command, .control, .option, .shift]),
       ])
     }
     .task {
@@ -81,7 +81,8 @@ struct HotKeyRecorderDemo: View {
 
   // MARK: Private
 
-  @Dependency(\.hotKeyManagerClient) private var hotKeyManagerClient
   @State private var eventLogLines = [String]()
+
+  @Dependency(\.hotKeyManagerClient) private var hotKeyManagerClient
 
 }

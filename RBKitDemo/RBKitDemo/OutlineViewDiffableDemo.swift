@@ -10,17 +10,17 @@ final class OutlineViewDiffableDemoViewController: NSViewController {
   // MARK: Internal
 
   override func loadView() {
-    view = NSView(frame: .init(x: 0, y: 0, width: 900, height: 700))
+    view = NSView(frame: NSRect(x: 0, y: 0, width: 900, height: 700))
   }
 
   override func viewDidLoad() {
     super.viewDidLoad()
 
-    let nameColumn = NSTableColumn(identifier: .init("nameColumn"))
+    let nameColumn = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("nameColumn"))
     nameColumn.title = "Name"
     nameColumn.width = 320
 
-    let pathColumn = NSTableColumn(identifier: .init("pathColumn"))
+    let pathColumn = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("pathColumn"))
     pathColumn.title = "Path"
     pathColumn.width = 720
 
@@ -510,7 +510,7 @@ nonisolated private struct Node: Identifiable, Hashable, TreeNodeProtocol {
   }
 
   static func groupRow(parentPath: String, name: String, children: [Self]) -> Self {
-    .init(
+    Self(
       id: .group("\(parentPath)#\(name.lowercased())"),
       kind: .groupRow,
       name: name,
@@ -521,7 +521,7 @@ nonisolated private struct Node: Identifiable, Hashable, TreeNodeProtocol {
   }
 
   static func folder(id: ID, name: String, path: String, icon: NSImage?, children: NodeTree) -> Self {
-    .init(
+    Self(
       id: id,
       kind: .folder,
       name: name,
@@ -532,7 +532,7 @@ nonisolated private struct Node: Identifiable, Hashable, TreeNodeProtocol {
   }
 
   static func file(id: ID, name: String, path: String, icon: NSImage?) -> Self {
-    .init(
+    Self(
       id: id,
       kind: .file,
       name: name,

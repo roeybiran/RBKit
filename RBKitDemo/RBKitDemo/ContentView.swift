@@ -44,7 +44,7 @@ struct ContentView: View {
         UIComponentsDemo()
       case .hotKeyRecorder:
         HotKeyRecorderDemo()
-      case nil:
+      case .none:
         Text("Select a demo")
       }
     }

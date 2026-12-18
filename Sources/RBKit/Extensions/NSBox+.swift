@@ -11,8 +11,8 @@ extension NSBox {
       frame: NSRect(
         origin: .zero,
         size: axis == .horizontal
-          ? .init(width: 96, height: 5)
-          : .init(width: 5, height: 96),
+          ? NSSize(width: 96, height: 5)
+          : NSSize(width: 5, height: 96),
       )
     )
     box.boxType = .separator

@@ -8,7 +8,7 @@ public func keyValueChangeStream<A: NSObject, T: Sendable>(
   let (stream, continuation) = AsyncStream.makeStream(of: KeyValueObservedChange<T>.self)
   let observation = observed.observe(keyPath, options: options) { _, change in
     continuation.yield(
-      .init(
+      KeyValueObservedChange(
         kind: change.kind,
         oldValue: change.oldValue,
         newValue: change.newValue,

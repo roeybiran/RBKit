@@ -17,7 +17,7 @@ public struct NSEventValue {
     switch nsEvent.type {
     case .keyDown, .keyUp:
       eventType = .key(
-        .init(
+        KeyEvent(
           characters: nsEvent.characters,
           charactersIgnoringModifiers: nsEvent.charactersIgnoringModifiers,
           keyCode: nsEvent.keyCode,
@@ -28,7 +28,7 @@ public struct NSEventValue {
 
     case .scrollWheel:
       eventType = .scrollWheel(
-        .init(
+        ScrollWheelEvent(
           deltaX: nsEvent.deltaX,
           deltaY: nsEvent.deltaY,
           deltaZ: nsEvent.deltaZ,
@@ -52,7 +52,7 @@ public struct NSEventValue {
       .otherMouseUp,
       .otherMouseDragged:
       eventType = .mouse(
-        .init(
+        MouseEvent(
           buttonNumber: nsEvent.buttonNumber,
           clickCount: nsEvent.clickCount,
           eventNumber: nsEvent.eventNumber,
@@ -143,7 +143,7 @@ public struct NSEventValue {
       windowNumber: windowNumber,
       modifierFlags: modifierFlags,
       eventType: .key(
-        .init(
+        KeyEvent(
           characters: characters,
           charactersIgnoringModifiers: charactersIgnoringModifiers,
           keyCode: keyCode,
@@ -172,7 +172,7 @@ public struct NSEventValue {
       windowNumber: windowNumber,
       modifierFlags: modifierFlags,
       eventType: .mouse(
-        .init(
+        MouseEvent(
           buttonNumber: buttonNumber,
           clickCount: clickCount,
           eventNumber: eventNumber,
@@ -204,7 +204,7 @@ public struct NSEventValue {
       windowNumber: windowNumber,
       modifierFlags: modifierFlags,
       eventType: .scrollWheel(
-        .init(
+        ScrollWheelEvent(
           deltaX: deltaX,
           deltaY: deltaY,
           deltaZ: deltaZ,
@@ -278,7 +278,7 @@ public struct NSEventValue {
 
   public static func pageUp() -> Self {
     key(
-      modifierFlags: .init(rawValue: 0x800100),
+      modifierFlags: NSEvent.ModifierFlags(rawValue: 0x800100),
       characters: NSEvent.SpecialKey.pageUp.character,
       charactersIgnoringModifiers: NSEvent.SpecialKey.pageUp.character,
       keyCode: UInt16(kVK_PageUp),
@@ -288,7 +288,7 @@ public struct NSEventValue {
 
   public static func pageDown() -> Self {
     key(
-      modifierFlags: .init(rawValue: 0x800100),
+      modifierFlags: NSEvent.ModifierFlags(rawValue: 0x800100),
       characters: NSEvent.SpecialKey.pageDown.character,
       charactersIgnoringModifiers: NSEvent.SpecialKey.pageDown.character,
       keyCode: UInt16(kVK_PageDown),

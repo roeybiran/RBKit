@@ -33,7 +33,7 @@ public final class CountdownProgressIndicator: NSProgressIndicator {
 
   var isAnimating = false {
     didSet {
-      NSAnimationContext.current.timingFunction = .init(name: .easeInEaseOut)
+      NSAnimationContext.current.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
       if isAnimating {
         doubleValue = initialValue // reset back to initial state
         timerTask?.cancel()

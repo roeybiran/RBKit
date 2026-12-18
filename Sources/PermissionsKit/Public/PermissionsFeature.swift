@@ -81,7 +81,7 @@ public struct PermissionsFeature {
             },
             emit: .pollingEnded,
             id: cancelID,
-            clock: clock,
+            clock: continuousClock,
           )
 
         case .recording:
@@ -96,7 +96,7 @@ public struct PermissionsFeature {
               },
               emit: .pollingEnded,
               id: cancelID,
-              clock: clock,
+              clock: continuousClock,
             ),
           )
 
@@ -115,7 +115,7 @@ public struct PermissionsFeature {
             },
             emit: .pollingEnded,
             id: cancelID,
-            clock: clock,
+            clock: continuousClock,
           )
         }
 
@@ -148,7 +148,7 @@ public struct PermissionsFeature {
   @Dependency(\.axClient) var axClient
   @Dependency(\.fileManagerClient) var fileManagerClient
   @Dependency(\.nsWorkspaceClient) var nsWorkspaceClient
-  @Dependency(\.continuousClock) var clock
+  @Dependency(\.continuousClock) var continuousClock
 
   // MARK: Private
 
@@ -179,6 +179,6 @@ public struct PermissionsFeature {
 
 extension PermissionsFeature.State {
   public init(permissions: [Permission] = [Permission]()) {
-    self.permissions = .init(permissions.map(PermissionRowState.init), uniquingIDsWith: { $1 })
+    self.permissions = IdentifiedArrayOf(permissions.map(PermissionRowState.init), uniquingIDsWith: { $1 })
   }
 }

@@ -7,7 +7,7 @@ struct `ScreenCaptureClient Tests` {
   func `liveValue, should route to ScreenCaptureKit`() async {
     let client = ScreenCaptureClient.liveValue
     _ = try? await client.excludingDesktopWindows(false, false)
-    let image = try? await client.captureImage(contentFilter: .init(), configuration: .init())
+    let image = try? await client.captureImage(contentFilter: SCContentFilter(), configuration: SCStreamConfiguration())
     #expect(image == nil)
   }
 }

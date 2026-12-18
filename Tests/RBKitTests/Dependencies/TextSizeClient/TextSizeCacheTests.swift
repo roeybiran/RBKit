@@ -7,7 +7,7 @@ import Testing
 struct TextSizeCacheTests {
   @MainActor
   @Test
-  func sizeReturnsMeasuredSize() {
+  func `size returns measured size`() {
     let cache = TextSizeCache()
     let font = NSFont.systemFont(ofSize: 13)
     let key = TextSizeCache.Key(
@@ -21,7 +21,7 @@ struct TextSizeCacheTests {
       attributes: [.font: font],
     ).size()
 
-    #expect(cache.size(for: key) == .init(
+    #expect(cache.size(for: key) == CGSize(
       width: ceil(expectedSize.width),
       height: ceil(expectedSize.height),
     ))
@@ -29,17 +29,17 @@ struct TextSizeCacheTests {
 
   @MainActor
   @Test
-  func sizeSeparatesDistinctKeys() {
+  func `size separates distinct keys`() {
     let cache = TextSizeCache()
     let font = NSFont.systemFont(ofSize: 13)
 
-    let shortSize = cache.size(for: .init(
+    let shortSize = cache.size(for: TextSizeCache.Key(
       fontName: font.fontName,
       fontSize: font.pointSize,
       string: "A",
       boldCharacterCount: 0,
     ))
-    let longSize = cache.size(for: .init(
+    let longSize = cache.size(for: TextSizeCache.Key(
       fontName: font.fontName,
       fontSize: font.pointSize,
       string: "Alphabet",
@@ -52,7 +52,7 @@ struct TextSizeCacheTests {
 
   @MainActor
   @Test
-  func sizeReturnsCachedSizeForRepeatedKey() {
+  func `size returns cached size for repeated key`() {
     let cache = TextSizeCache()
     let font = NSFont.systemFont(ofSize: 13)
     let key = TextSizeCache.Key(
@@ -67,10 +67,10 @@ struct TextSizeCacheTests {
 
   @MainActor
   @Test
-  func sizeReturnsZeroForMissingFont() {
+  func `size returns zero for missing font`() {
     let cache = TextSizeCache()
 
-    #expect(cache.size(for: .init(
+    #expect(cache.size(for: TextSizeCache.Key(
       fontName: "Missing Font",
       fontSize: 13,
       string: "Hello",
@@ -80,7 +80,7 @@ struct TextSizeCacheTests {
 
   @MainActor
   @Test
-  func sizeAppliesBoldCharacterCount() {
+  func `size applies bold character count`() {
     let cache = TextSizeCache()
     let font = NSFont.systemFont(ofSize: 13)
     let string = "Hello"
@@ -102,7 +102,7 @@ struct TextSizeCacheTests {
     )
     let expectedSize = attributedString.size()
 
-    #expect(cache.size(for: key) == .init(
+    #expect(cache.size(for: key) == CGSize(
       width: ceil(expectedSize.width),
       height: ceil(expectedSize.height),
     ))

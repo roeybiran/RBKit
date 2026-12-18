@@ -53,9 +53,9 @@ struct RBMenuBarAppConfigTests {
       websiteURL: try #require(URL(string: "https://example.com")),
       acknowledgements: acknowledgements,
       crashReportEmail: "help@example.com",
-      licensing: .init(storeID: "store", trialUsageLimit: 5),
+      licensing: RBMenuBarAppConfig.Licensing(storeID: "store", trialUsageLimit: 5),
       analyticsAppID: "telemetry-app",
-      onboarding: .init(windowWidth: 720, customView: Text("Custom onboarding")),
+      onboarding: RBMenuBarAppConfig.Onboarding(windowWidth: 720, customView: Text("Custom onboarding")),
       leadingGeneralSettingsView: Text("Prelude"),
       showsPreferredScreenSetting: true,
       showsInputSourceSetting: true,
@@ -64,7 +64,7 @@ struct RBMenuBarAppConfigTests {
     #expect(config.settingsWindowWidth == 640)
     #expect(config.acknowledgements == acknowledgements)
     #expect(config.crashReportEmail == "help@example.com")
-    #expect(config.licensing == .init(storeID: "store", trialUsageLimit: 5))
+    #expect(config.licensing == RBMenuBarAppConfig.Licensing(storeID: "store", trialUsageLimit: 5))
     #expect(config.analyticsAppID == "telemetry-app")
     #expect(config.onboarding?.windowWidth == 720)
     #expect(config.onboarding?.customView == Text("Custom onboarding"))

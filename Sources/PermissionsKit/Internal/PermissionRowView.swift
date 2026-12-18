@@ -23,7 +23,7 @@ struct PermissionRowView: View {
       }
       .buttonStyle(.borderless)
       .popover(
-        isPresented: .init(
+        isPresented: Binding(
           get: { permission.isInfoPopoverShown },
           set: { bool in
             store.send(.popoverToggled(permission.id, bool))
@@ -63,7 +63,7 @@ struct PermissionRowView: View {
 
 #Preview {
   PermissionRowView(
-    permission: .init(permission: .accessibility(reason: "foo")),
+    permission: PermissionRowState(permission: .accessibility(reason: "foo")),
     store: Store(
       initialState: PermissionsFeature.State(
         permissions: [

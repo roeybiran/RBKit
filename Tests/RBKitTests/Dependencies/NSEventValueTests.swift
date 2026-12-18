@@ -321,13 +321,13 @@ struct NSEventValueTests {
       actual: NSEventValue.pageUp(),
       specialKeyRawValue: NSEvent.SpecialKey.pageUp.rawValue,
       keyCode: UInt16(kVK_PageUp),
-      modifierFlags: .init(rawValue: 0x800100),
+      modifierFlags: NSEvent.ModifierFlags(rawValue: 0x800100),
     ),
     (
       actual: NSEventValue.pageDown(),
       specialKeyRawValue: NSEvent.SpecialKey.pageDown.rawValue,
       keyCode: UInt16(kVK_PageDown),
-      modifierFlags: .init(rawValue: 0x800100),
+      modifierFlags: NSEvent.ModifierFlags(rawValue: 0x800100),
     ),
     (
       actual: NSEventValue.home(),

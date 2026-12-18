@@ -93,235 +93,235 @@ extension AXClientProtocol {
   // MARK: Public
 
   public var AMPMField: Attribute<UIElement> {
-    .init(.AMPMField)
+    Attribute(.AMPMField)
   }
 
   public var cancelButton: Attribute<UIElement> {
-    .init(.cancelButton)
+    Attribute(.cancelButton)
   }
 
   public var children: Attribute<[UIElement]> {
-    .init(.children)
+    Attribute(.children)
   }
 
   public var closeButton: Attribute<UIElement> {
-    .init(.closeButton)
+    Attribute(.closeButton)
   }
 
   public var columns: Attribute<[UIElement]> {
-    .init(.columns)
+    Attribute(.columns)
   }
 
   public var contents: Attribute<[UIElement]> {
-    .init(.contents)
+    Attribute(.contents)
   }
 
   public var dayField: Attribute<UIElement> {
-    .init(.dayField)
+    Attribute(.dayField)
   }
 
   public var decrementButton: Attribute<UIElement> {
-    .init(.decrementButton)
+    Attribute(.decrementButton)
   }
 
   public var defaultButton: Attribute<UIElement> {
-    .init(.defaultButton)
+    Attribute(.defaultButton)
   }
 
   public var disclosedByRow: Attribute<UIElement> {
-    .init(.disclosedByRow)
+    Attribute(.disclosedByRow)
   }
 
   public var disclosedRows: Attribute<[UIElement]> {
-    .init(.disclosedRows)
+    Attribute(.disclosedRows)
   }
 
   public var extrasMenuBar: Attribute<UIElement> {
-    .init(.extrasMenuBar)
+    Attribute(.extrasMenuBar)
   }
 
   public var focusedUIElement: Attribute<UIElement> {
-    .init(.focusedUIElement)
+    Attribute(.focusedUIElement)
   }
 
   public var focusedWindow: Attribute<UIElement> {
-    .init(.focusedWindow)
+    Attribute(.focusedWindow)
   }
 
   public var fullScreenButton: Attribute<UIElement> {
-    .init(.fullScreenButton)
+    Attribute(.fullScreenButton)
   }
 
   public var growArea: Attribute<UIElement> {
-    .init(.growArea)
+    Attribute(.growArea)
   }
 
   public var header: Attribute<UIElement> {
-    .init(.header)
+    Attribute(.header)
   }
 
   public var horizontalScrollBar: Attribute<UIElement> {
-    .init(.horizontalScrollBar)
+    Attribute(.horizontalScrollBar)
   }
 
   public var hourField: Attribute<UIElement> {
-    .init(.hourField)
+    Attribute(.hourField)
   }
 
   public var incrementButton: Attribute<UIElement> {
-    .init(.incrementButton)
+    Attribute(.incrementButton)
   }
 
   public var incrementor: Attribute<UIElement> {
-    .init(.incrementor)
+    Attribute(.incrementor)
   }
 
   public var labelUIElements: Attribute<[UIElement]> {
-    .init(.labelUIElements)
+    Attribute(.labelUIElements)
   }
 
   public var linkedUIElements: Attribute<[UIElement]> {
-    .init(.linkedUIElements)
+    Attribute(.linkedUIElements)
   }
 
   public var mainWindow: Attribute<UIElement> {
-    .init(.mainWindow)
+    Attribute(.mainWindow)
   }
 
   public var markerUIElements: Attribute<UIElement> {
-    .init(.markerUIElements)
+    Attribute(.markerUIElements)
   }
 
   public var matteContentUIElement: Attribute<UIElement> {
-    .init(.matteContentUIElement)
+    Attribute(.matteContentUIElement)
   }
 
   public var menuBar: Attribute<UIElement> {
-    .init(.menuBar)
+    Attribute(.menuBar)
   }
 
   public var menuItemPrimaryUIElement: Attribute<UIElement> {
-    .init(.menuItemPrimaryUIElement)
+    Attribute(.menuItemPrimaryUIElement)
   }
 
   public var minimizeButton: Attribute<UIElement> {
-    .init(.minimizeButton)
+    Attribute(.minimizeButton)
   }
 
   public var minuteField: Attribute<UIElement> {
-    .init(.minuteField)
+    Attribute(.minuteField)
   }
 
   public var monthField: Attribute<UIElement> {
-    .init(.monthField)
+    Attribute(.monthField)
   }
 
   public var nextContents: Attribute<[UIElement]> {
-    .init(.nextContents)
+    Attribute(.nextContents)
   }
 
   public var overflowButton: Attribute<UIElement> {
-    .init(.overflowButton)
+    Attribute(.overflowButton)
   }
 
   public var parent: Attribute<UIElement> {
-    .init(.parent)
+    Attribute(.parent)
   }
 
   public var previousContents: Attribute<[UIElement]> {
-    .init(.previousContents)
+    Attribute(.previousContents)
   }
 
   public var proxy: Attribute<UIElement> {
-    .init(.proxy)
+    Attribute(.proxy)
   }
 
   public var rows: Attribute<[UIElement]> {
-    .init(.rows)
+    Attribute(.rows)
   }
 
   public var secondField: Attribute<UIElement> {
-    .init(.secondField)
+    Attribute(.secondField)
   }
 
   public var selectedChildren: Attribute<[UIElement]> {
-    .init(.selectedChildren)
+    Attribute(.selectedChildren)
   }
 
   public var selectedColumns: Attribute<[UIElement]> {
-    .init(.selectedColumns)
+    Attribute(.selectedColumns)
   }
 
   public var selectedRows: Attribute<[UIElement]> {
-    .init(.selectedRows)
+    Attribute(.selectedRows)
   }
 
   public var sharedFocusElements: Attribute<[UIElement]> {
-    .init(.sharedFocusElements)
+    Attribute(.sharedFocusElements)
   }
 
   public var sharedTextUIElements: Attribute<[UIElement]> {
-    .init(.sharedTextUIElements)
+    Attribute(.sharedTextUIElements)
   }
 
   public var shownMenuUIElement: Attribute<UIElement> {
-    .init(.shownMenuUIElement)
+    Attribute(.shownMenuUIElement)
   }
 
   public var splitters: Attribute<[UIElement]> {
-    .init(.splitters)
+    Attribute(.splitters)
   }
 
   public var tabs: Attribute<[UIElement]> {
-    .init(.tabs)
+    Attribute(.tabs)
   }
 
   public var titleUIElement: Attribute<UIElement> {
-    .init(.titleUIElement)
+    Attribute(.titleUIElement)
   }
 
   public var toolbarButton: Attribute<UIElement> {
-    .init(.toolbarButton)
+    Attribute(.toolbarButton)
   }
 
   public var topLevelUIElement: Attribute<UIElement> {
-    .init(.topLevelUIElement)
+    Attribute(.topLevelUIElement)
   }
 
   public var verticalScrollBar: Attribute<UIElement> {
-    .init(.verticalScrollBar)
+    Attribute(.verticalScrollBar)
   }
 
   public var visibleChildren: Attribute<[UIElement]> {
-    .init(.visibleChildren)
+    Attribute(.visibleChildren)
   }
 
   public var visibleColumns: Attribute<[UIElement]> {
-    .init(.visibleColumns)
+    Attribute(.visibleColumns)
   }
 
   public var visibleRows: Attribute<[UIElement]> {
-    .init(.visibleRows)
+    Attribute(.visibleRows)
   }
 
   public var window: Attribute<UIElement> {
-    .init(.window)
+    Attribute(.window)
   }
 
   public var windows: Attribute<[UIElement]> {
-    .init(.windows)
+    Attribute(.windows)
   }
 
   public var yearField: Attribute<UIElement> {
-    .init(.yearField)
+    Attribute(.yearField)
   }
 
   public var zoomButton: Attribute<UIElement> {
-    .init(.zoomButton)
+    Attribute(.zoomButton)
   }
 
   public var focusedApplication: Attribute<UIElement> {
-    .init(.focusedApplication)
+    Attribute(.focusedApplication)
   }
 
   @discardableResult

@@ -200,7 +200,7 @@ struct HotKeyRecorder {
             modifiers: hotKey.modifiers,
           )
         {
-          state.issue = .init(
+          state.issue = State.Issue(
             kind: .warning,
             text: "System shortcuts may take precedence over this shortcut.",
           )
@@ -233,7 +233,7 @@ struct HotKeyRecorder {
           state.submittedHotKey = hotKey
           state.draftKey = hotKey.key
           state.draftModifiers = hotKey.modifiers.modifierFlags
-          state.issue = .init(
+          state.issue = State.Issue(
             kind: .warning,
             text: "System shortcuts may take precedence over this shortcut.",
           )
@@ -250,7 +250,7 @@ struct HotKeyRecorder {
           state.submittedHotKey = hotKey
           state.draftKey = hotKey.key
           state.draftModifiers = hotKey.modifiers.modifierFlags
-          state.issue = .init(kind: .error, text: error.description)
+          state.issue = State.Issue(kind: .error, text: error.description)
         }
         state.saveValidationPopover = nil
         return .none
@@ -273,7 +273,7 @@ struct HotKeyRecorder {
           return .none
         }
         guard let hotKey = state.draftHotKey, state.isDraftValid else {
-          state.saveValidationPopover = .init(
+          state.saveValidationPopover = State.SaveValidationPopover(
             message: "A valid shortcut requires a key and a modifier, or a function key. Shift may be used only in combination with another modifier."
           )
           return .none
@@ -290,7 +290,7 @@ struct HotKeyRecorder {
       case .onRegistrationResponse(let hotKey, let status):
         switch status {
         case .failedToRegister(_, let error)?:
-          state.issue = .init(kind: .error, text: error.description)
+          state.issue = State.Issue(kind: .error, text: error.description)
           return .none
 
         case .registered(let registeredHotKey)?:
@@ -306,7 +306,7 @@ struct HotKeyRecorder {
               modifiers: registeredHotKey.modifiers,
             )
           {
-            state.issue = .init(
+            state.issue = State.Issue(
               kind: .warning,
               text: "System shortcuts may take precedence over this shortcut.",
             )
@@ -316,7 +316,7 @@ struct HotKeyRecorder {
           state.saveValidationPopover = nil
           return .none
 
-        case nil:
+        case .none:
           state.isEditorPresented = false
           state.hotKey = hotKey
           state.submittedHotKey = hotKey
@@ -329,7 +329,7 @@ struct HotKeyRecorder {
               modifiers: hotKey.modifiers,
             )
           {
-            state.issue = .init(
+            state.issue = State.Issue(
               kind: .warning,
               text: "System shortcuts may take precedence over this shortcut.",
             )

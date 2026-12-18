@@ -81,6 +81,13 @@ extension NSApplicationClient: DependencyKey {
   public static let testValue = Self()
 }
 
+extension DependencyValues {
+  public var nsApplicationClient: NSApplicationClient {
+    get { self[NSApplicationClient.self] }
+    set { self[NSApplicationClient.self] = newValue }
+  }
+}
+
 // MARK: - NSApplicationAppearanceObservation
 
 @MainActor
@@ -106,11 +113,4 @@ private final class NSApplicationAppearanceObservation {
   // MARK: Private
 
   private var observation: NSKeyValueObservation?
-}
-
-extension DependencyValues {
-  public var nsApplicationClient: NSApplicationClient {
-    get { self[NSApplicationClient.self] }
-    set { self[NSApplicationClient.self] = newValue }
-  }
 }

@@ -24,7 +24,7 @@ struct OutlineViewDiffableTestNode: Equatable, Hashable, Identifiable, TreeNodeP
     self.id = id
     self.title = title ?? "Node \(id)"
     self.version = version
-    self.children = .init(uniqueElements: children)
+    self.children = IdentifiedArrayOf(uniqueElements: children)
   }
 
   var id: Int
@@ -44,13 +44,13 @@ final class OutlineViewDiffableTestHarness {
     _ = NSApplication.shared
 
     outlineView = SpyOutlineView()
-    let column = NSTableColumn(identifier: .init("column"))
+    let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("column"))
     outlineView.addTableColumn(column)
     outlineView.outlineTableColumn = column
 
     if isInWindow {
       let window = NSWindow(
-        contentRect: .init(x: 0, y: 0, width: 300, height: 600),
+        contentRect: NSRect(x: 0, y: 0, width: 300, height: 600),
         styleMask: .borderless,
         backing: .buffered,
         defer: true,
@@ -300,7 +300,7 @@ func outlineViewDiffableTestForests(of ids: Set<Int>) -> [[OutlineViewDiffableTe
     for children in outlineViewDiffableTestForests(of: remainingIDs) {
       let siblingIDs = remainingIDs.subtracting(children.preorderIDs)
       for siblings in outlineViewDiffableTestForests(of: siblingIDs) {
-        forests.append([.init(id: rootID, children: children)] + siblings)
+        forests.append([OutlineViewDiffableTestNode(id: rootID, children: children)] + siblings)
       }
     }
   }
@@ -345,7 +345,7 @@ extension [OutlineViewDiffableTestNode] {
     }
 
     func makeNode(_ id: Int) -> OutlineViewDiffableTestNode {
-      .init(
+      OutlineViewDiffableTestNode(
         id: id,
         version: Int.random(in: 0...1, using: &generator),
         children: childIDsByID[id, default: []].map(makeNode),

@@ -71,7 +71,7 @@ extension TreeNodeProtocol where Children.Index == Int {
         let next = indicesCopy.removeFirst()
         var elements = Array(children)
         elements[next][indicesCopy] = newValue
-        children = .init(elements)
+        children = Children(elements)
       }
     }
   }

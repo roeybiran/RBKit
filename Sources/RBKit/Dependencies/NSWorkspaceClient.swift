@@ -51,7 +51,7 @@ public struct NSWorkspaceClient: Sendable {
   public var frontmostApplicationChanges: @Sendable @MainActor (
     _ options: NSKeyValueObservingOptions
   ) -> AsyncStream<KeyValueObservedChange<NSRunningApplication?>> = { _ in
-    .init { $0.finish() }
+    AsyncStream { $0.finish() }
   }
 
   public var runningApplications: @Sendable () -> [NSRunningApplication] = { [] }
@@ -60,7 +60,7 @@ public struct NSWorkspaceClient: Sendable {
   public var runningApplicationsChanges: @Sendable @MainActor (
     _ options: NSKeyValueObservingOptions
   ) -> AsyncStream<KeyValueObservedChange<[NSRunningApplication]>> = { _ in
-    .init { $0.finish() }
+    AsyncStream { $0.finish() }
   }
 
   public var menuBarOwningApplication: @Sendable () -> NSRunningApplication?
@@ -69,14 +69,14 @@ public struct NSWorkspaceClient: Sendable {
   public var menuBarOwningApplicationChanges: @Sendable @MainActor (
     _ options: NSKeyValueObservingOptions
   ) -> AsyncStream<KeyValueObservedChange<NSRunningApplication?>> = { _ in
-    .init { $0.finish() }
+    AsyncStream { $0.finish() }
   }
 
   @DependencyEndpoint(method: "icon")
-  public var iconForFile: @Sendable (_ forFile: String) -> NSImage = { _ in .init() }
+  public var iconForFile: @Sendable (_ forFile: String) -> NSImage = { _ in NSImage() }
 
   @DependencyEndpoint(method: "icon")
-  public var iconForContentType: @Sendable (_ `for`: UTType) -> NSImage = { _ in .init() }
+  public var iconForContentType: @Sendable (_ `for`: UTType) -> NSImage = { _ in NSImage() }
 
   public var accessibilityDisplayShouldReduceMotion: @Sendable () -> Bool = { false }
 

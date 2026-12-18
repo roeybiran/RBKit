@@ -26,8 +26,8 @@ struct HotKeyManagerTests {
     }
 
     sut.registerDefaults([
-      1: .init(key: .a, modifiers: [.command]),
-      2: .init(key: .f2, modifiers: []),
+      1: HotKey(key: .a, modifiers: [.command]),
+      2: HotKey(key: .f2, modifiers: []),
     ])
 
     let serializedDefaults = defaults[.DEFAULTS_ALL_HOT_KEYS_KEY] as? [String: [String: Int]]
@@ -684,7 +684,7 @@ struct HotKeyManagerTests {
         inBufferSize = receivedBufferSize
         outActualTypeWasNil = receivedOutActualType == nil
         outActualSizeWasNil = receivedOutActualSize == nil
-        outData?.assumingMemoryBound(to: EventHotKeyID.self).pointee = .init(
+        outData?.assumingMemoryBound(to: EventHotKeyID.self).pointee = EventHotKeyID(
           signature: .HOT_KEY_SIGNATURE,
           id: 1,
         )
@@ -696,7 +696,7 @@ struct HotKeyManagerTests {
     }
 
     sut.start()
-    sut.register(hotKey: .init(key: .a, modifiers: [.command]), id: 1)
+    sut.register(hotKey: HotKey(key: .a, modifiers: [.command]), id: 1)
 
     var iterator = sut.presses(of: 1).makeAsyncIterator()
     let status = try #require(box).callback(OpaquePointer(bitPattern: 0x4))
@@ -725,7 +725,7 @@ struct HotKeyManagerTests {
       }
       $0.carbonEventsCoreClient.registerEventHotKey = { _, _, _, _, _ in (mockEventHotKeyRef, noErr) }
       $0.carbonEventsCoreClient.getEventParameter = { _, _, _, _, _, _, outData in
-        outData?.assumingMemoryBound(to: EventHotKeyID.self).pointee = .init(
+        outData?.assumingMemoryBound(to: EventHotKeyID.self).pointee = EventHotKeyID(
           signature: .HOT_KEY_SIGNATURE,
           id: 1,
         )
@@ -737,7 +737,7 @@ struct HotKeyManagerTests {
     }
 
     sut.start()
-    sut.register(hotKey: .init(key: .a, modifiers: [.command]), id: 1)
+    sut.register(hotKey: HotKey(key: .a, modifiers: [.command]), id: 1)
 
     var iterator = sut.presses(of: 1).makeAsyncIterator()
     let status = try #require(box).callback(OpaquePointer(bitPattern: 0x5))
@@ -762,7 +762,7 @@ struct HotKeyManagerTests {
       }
       $0.carbonEventsCoreClient.registerEventHotKey = { _, _, _, _, _ in (mockEventHotKeyRef, noErr) }
       $0.carbonEventsCoreClient.getEventParameter = { _, _, _, _, _, _, outData in
-        outData?.assumingMemoryBound(to: EventHotKeyID.self).pointee = .init(
+        outData?.assumingMemoryBound(to: EventHotKeyID.self).pointee = EventHotKeyID(
           signature: .HOT_KEY_SIGNATURE,
           id: 1,
         )
@@ -774,7 +774,7 @@ struct HotKeyManagerTests {
     }
 
     sut.start()
-    sut.register(hotKey: .init(key: .a, modifiers: [.command]), id: 1)
+    sut.register(hotKey: HotKey(key: .a, modifiers: [.command]), id: 1)
 
     var iterator = sut.presses(of: 1).makeAsyncIterator()
     let status = try #require(box).callback(OpaquePointer(bitPattern: 0x6))
@@ -827,7 +827,7 @@ struct HotKeyManagerTests {
         return (mockEventHandlerRef, noErr)
       }
       $0.carbonEventsCoreClient.getEventParameter = { _, _, _, _, _, _, outData in
-        outData?.assumingMemoryBound(to: EventHotKeyID.self).pointee = .init(
+        outData?.assumingMemoryBound(to: EventHotKeyID.self).pointee = EventHotKeyID(
           signature: .HOT_KEY_SIGNATURE,
           id: 1,
         )
@@ -858,7 +858,7 @@ struct HotKeyManagerTests {
         return (mockEventHandlerRef, noErr)
       }
       $0.carbonEventsCoreClient.getEventParameter = { _, _, _, _, _, _, outData in
-        outData?.assumingMemoryBound(to: EventHotKeyID.self).pointee = .init(
+        outData?.assumingMemoryBound(to: EventHotKeyID.self).pointee = EventHotKeyID(
           signature: .HOT_KEY_SIGNATURE,
           id: 1,
         )
@@ -890,7 +890,7 @@ struct HotKeyManagerTests {
         return (mockEventHandlerRef, noErr)
       }
       $0.carbonEventsCoreClient.getEventParameter = { _, _, _, _, _, _, outData in
-        outData?.assumingMemoryBound(to: EventHotKeyID.self).pointee = .init(
+        outData?.assumingMemoryBound(to: EventHotKeyID.self).pointee = EventHotKeyID(
           signature: 0,
           id: 1,
         )

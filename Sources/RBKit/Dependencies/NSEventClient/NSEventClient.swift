@@ -12,14 +12,14 @@ public struct NSEventClient: Sendable {
   public var keyRepeatInterval: @MainActor @Sendable () -> TimeInterval = { .zero }
   public var mouseLocation: @MainActor @Sendable () -> NSPoint = { .zero }
   public var globalEvents: @MainActor @Sendable (_ mask: NSEvent.EventTypeMask) -> AsyncStream<NSEventValue> = {
-    _ in .init { $0.finish() }
+    _ in AsyncStream { $0.finish() }
   }
 
   public var addLocalMonitor:
     @MainActor @Sendable (
       _ mask: NSEvent.EventTypeMask,
       _ handler: @escaping @MainActor @Sendable (NSEvent) -> NSEvent?,
-    ) -> EventMonitorID = { _, _ in .init() }
+    ) -> EventMonitorID = { _, _ in EventMonitorID() }
   public var removeMonitor:
     @MainActor @Sendable (_ id: EventMonitorID) -> Void = { _ in }
 }

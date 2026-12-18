@@ -49,7 +49,7 @@ open class OperationButton: NSButton {
 
   public var status: Status? {
     didSet {
-      NSAnimationContext.current.timingFunction = .init(name: .easeInEaseOut)
+      NSAnimationContext.current.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
       NSAnimationContext.current.duration = 0.2
       barberPoleView.isAnimating = status?.kind == .busy
       animator().isEnabled = status == nil || status?.kind == .error
@@ -67,7 +67,7 @@ open class OperationButton: NSButton {
           Self.errorImage
         case .success:
           Self.successImage
-        case .busy, nil:
+        case .busy, .none:
           nil
         }
 
@@ -77,7 +77,7 @@ open class OperationButton: NSButton {
           .systemRed
         case .success:
           .systemGreen
-        case .busy, nil:
+        case .busy, .none:
           nil
         }
 

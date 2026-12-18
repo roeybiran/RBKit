@@ -9,7 +9,7 @@ import DependenciesMacros
 public struct NSRunningApplicationClient: Sendable {
   public var initWithPID: @Sendable (_ pid: pid_t) -> NSRunningApplication?
   public var runningApplications: @Sendable (_ withBundleIdentifier: String) -> [NSRunningApplication] = { _ in [] }
-  public var current: @Sendable () -> NSRunningApplication = { .init() }
+  public var current: @Sendable () -> NSRunningApplication = { NSRunningApplication() }
 
   @DependencyEndpoint(method: "activate")
   public var activate:
@@ -34,7 +34,7 @@ public struct NSRunningApplicationClient: Sendable {
     _ keyPath: KeyPath<NSRunningApplication, Bool>,
     _ options: NSKeyValueObservingOptions,
   ) -> AsyncStream<KeyValueObservedChange<Bool>> = { _, _, _ in
-    .init { $0.finish() }
+    AsyncStream { $0.finish() }
   }
 
   @DependencyEndpoint(method: "changes")
@@ -43,7 +43,7 @@ public struct NSRunningApplicationClient: Sendable {
     _ keyPath: KeyPath<NSRunningApplication, NSApplication.ActivationPolicy>,
     _ options: NSKeyValueObservingOptions,
   ) -> AsyncStream<KeyValueObservedChange<NSApplication.ActivationPolicy>> = { _, _, _ in
-    .init { $0.finish() }
+    AsyncStream { $0.finish() }
   }
 
   public var forceTerminate: @Sendable (_ app: NSRunningApplication) -> Bool = { _ in false }

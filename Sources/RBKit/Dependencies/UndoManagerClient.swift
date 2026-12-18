@@ -66,26 +66,24 @@ public struct UndoManagerClient: Sendable {
 extension UndoManagerClient: DependencyKey {
   public static let testValue = Self()
 
-  public static var liveValue: Self {
-    Self(
-      registerUndo: { actionName, undo, redo in
-        guard let manager = activeUndoManager() else { return }
-        registerPair(
-          on: manager,
-          actionName: actionName,
-          undo: undo,
-          redo: redo,
-        )
-      },
-      undo: { activeUndoManager()?.undo() },
-      redo: { activeUndoManager()?.redo() },
-      removeAllActions: { activeUndoManager()?.removeAllActions() },
-      canUndo: { activeUndoManager()?.canUndo ?? false },
-      canRedo: { activeUndoManager()?.canRedo ?? false },
-      undoActionName: { activeUndoManager()?.undoActionName ?? "" },
-      redoActionName: { activeUndoManager()?.redoActionName ?? "" },
-    )
-  }
+  public static let liveValue = Self(
+    registerUndo: { actionName, undo, redo in
+      guard let manager = activeUndoManager() else { return }
+      registerPair(
+        on: manager,
+        actionName: actionName,
+        undo: undo,
+        redo: redo,
+      )
+    },
+    undo: { activeUndoManager()?.undo() },
+    redo: { activeUndoManager()?.redo() },
+    removeAllActions: { activeUndoManager()?.removeAllActions() },
+    canUndo: { activeUndoManager()?.canUndo ?? false },
+    canRedo: { activeUndoManager()?.canRedo ?? false },
+    undoActionName: { activeUndoManager()?.undoActionName ?? "" },
+    redoActionName: { activeUndoManager()?.redoActionName ?? "" },
+  )
 
 }
 

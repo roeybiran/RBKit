@@ -19,385 +19,385 @@ public struct Attribute<T>: Equatable, Sendable {
   // MARK: Public
 
   public static var alternateUIVisible: Attribute<Bool> {
-    .init(.alternateUIVisible)
+    Attribute<Bool>(.alternateUIVisible)
   }
 
   public static var attributedStringForRangeParameterized: Attribute<NSAttributedString> {
-    .init(.attributedStringForRangeParameterized)
+    Attribute<NSAttributedString>(.attributedStringForRangeParameterized)
   }
 
   public static var boundsForRangeParameterized: Attribute<CGRect> {
-    .init(.boundsForRangeParameterized)
+    Attribute<CGRect>(.boundsForRangeParameterized)
   }
 
   public static var cellForColumnAndRowParameterized: Attribute<Any> {
-    .init(.cellForColumnAndRowParameterized)
+    Attribute<Any>(.cellForColumnAndRowParameterized)
   }
 
   public static var clearButton: Attribute<Any> {
-    .init(.clearButton)
+    Attribute<Any>(.clearButton)
   }
 
   public static var columnCount: Attribute<Int> {
-    .init(.columnCount)
+    Attribute<Int>(.columnCount)
   }
 
   public static var columnHeaderUIElements: Attribute<Any> {
-    .init(.columnHeaderUIElements)
+    Attribute<Any>(.columnHeaderUIElements)
   }
 
   public static var columnIndexRange: Attribute<CFRange> {
-    .init(.columnIndexRange)
+    Attribute<CFRange>(.columnIndexRange)
   }
 
   public static var columnTitles: Attribute<[String]> {
-    .init(.columnTitles)
+    Attribute<[String]>(.columnTitles)
   }
 
   public static var criticalValue: Attribute<T> {
-    .init(.criticalValue)
+    Attribute<T>(.criticalValue)
   }
 
   public static var description: Attribute<String> {
-    .init(.description)
+    Attribute<String>(.description)
   }
 
   public static var disclosing: Attribute<Bool> {
-    .init(.disclosing)
+    Attribute<Bool>(.disclosing)
   }
 
   public static var disclosureLevel: Attribute<Int> {
-    .init(.disclosureLevel)
+    Attribute<Int>(.disclosureLevel)
   }
 
   public static var document: Attribute<String> {
-    .init(.document)
+    Attribute<String>(.document)
   }
 
   public static var edited: Attribute<Bool> {
-    .init(.edited)
+    Attribute<Bool>(.edited)
   }
 
   public static var elementBusy: Attribute<Bool> {
-    .init(.elementBusy)
+    Attribute<Bool>(.elementBusy)
   }
 
   public static var enabled: Attribute<Bool> {
-    .init(.enabled)
+    Attribute<Bool>(.enabled)
   }
 
   public static var expanded: Attribute<Bool> {
-    .init(.expanded)
+    Attribute<Bool>(.expanded)
   }
 
   public static var filename: Attribute<String> {
-    .init(.filename)
+    Attribute<String>(.filename)
   }
 
   public static var focused: Attribute<Bool> {
-    .init(.focused)
+    Attribute<Bool>(.focused)
   }
 
   public static var frame: Attribute<CGRect> {
-    .init(.frame)
+    Attribute<CGRect>(.frame)
   }
 
   public static var frontmost: Attribute<Bool> {
-    .init(.frontmost)
+    Attribute<Bool>(.frontmost)
   }
 
   public static var help: Attribute<String> {
-    .init(.help)
+    Attribute<String>(.help)
   }
 
   public static var hidden: Attribute<Bool> {
-    .init(.hidden)
+    Attribute<Bool>(.hidden)
   }
 
   public static var horizontalUnitDescription: Attribute<String> {
-    .init(.horizontalUnitDescription)
+    Attribute<String>(.horizontalUnitDescription)
   }
 
   public static var horizontalUnits: Attribute<String> {
-    .init(.horizontalUnits)
+    Attribute<String>(.horizontalUnits)
   }
 
   public static var identifier: Attribute<String> {
-    .init(.identifier)
+    Attribute<String>(.identifier)
   }
 
   public static var index: Attribute<Int> {
-    .init(.index)
+    Attribute<Int>(.index)
   }
 
   public static var insertionPointLineNumber: Attribute<Int> {
-    .init(.insertionPointLineNumber)
+    Attribute<Int>(.insertionPointLineNumber)
   }
 
   public static var isApplicationRunning: Attribute<Bool> {
-    .init(.isApplicationRunning)
+    Attribute<Bool>(.isApplicationRunning)
   }
 
   public static var isEditable: Attribute<Bool> {
-    .init(.isEditable)
+    Attribute<Bool>(.isEditable)
   }
 
   public static var labelValue: Attribute<Int> {
-    .init(.labelValue)
+    Attribute<Int>(.labelValue)
   }
 
   public static var layoutPointForScreenPointParameterized: Attribute<CGPoint> {
-    .init(.layoutPointForScreenPointParameterized)
+    Attribute<CGPoint>(.layoutPointForScreenPointParameterized)
   }
 
   public static var layoutSizeForScreenSizeParameterized: Attribute<CGSize> {
-    .init(.layoutSizeForScreenSizeParameterized)
+    Attribute<CGSize>(.layoutSizeForScreenSizeParameterized)
   }
 
   public static var lineForIndexParameterized: Attribute<Int> {
-    .init(.lineForIndexParameterized)
+    Attribute<Int>(.lineForIndexParameterized)
   }
 
   public static var main: Attribute<Bool> {
-    .init(.main)
+    Attribute<Bool>(.main)
   }
 
   public static var markerType: Attribute<String> {
-    .init(.markerType)
+    Attribute<String>(.markerType)
   }
 
   public static var markerTypeDescription: Attribute<String> {
-    .init(.markerTypeDescription)
+    Attribute<String>(.markerTypeDescription)
   }
 
   public static var matteHole: Attribute<CGRect> {
-    .init(.matteHole)
+    Attribute<CGRect>(.matteHole)
   }
 
   public static var menuItemCmdChar: Attribute<String> {
-    .init(.menuItemCmdChar)
+    Attribute<String>(.menuItemCmdChar)
   }
 
   public static var menuItemCmdGlyph: Attribute<Int> {
-    .init(.menuItemCmdGlyph)
+    Attribute<Int>(.menuItemCmdGlyph)
   }
 
   public static var menuItemCmdModifiers: Attribute<MenuItemModifiers> {
-    .init(.menuItemCmdModifiers)
+    Attribute<MenuItemModifiers>(.menuItemCmdModifiers)
   }
 
   public static var menuItemCmdVirtualKey: Attribute<Int> {
-    .init(.menuItemCmdVirtualKey)
+    Attribute<Int>(.menuItemCmdVirtualKey)
   }
 
   public static var menuItemMarkChar: Attribute<String> {
-    .init(.menuItemMarkChar)
+    Attribute<String>(.menuItemMarkChar)
   }
 
   public static var minimized: Attribute<Bool> {
-    .init(.minimized)
+    Attribute<Bool>(.minimized)
   }
 
   public static var modal: Attribute<Bool> {
-    .init(.modal)
+    Attribute<Bool>(.modal)
   }
 
   public static var numberOfCharacters: Attribute<Int> {
-    .init(.numberOfCharacters)
+    Attribute<Int>(.numberOfCharacters)
   }
 
   public static var orderedByRow: Attribute<Any> {
-    .init(.orderedByRow)
+    Attribute<Any>(.orderedByRow)
   }
 
   public static var orientation: Attribute<Orientation> {
-    .init(.orientation)
+    Attribute<Orientation>(.orientation)
   }
 
   public static var placeholderValue: Attribute<String> {
-    .init(.placeholderValue)
+    Attribute<String>(.placeholderValue)
   }
 
   public static var position: Attribute<CGPoint> {
-    .init(.position)
+    Attribute<CGPoint>(.position)
   }
 
   public static var rangeForIndexParameterized: Attribute<Any> {
-    .init(.rangeForIndexParameterized)
+    Attribute<Any>(.rangeForIndexParameterized)
   }
 
   public static var rangeForLineParameterized: Attribute<Any> {
-    .init(.rangeForLineParameterized)
+    Attribute<Any>(.rangeForLineParameterized)
   }
 
   public static var rangeForPositionParameterized: Attribute<Any> {
-    .init(.rangeForPositionParameterized)
+    Attribute<Any>(.rangeForPositionParameterized)
   }
 
   public static var role: Attribute<String> {
-    .init(.role)
+    Attribute<String>(.role)
   }
 
   public static var roleDescription: Attribute<String> {
-    .init(.roleDescription)
+    Attribute<String>(.roleDescription)
   }
 
   public static var rowCount: Attribute<Any> {
-    .init(.rowCount)
+    Attribute<Any>(.rowCount)
   }
 
   public static var rowHeaderUIElements: Attribute<Any> {
-    .init(.rowHeaderUIElements)
+    Attribute<Any>(.rowHeaderUIElements)
   }
 
   public static var rowIndexRange: Attribute<Any> {
-    .init(.rowIndexRange)
+    Attribute<Any>(.rowIndexRange)
   }
 
   public static var RTFForRangeParameterized: Attribute<Any> {
-    .init(.RTFForRangeParameterized)
+    Attribute<Any>(.RTFForRangeParameterized)
   }
 
   public static var screenPointForLayoutPointParameterized: Attribute<Any> {
-    .init(.screenPointForLayoutPointParameterized)
+    Attribute<Any>(.screenPointForLayoutPointParameterized)
   }
 
   public static var screenSizeForLayoutSizeParameterized: Attribute<Any> {
-    .init(.screenSizeForLayoutSizeParameterized)
+    Attribute<Any>(.screenSizeForLayoutSizeParameterized)
   }
 
   public static var searchButton: Attribute<Any> {
-    .init(.searchButton)
+    Attribute<Any>(.searchButton)
   }
 
   public static var selected: Attribute<Bool> {
-    .init(.selected)
+    Attribute<Bool>(.selected)
   }
 
   public static var selectedCells: Attribute<Any> {
-    .init(.selectedCells)
+    Attribute<Any>(.selectedCells)
   }
 
   public static var selectedText: Attribute<String> {
-    .init(.selectedText)
+    Attribute<String>(.selectedText)
   }
 
   public static var selectedTextRange: Attribute<CFRange> {
-    .init(.selectedTextRange)
+    Attribute<CFRange>(.selectedTextRange)
   }
 
   public static var selectedTextRanges: Attribute<[CFRange]> {
-    .init(.selectedTextRanges)
+    Attribute<[CFRange]>(.selectedTextRanges)
   }
 
   public static var sharedCharacterRange: Attribute<CFRange> {
-    .init(.sharedCharacterRange)
+    Attribute<CFRange>(.sharedCharacterRange)
   }
 
   public static var size: Attribute<CGSize> {
-    .init(.size)
+    Attribute<CGSize>(.size)
   }
 
   public static var sortDirection: Attribute<SortDirection> {
-    .init(.sortDirection)
+    Attribute<SortDirection>(.sortDirection)
   }
 
   public static var stringForRangeParameterized: Attribute<Any> {
-    .init(.stringForRangeParameterized)
+    Attribute<Any>(.stringForRangeParameterized)
   }
 
   public static var styleRangeForIndexParameterized: Attribute<Any> {
-    .init(.styleRangeForIndexParameterized)
+    Attribute<Any>(.styleRangeForIndexParameterized)
   }
 
   public static var subrole: Attribute<String> {
-    .init(.subrole)
+    Attribute<String>(.subrole)
   }
 
   public static var text: Attribute<Any> {
-    .init(.text)
+    Attribute<Any>(.text)
   }
 
   public static var title: Attribute<String> {
-    .init(.title)
+    Attribute<String>(.title)
   }
 
   public static var unitDescription: Attribute<Any> {
-    .init(.unitDescription)
+    Attribute<Any>(.unitDescription)
   }
 
   public static var units: Attribute<Any> {
-    .init(.units)
+    Attribute<Any>(.units)
   }
 
   public static var URL: Attribute<URL> {
-    .init(.URL)
+    Attribute<URL>(.URL)
   }
 
   public static var value: Attribute<T> {
-    .init(.value)
+    Attribute<T>(.value)
   }
 
   public static var valueDescription: Attribute<String> {
-    .init(.valueDescription)
+    Attribute<String>(.valueDescription)
   }
 
   public static var valueWraps: Attribute<Bool> {
-    .init(.valueWraps)
+    Attribute<Bool>(.valueWraps)
   }
 
   public static var verticalUnitDescription: Attribute<Any> {
-    .init(.verticalUnitDescription)
+    Attribute<Any>(.verticalUnitDescription)
   }
 
   public static var verticalUnits: Attribute<Any> {
-    .init(.verticalUnits)
+    Attribute<Any>(.verticalUnits)
   }
 
   public static var visibleCells: Attribute<Any> {
-    .init(.visibleCells)
+    Attribute<Any>(.visibleCells)
   }
 
   public static var visibleCharacterRange: Attribute<CFRange> {
-    .init(.visibleCharacterRange)
+    Attribute<CFRange>(.visibleCharacterRange)
   }
 
   public static var visibleText: Attribute<Any> {
-    .init(.visibleText)
+    Attribute<Any>(.visibleText)
   }
 
   public static var warningValue: Attribute<Any> {
-    .init(.warningValue)
+    Attribute<Any>(.warningValue)
   }
 
   public static var statusLabel: Attribute<String> {
-    .init(.statusLabel)
+    Attribute<String>(.statusLabel)
   }
 
   public let name: String
 
   public static func allowedValues<A>() -> Attribute<[A]> {
-    .init(.allowedValues)
+    Attribute<[A]>(.allowedValues)
   }
 
   public static func handles<A>() -> Attribute<[A]> {
-    .init(.handles)
+    Attribute<[A]>(.handles)
   }
 
   public static func maxValue<A>() -> Attribute<A> {
-    .init(.maxValue)
+    Attribute<A>(.maxValue)
   }
 
   public static func minValue<A>() -> Attribute<A> {
-    .init(.minValue)
+    Attribute<A>(.minValue)
   }
 
   public static func valueIncrement<A>() -> Attribute<A> {
-    .init(.valueIncrement)
+    Attribute<A>(.valueIncrement)
   }
 
   /// As of macOS Sonoma, this attribute returns a single AXUIElement, instead of an array like it used to. This is either a bug on Apple’s end, or undocumented breaking change. Filed as **FB12308385**.
   public static func servesAsTitleForUIElements() -> Attribute<Any> {
-    .init(.servesAsTitleForUIElements)
+    Attribute<Any>(.servesAsTitleForUIElements)
   }
 }

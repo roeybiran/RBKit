@@ -8,13 +8,13 @@ struct `OutlineViewDiffableOperation Tests` {
 
   @Test
   func `operations(to:) with appended root item, should insert it after its predecessor`() {
-    #expect(operations(from: [.init(id: 0)], to: [.init(id: 0), .init(id: 1)]) == [.insert(index: 1, parentID: nil)])
+    #expect(operations(from: [Node(id: 0)], to: [Node(id: 0), Node(id: 1)]) == [.insert(index: 1, parentID: nil)])
   }
 
   @Test
   func `operations(to:) with removed sibling before retained item, should only remove`() {
     #expect(
-      operations(from: [.init(id: 0), .init(id: 1), .init(id: 2)], to: [.init(id: 0), .init(id: 2)])
+      operations(from: [Node(id: 0), Node(id: 1), Node(id: 2)], to: [Node(id: 0), Node(id: 2)])
         == [.remove(index: 1, parentID: nil)]
     )
   }
@@ -22,7 +22,7 @@ struct `OutlineViewDiffableOperation Tests` {
   @Test
   func `operations(to:) with removed subtree, should only remove its root`() {
     #expect(
-      operations(from: [.init(id: 0, children: [.init(id: 1, children: [.init(id: 2)])])], to: [])
+      operations(from: [Node(id: 0, children: [Node(id: 1, children: [Node(id: 2)])])], to: [])
         == [.remove(index: 0, parentID: nil)]
     )
   }
@@ -31,8 +31,8 @@ struct `OutlineViewDiffableOperation Tests` {
   func `operations(to:) with one item moved across many siblings, should only move that item`() {
     #expect(
       operations(
-        from: [.init(id: 0), .init(id: 1), .init(id: 2), .init(id: 3)],
-        to: [.init(id: 3), .init(id: 0), .init(id: 1), .init(id: 2)],
+        from: [Node(id: 0), Node(id: 1), Node(id: 2), Node(id: 3)],
+        to: [Node(id: 3), Node(id: 0), Node(id: 1), Node(id: 2)],
       ) == [.move(fromIndex: 3, fromParentID: nil, toIndex: 0, toParentID: nil)]
     )
   }
@@ -41,8 +41,8 @@ struct `OutlineViewDiffableOperation Tests` {
   func `operations(to:) with reparented item, should move it between parents`() {
     #expect(
       operations(
-        from: [.init(id: 0, children: [.init(id: 1), .init(id: 2)]), .init(id: 3)],
-        to: [.init(id: 0, children: [.init(id: 1)]), .init(id: 3, children: [.init(id: 2)])],
+        from: [Node(id: 0, children: [Node(id: 1), Node(id: 2)]), Node(id: 3)],
+        to: [Node(id: 0, children: [Node(id: 1)]), Node(id: 3, children: [Node(id: 2)])],
       ) == [.move(fromIndex: 1, fromParentID: 0, toIndex: 0, toParentID: 3)]
     )
   }
@@ -50,7 +50,7 @@ struct `OutlineViewDiffableOperation Tests` {
   @Test
   func `operations(to:) with parent and child swapping places, should move the child out first`() {
     #expect(
-      operations(from: [.init(id: 0, children: [.init(id: 1)])], to: [.init(id: 1, children: [.init(id: 0)])])
+      operations(from: [Node(id: 0, children: [Node(id: 1)])], to: [Node(id: 1, children: [Node(id: 0)])])
         == [
           .move(fromIndex: 0, fromParentID: 0, toIndex: 0, toParentID: nil),
           .move(fromIndex: 1, fromParentID: nil, toIndex: 0, toParentID: 1),
@@ -61,7 +61,7 @@ struct `OutlineViewDiffableOperation Tests` {
   @Test
   func `operations(to:) with retained item moved below an inserted item, should remove it instead of moving it`() {
     #expect(
-      operations(from: [.init(id: 0), .init(id: 1)], to: [.init(id: 0), .init(id: 2, children: [.init(id: 1)])])
+      operations(from: [Node(id: 0), Node(id: 1)], to: [Node(id: 0), Node(id: 2, children: [Node(id: 1)])])
         == [
           .insert(index: 1, parentID: nil),
           .remove(index: 2, parentID: nil),
@@ -72,7 +72,7 @@ struct `OutlineViewDiffableOperation Tests` {
   @Test
   func `operations(to:) with retained item moved out of a removed item, should move it before removing`() {
     #expect(
-      operations(from: [.init(id: 0, children: [.init(id: 1)])], to: [.init(id: 1)])
+      operations(from: [Node(id: 0, children: [Node(id: 1)])], to: [Node(id: 1)])
         == [
           .move(fromIndex: 0, fromParentID: 0, toIndex: 0, toParentID: nil),
           .remove(index: 1, parentID: nil),
@@ -84,8 +84,8 @@ struct `OutlineViewDiffableOperation Tests` {
   func `operations(to:) with only value changes, should return no operations`() {
     #expect(
       operations(
-        from: [.init(id: 0, version: 0, children: [.init(id: 1, version: 0)])],
-        to: [.init(id: 0, version: 1, children: [.init(id: 1, version: 1)])],
+        from: [Node(id: 0, version: 0, children: [Node(id: 1, version: 0)])],
+        to: [Node(id: 0, version: 1, children: [Node(id: 1, version: 1)])],
       ) == []
     )
   }

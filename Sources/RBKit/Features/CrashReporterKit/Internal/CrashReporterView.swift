@@ -68,7 +68,7 @@ struct CrashReporterView: View {
   CrashReporterView(
     viewModel: CrashReporterViewModel(
       report: CrashReport(
-        url: .init(string: "https://example.com")!,
+        url: URL(string: "https://example.com")!,
         date: .now,
         contents: "Example crash report contents",
       ),

@@ -16,7 +16,7 @@ public final class CrashReporterWindow {
     let viewModel = CrashReporterViewModel(report: report, email: email)
     let view = CrashReporterView(viewModel: viewModel).padding()
     let hostingController = NSHostingController(rootView: view)
-    hostingController.preferredContentSize = .init(width: 1000, height: 800) // like the system's crash reporter
+    hostingController.preferredContentSize = NSSize(width: 1000, height: 800) // like the system's crash reporter
     window.contentViewController = hostingController
     window.isReleasedWhenClosed = false // crashes otherwise!
     _ = NSApplication.shared.runModal(for: window)

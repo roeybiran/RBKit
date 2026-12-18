@@ -1,10 +1,9 @@
 import ComposableArchitecture
+@_exported import PermissionKit
 import PermissionsKit
 import RBAnalytics
 import RBKit
 import SwiftUI
-
-@_exported import PermissionKit
 
 // MARK: - OnboardingView
 
@@ -32,7 +31,7 @@ struct OnboardingView<CustomView: View>: View {
         EmptyView()
       } header: {
         HStack {
-          Image(nsImage: .init(named: NSImage.applicationIconName) ?? NSImage())
+          Image(nsImage: NSImage(named: NSImage.applicationIconName) ?? NSImage())
             .resizable()
             .frame(width: 32, height: 32)
           Text("Welcome to \(String.appName)")

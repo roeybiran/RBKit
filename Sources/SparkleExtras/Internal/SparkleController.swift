@@ -17,7 +17,7 @@ final class SparkleController: NSObject, SPUUpdaterDelegate, SPUStandardUserDriv
 
   static let shared = SparkleController()
 
-  @Dependency(\.notificationCenter) var notificationCenterClient
+  @Dependency(\.notificationCenter) var notificationCenter
 
   lazy var updaterController = SPUStandardUpdaterController(
     startingUpdater: true,
@@ -32,9 +32,9 @@ final class SparkleController: NSObject, SPUUpdaterDelegate, SPUStandardUserDriv
   }
 
   func stream() -> AsyncStream<Bool> {
-    AsyncStream { [notificationCenterClient] cont in
+    AsyncStream { [notificationCenter] cont in
       Task {
-        for await value in notificationCenterClient
+        for await value in notificationCenter
           .notifications(named: .areUpdatesAvailable, object: nil)
           .compactMap({ $0.object as? Bool })
         {
@@ -59,12 +59,12 @@ final class SparkleController: NSObject, SPUUpdaterDelegate, SPUStandardUserDriv
 
   func updater(_: SPUUpdater, didFindValidUpdate _: SUAppcastItem) {
     areUpdatesAvailable = true
-    notificationCenterClient.post(Notification(name: .areUpdatesAvailable, object: true))
+    notificationCenter.post(Notification(name: .areUpdatesAvailable, object: true))
   }
 
   func updaterDidNotFindUpdate(_: SPUUpdater) {
     areUpdatesAvailable = false
-    notificationCenterClient.post(Notification(name: .areUpdatesAvailable, object: false))
+    notificationCenter.post(Notification(name: .areUpdatesAvailable, object: false))
   }
 
   func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {

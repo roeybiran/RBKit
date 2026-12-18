@@ -5,7 +5,7 @@ import DependenciesMacros
 
 @DependencyClient
 public struct InputSourceServiceClient: Sendable {
-  public var start: @Sendable @MainActor () -> AsyncStream<[InputSource]> = { .init { $0.finish() } }
+  public var start: @Sendable @MainActor () -> AsyncStream<[InputSource]> = { AsyncStream { $0.finish() } }
   public var getPreferredInputSource: @Sendable @MainActor () -> InputSource? = { nil }
   public var setPreferredInputSource: @Sendable @MainActor (_ source: InputSource?) -> Void = { _ in }
   public var activatePreferredSource: @Sendable @MainActor () -> Void = { }

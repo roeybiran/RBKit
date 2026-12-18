@@ -100,7 +100,7 @@ struct OnboardingControllerTests {
     }
 
     let testWindow = TestWindow(
-      contentRect: .init(origin: .zero, size: .zero),
+      contentRect: NSRect(origin: .zero, size: .zero),
       styleMask: [.fullSizeContentView, .titled],
       backing: .buffered,
       defer: true,
@@ -134,7 +134,7 @@ struct OnboardingControllerTests {
 
     // Reset window to default for other tests
     OnboardingController.window = OnboardingController.NormalLevelWindow(
-      contentRect: .init(origin: .zero, size: .zero),
+      contentRect: NSRect(origin: .zero, size: .zero),
       styleMask: [.fullSizeContentView, .titled],
       backing: .buffered,
       defer: true,

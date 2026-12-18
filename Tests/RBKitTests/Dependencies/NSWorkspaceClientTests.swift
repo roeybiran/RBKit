@@ -99,7 +99,7 @@ struct `NSWorkspaceClient Tests` {
     .dependencies {
       $0.nsWorkspaceClient.iconForFile = { queriedPath in
         #expect(queriedPath == "/Applications/Test.app")
-        return NSImage(size: .init(width: 1, height: 1))
+        return NSImage(size: NSSize(width: 1, height: 1))
       }
     }
   )
@@ -109,14 +109,14 @@ struct `NSWorkspaceClient Tests` {
     @Dependency(\.nsWorkspaceClient) var nsWorkspaceClient
     let result = nsWorkspaceClient.icon(forFile: filePath)
 
-    #expect(result.size == .init(width: 1, height: 1))
+    #expect(result.size == NSSize(width: 1, height: 1))
   }
 
   @Test(
     .dependencies {
       $0.nsWorkspaceClient.iconForContentType = { queriedContentType in
         #expect(queriedContentType == .plainText)
-        return NSImage(size: .init(width: 1, height: 1))
+        return NSImage(size: NSSize(width: 1, height: 1))
       }
     }
   )
@@ -126,7 +126,7 @@ struct `NSWorkspaceClient Tests` {
     @Dependency(\.nsWorkspaceClient) var nsWorkspaceClient
     let result = nsWorkspaceClient.icon(for: contentType)
 
-    #expect(result.size == .init(width: 1, height: 1))
+    #expect(result.size == NSSize(width: 1, height: 1))
   }
 
   @Test(
@@ -145,9 +145,9 @@ struct `NSWorkspaceClient Tests` {
     .dependencies {
       $0.nsWorkspaceClient.menuBarOwningApplicationChanges = { options in
         #expect(options == [.initial, .new])
-        return .init { continuation in
+        return AsyncStream { continuation in
           continuation.yield(
-            .init(
+            KeyValueObservedChange(
               kind: .setting,
               oldValue: nil,
               newValue: .current,

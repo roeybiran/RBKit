@@ -289,7 +289,7 @@ final class HotKeyManager {
           let hotKey = HotKey(key: repeatingKey, modifiers: Modifiers(cocoa: currentEvent.modifierFlags))
           currentID = activeHotKeyIDs[hotKey] ?? currentID
         }
-        handlers[currentID]?(.init(kind: .keyDown, isRepeat: true))
+        handlers[currentID]?(EventType(kind: .keyDown, isRepeat: true))
         try? await continuousClock.sleep(for: interval)
       }
     }

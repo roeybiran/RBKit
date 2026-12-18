@@ -13,7 +13,7 @@ public struct HotKeyManagerClient: Sendable {
   public var register: @MainActor @Sendable (_ hotKey: HotKey, _ id: HotKey.ID) -> Void
   public var unregister: @MainActor @Sendable (_ id: HotKey.ID) -> Void
   public var setIsEnabled: @MainActor @Sendable (_ id: HotKey.ID, _ isEnabled: Bool) -> Void
-  public var presses: @MainActor @Sendable (_ id: HotKey.ID) -> AsyncStream<EventType> = { _ in .init { $0.finish() } }
+  public var presses: @MainActor @Sendable (_ id: HotKey.ID) -> AsyncStream<EventType> = { _ in AsyncStream { $0.finish() } }
   public var status: @MainActor @Sendable (_ id: HotKey.ID) -> HotKeyStatus?
 }
 

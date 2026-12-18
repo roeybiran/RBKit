@@ -105,7 +105,7 @@ public struct HotKeyRecorderView: View {
     d.hotKeyManagerClient.status = { id in
       switch id {
       case 1:
-        .registered(.init(key: .a, modifiers: [.command]))
+        .registered(HotKey(key: .a, modifiers: [.command]))
       default:
         nil
       }
@@ -114,8 +114,8 @@ public struct HotKeyRecorderView: View {
   } operation: {
     Form {
       List {
-        HotKeyRecorderView(configuration: .init(id: 1, title: "Activate"))
-        HotKeyRecorderView(configuration: .init(id: 2, title: "Search"))
+        HotKeyRecorderView(configuration: HotKeyConfiguration(id: 1, title: "Activate"))
+        HotKeyRecorderView(configuration: HotKeyConfiguration(id: 2, title: "Search"))
       }
     }
     .padding()

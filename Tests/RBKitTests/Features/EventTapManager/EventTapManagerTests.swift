@@ -75,7 +75,7 @@ struct EventTapManagerTests {
       .fromOpaque(try #require(userInfo))
       .takeUnretainedValue()
     let proxy = unsafeBitCast(0, to: CGEventTapProxy.self)
-    _ = box.eventHandler(proxy, .flagsChanged, try #require(.init(keyboardEventSource: nil, virtualKey: 0, keyDown: true)))
+    _ = box.eventHandler(proxy, .flagsChanged, try #require(CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: true)))
 
     #expect(clientCallbackCalls.value == 1)
   }

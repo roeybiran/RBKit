@@ -22,7 +22,7 @@ struct TreeNodeProtocolTests {
   struct MockNode2: TreeNodeProtocol, Equatable {
     init(_ title: String, children: [MockNode2] = []) {
       self.title = title
-      self.children = .init(uniqueElements: children)
+      self.children = IdentifiedArrayOf(uniqueElements: children)
     }
 
     let title: String

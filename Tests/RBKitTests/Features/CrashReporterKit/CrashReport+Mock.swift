@@ -4,7 +4,7 @@ import Foundation
 extension CrashReport {
   static func mock() -> Self {
     CrashReport(
-      url: .init(string: "https://example.com")!,
+      url: URL(string: "https://example.com")!,
       date: .now,
       contents: """
         Incididunt amet adipisicing enim sunt eu nisi mollit proident incididunt nisi cupidatat deserunt. Exercitation ad consequat id id pariatur occaecat ad esse consequat. Elit sunt ad reprehenderit id ad tempor ullamco tempor esse adipisicing dolore sunt incididunt dolore. Pariatur ullamco ut voluptate magna reprehenderit aute et incididunt id duis ut do minim pariatur.

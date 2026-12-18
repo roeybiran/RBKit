@@ -4,4 +4,5 @@ set -eu
 cd -- "$(git rev-parse --show-toplevel)"
 
 swift package -q --allow-writing-to-package-directory format --lint
+./rb-swiftlint/lint.sh
 swift test

@@ -68,8 +68,8 @@ struct SettingsTableTests {
     let withMenu = bare
       .actionMenu()
       .menuItems([
-        SettingsTableMenuItem("Reveal") { _ in },
-        SettingsTableMenuItem("Open Folder", requiresSelection: false) { _ in },
+        .init("Reveal") { _ in },
+        .init("Open Folder", requiresSelection: false) { _ in },
       ])
     #expect(withMenu.showsControlGroup)
     #expect(withMenu.hasSelectionlessMenuItems)

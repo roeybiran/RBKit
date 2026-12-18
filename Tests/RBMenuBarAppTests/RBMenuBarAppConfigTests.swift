@@ -18,6 +18,7 @@ struct RBMenuBarAppConfigTests {
     #expect(config.helpURL.absoluteString == "https://example.com/help")
     #expect(config.purchaseURL.absoluteString == "https://example.com/purchase")
     #expect(config.licenseServerURL.absoluteString == "https://example.com/license")
+    #expect(config.acknowledgements.isEmpty)
     #expect(config.crashReportEmail == nil)
     #expect(config.licensing == nil)
     #expect(config.analyticsAppID == nil)
@@ -40,9 +41,17 @@ struct RBMenuBarAppConfigTests {
 
   @Test
   func `init, with explicit commercial options and views, should store all values`() throws {
+    let acknowledgements = [
+      Acknowledgement(name: "Sparkle", url: try #require(URL(string: "https://github.com/sparkle-project/Sparkle"))),
+      Acknowledgement(
+        name: "The Composable Architecture",
+        url: try #require(URL(string: "https://github.com/pointfreeco/swift-composable-architecture")),
+      ),
+    ]
     let config = RBMenuBarAppConfig(
       settingsWindowWidth: 640,
       websiteURL: try #require(URL(string: "https://example.com")),
+      acknowledgements: acknowledgements,
       crashReportEmail: "help@example.com",
       licensing: .init(storeID: "store", trialUsageLimit: 5),
       analyticsAppID: "telemetry-app",
@@ -53,6 +62,7 @@ struct RBMenuBarAppConfigTests {
     )
 
     #expect(config.settingsWindowWidth == 640)
+    #expect(config.acknowledgements == acknowledgements)
     #expect(config.crashReportEmail == "help@example.com")
     #expect(config.licensing == .init(storeID: "store", trialUsageLimit: 5))
     #expect(config.analyticsAppID == "telemetry-app")

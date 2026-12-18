@@ -27,9 +27,12 @@ open class RBMenuBarAppDelegate<GeneralSettingsView: View, OnboardingCustomView:
     assert(!(Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") as? String ?? "").isEmpty)
     assert(!(Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") as? String ?? "").isEmpty)
     assert(Bundle.main.url(forResource: "MainMenu", withExtension: "xib") == nil)
+    assert(Bundle.main.url(forResource: "Credits", withExtension: "rtf") == nil)
+    assert(Bundle.main.url(forResource: "Credits", withExtension: "html") == nil)
 
     let config = makeRBMenuBarAppConfig()
     helpURL = config.helpURL
+    acknowledgements = config.acknowledgements
 
     // MARK: - Migrations
 
@@ -43,7 +46,7 @@ open class RBMenuBarAppDelegate<GeneralSettingsView: View, OnboardingCustomView:
 
     let settingsSelector = #selector(orderFrontSettingsWindow(_:))
     app.mainMenu = .menuBar {
-      NSMenuItem.applicationMenu(settingsAction: settingsSelector, settingsTarget: self)
+      NSMenuItem.applicationMenu(aboutTarget: self, settingsAction: settingsSelector, settingsTarget: self)
       NSMenuItem.fileMenu
       NSMenuItem.editMenu
       NSMenuItem.windowMenu()
@@ -153,9 +156,13 @@ open class RBMenuBarAppDelegate<GeneralSettingsView: View, OnboardingCustomView:
   }
 
   @objc
-  open func orderFrontStandardAboutPanel(_ sender: Any?) {
+  open func orderFrontStandardAboutPanel(_: Any?) {
     NSApp.activate(ignoringOtherApps: true)
-    NSApplication.shared.orderFrontStandardAboutPanel(sender)
+    var options = [NSApplication.AboutPanelOptionKey: Any]()
+    if let credits = makeCreditsAttributedString(from: acknowledgements) {
+      options[.credits] = credits
+    }
+    NSApplication.shared.orderFrontStandardAboutPanel(options: options)
   }
 
   @objc
@@ -190,4 +197,5 @@ open class RBMenuBarAppDelegate<GeneralSettingsView: View, OnboardingCustomView:
   @Dependency(\.licenseManagerClient) private var licenseManagerClient
 
   private var helpURL: URL?
+  private var acknowledgements = [Acknowledgement]()
 }

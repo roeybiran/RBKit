@@ -135,6 +135,23 @@ struct NSMenuItemStandardMenuTests {
   }
 
   @Test
+  func `applicationMenu(aboutAction:aboutTarget:settingsAction:settingsTarget:), should apply about action and target`() throws {
+    let aboutAction = #selector(NSApplication.terminate(_:))
+    let aboutTarget = NSObject()
+    let menuItem = NSMenuItem.applicationMenu(
+      aboutAction: aboutAction,
+      aboutTarget: aboutTarget,
+      settingsAction: nil,
+      settingsTarget: nil,
+    )
+    let submenu = try #require(menuItem.submenu)
+    let aboutMenuItem = try #require(submenu.items.first)
+
+    #expect(aboutMenuItem.action == aboutAction)
+    #expect(aboutMenuItem.target === aboutTarget)
+  }
+
+  @Test
   func `about(selector:target:), should support custom selector and default selector`() {
     let target = NSApplication.shared
     let customSelector = #selector(NSApplication.terminate(_:))

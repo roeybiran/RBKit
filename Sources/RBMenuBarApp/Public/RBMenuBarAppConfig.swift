@@ -18,6 +18,7 @@ public struct RBMenuBarAppConfig<GeneralSettingsView: View, OnboardingCustomView
     settingsWindowWidth: CGFloat = 480,
     websiteURL: URL,
     helpURL: URL? = nil,
+    acknowledgements: [Acknowledgement] = [],
     crashReportEmail: String? = nil,
     licensing: Licensing? = nil,
     analyticsAppID: String? = nil,
@@ -35,6 +36,7 @@ public struct RBMenuBarAppConfig<GeneralSettingsView: View, OnboardingCustomView
     self.settingsWindowWidth = settingsWindowWidth
     self.websiteURL = websiteURL
     _helpURL = helpURL
+    self.acknowledgements = acknowledgements
     self.crashReportEmail = crashReportEmail
     self.licensing = licensing
     self.analyticsAppID = analyticsAppID
@@ -96,6 +98,7 @@ public struct RBMenuBarAppConfig<GeneralSettingsView: View, OnboardingCustomView
   public let settingsWindowWidth: CGFloat
   /// The app's website, e.g. `https://example.com` or a GitHub repository URL.
   public let websiteURL: URL
+  public let acknowledgements: [Acknowledgement]
   public let crashReportEmail: String?
   public let licensing: Licensing?
   public let analyticsAppID: String?

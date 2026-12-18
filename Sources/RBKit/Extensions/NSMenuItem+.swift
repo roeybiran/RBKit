@@ -59,11 +59,13 @@ extension NSMenuItem {
   }
 
   public static func applicationMenu(
+    aboutAction: Selector = #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
+    aboutTarget: AnyObject? = NSApplication.shared,
     settingsAction: Selector?,
     settingsTarget: AnyObject?,
   ) -> NSMenuItem {
     NSMenuItem(String.appName) {
-      about()
+      about(selector: aboutAction, target: aboutTarget)
       NSMenuItem.separator()
       settings(action: settingsAction, target: settingsTarget)
       NSMenuItem.separator()

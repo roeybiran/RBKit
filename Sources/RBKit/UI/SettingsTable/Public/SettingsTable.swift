@@ -244,7 +244,7 @@ public struct SettingsTable<
         Menu {
           menuContent(for: activeSelectedIDs, includeAdd: false)
         } label: {
-          Image(systemName: "ellipsis")
+          Image(systemName: "ellipsis.circle")
         }
         .menuIndicator(.hidden)
         .disabled(isSelectionEmpty && !hasSelectionlessMenuItems)

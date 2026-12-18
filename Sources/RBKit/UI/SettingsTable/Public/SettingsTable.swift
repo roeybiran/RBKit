@@ -242,17 +242,60 @@ public struct SettingsTable<
 
       if showsActionMenu {
         Menu {
-          menuContent(for: activeSelectedIDs, includeAdd: false)
+          actionMenuContent(for: activeSelectedIDs)
         } label: {
           Image(systemName: "ellipsis.circle")
         }
         .menuIndicator(.hidden)
-        .disabled(isSelectionEmpty && !hasSelectionlessMenuItems)
         .help("Actions")
       }
     }
     .buttonStyle(.borderless)
     .fixedSize()
+  }
+
+  @ViewBuilder
+  private func actionMenuContent(for selection: Set<Item.ID>) -> some View {
+    let singleID = selection.count == 1 ? selection.first : nil
+    let hasSingleActions = onEditHandler != nil || onDuplicateHandler != nil
+    let hasBaseActions = hasSingleActions || onRemoveHandler != nil
+
+    if let onEditHandler {
+      Button(editLabel) {
+        if let id = singleID {
+          onEditHandler(id)
+        }
+      }
+      .disabled(singleID == nil)
+    }
+    if let onDuplicateHandler {
+      Button(duplicateLabel) {
+        if let id = singleID {
+          onDuplicateHandler(id)
+        }
+      }
+      .disabled(singleID == nil)
+    }
+    if hasSingleActions, onRemoveHandler != nil {
+      Divider()
+    }
+    if onRemoveHandler != nil {
+      Button(deleteLabel, role: .destructive) {
+        performRemove(selection, undoManager: undoManager)
+      }
+      .disabled(selection.isEmpty)
+    }
+    if !additionalMenuItems.isEmpty {
+      if hasBaseActions {
+        Divider()
+      }
+      ForEach(Array(additionalMenuItems.enumerated()), id: \.offset) { _, item in
+        Button(item.title) {
+          item.action(selection)
+        }
+        .disabled(item.requiresSelection && selection.isEmpty)
+      }
+    }
   }
 
   @ViewBuilder

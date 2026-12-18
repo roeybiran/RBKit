@@ -1,10 +1,12 @@
 import AppKit
+import CoreTransferable
 import Dependencies
 import Foundation
+import UniformTypeIdentifiers
 
 // MARK: - AppPickerItem
 
-public struct AppPickerItem: Hashable, Identifiable, Sendable, Codable {
+public struct AppPickerItem: Hashable, Identifiable, Sendable, Codable, Transferable {
 
   // MARK: Lifecycle
 
@@ -13,6 +15,10 @@ public struct AppPickerItem: Hashable, Identifiable, Sendable, Codable {
   }
 
   // MARK: Public
+
+  public static var transferRepresentation: some TransferRepresentation {
+    CodableRepresentation(contentType: .json)
+  }
 
   public let bundleID: String
 

@@ -63,6 +63,8 @@ public struct FileManagerClient: Sendable {
     ) -> String = { _ in "" }
 
   public var homeDirectoryForCurrentUser: @Sendable () -> URL = { URL(fileURLWithPath: "/") }
+
+  public var moveItem: @Sendable (_ at: URL, _ to: URL) throws -> Void
 }
 
 // MARK: DependencyKey
@@ -78,6 +80,7 @@ extension FileManagerClient: DependencyKey {
     fileExists: { FileManager.default.fileExists(atPath: $0) },
     displayName: { FileManager.default.displayName(atPath: $0) },
     homeDirectoryForCurrentUser: { FileManager.default.homeDirectoryForCurrentUser },
+    moveItem: { try FileManager.default.moveItem(at: $0, to: $1) },
   )
   public static let testValue = Self()
 }

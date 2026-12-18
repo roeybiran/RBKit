@@ -235,7 +235,7 @@ extension NSMenuItem {
   public static var undo: NSMenuItem {
     NSMenuItem(
       "Undo",
-      selector: #selector(UndoManager.undo),
+      selector: Selector(("undo:")),
       keyEquivalent: "z",
     )
   }
@@ -243,7 +243,7 @@ extension NSMenuItem {
   public static var redo: NSMenuItem {
     NSMenuItem(
       "Redo",
-      selector: #selector(UndoManager.redo),
+      selector: Selector(("redo:")),
       keyEquivalent: "Z",
     )
   }

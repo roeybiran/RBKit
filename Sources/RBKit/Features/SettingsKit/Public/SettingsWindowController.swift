@@ -97,6 +97,16 @@ open class SettingsWindowController: NSWindowController {
       }
   }
 
+  @objc
+  public func undo(_: Any?) {
+    window?.undoManager?.undo()
+  }
+
+  @objc
+  public func redo(_: Any?) {
+    window?.undoManager?.redo()
+  }
+
   public func setPanes(_ panes: [Pane]) {
     assert(!panes.isEmpty, "you must provide at least one pane")
     assert(panes.count == Set(panes.map(\.label)).count, "each pane needs to have a unique label")
@@ -140,4 +150,25 @@ open class SettingsWindowController: NSWindowController {
     $storedSelectedPaneIdentifier.withLock { $0 = selection }
   }
 
+}
+
+// MARK: NSMenuItemValidation
+
+extension SettingsWindowController: NSMenuItemValidation {
+  public func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+    switch menuItem.action {
+    case #selector(undo(_:)):
+      guard let undoManager = window?.undoManager else { return false }
+      menuItem.title = undoManager.undoMenuItemTitle
+      return undoManager.canUndo
+
+    case #selector(redo(_:)):
+      guard let undoManager = window?.undoManager else { return false }
+      menuItem.title = undoManager.redoMenuItemTitle
+      return undoManager.canRedo
+
+    default:
+      return true
+    }
+  }
 }

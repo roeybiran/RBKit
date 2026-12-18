@@ -106,6 +106,132 @@ struct SettingsTableTests {
     #expect(currentItems == [TestItem(id: "2", name: "Beta")])
   }
 
+  @Test
+  func `handleItemsChange should register undo and redo for add, edit, and manual reorder`() {
+    let alpha = TestItem(id: "1", name: "Alpha")
+    let beta = TestItem(id: "2", name: "Beta")
+    let gamma = TestItem(id: "3", name: "Gamma")
+    let betaEdited = TestItem(id: "2", name: "Beta Edited")
+    var currentItems = [alpha, beta]
+    let undoManager = UndoManager()
+    undoManager.groupsByEvent = false
+    let coordinator = SettingsTableUndoCoordinator<TestItem>()
+
+    let table = makeTable(items: currentItems)
+      .onAdd { }
+      .onEdit { _ in }
+      .onUndo { restored in currentItems = restored }
+
+    undoManager.beginUndoGrouping()
+    currentItems = [alpha, beta, gamma]
+    table.handleItemsChange(from: [alpha, beta], to: currentItems, undoManager: undoManager, coordinator: coordinator)
+    undoManager.endUndoGrouping()
+    #expect(undoManager.undoActionName == "Add Rule")
+
+    undoManager.beginUndoGrouping()
+    currentItems = [alpha, betaEdited, gamma]
+    table.handleItemsChange(from: [alpha, beta, gamma], to: currentItems, undoManager: undoManager, coordinator: coordinator)
+    undoManager.endUndoGrouping()
+    #expect(undoManager.undoActionName == "Edit Rule")
+
+    undoManager.beginUndoGrouping()
+    currentItems = [gamma, alpha, betaEdited]
+    table.handleItemsChange(
+      from: [alpha, betaEdited, gamma],
+      to: currentItems,
+      undoManager: undoManager,
+      coordinator: coordinator,
+    )
+    undoManager.endUndoGrouping()
+    #expect(undoManager.undoActionName == "Reorder Rules")
+
+    undoManager.undo()
+    #expect(currentItems == [alpha, betaEdited, gamma])
+    table.handleItemsChange(
+      from: [gamma, alpha, betaEdited],
+      to: currentItems,
+      undoManager: undoManager,
+      coordinator: coordinator,
+    )
+
+    undoManager.undo()
+    #expect(currentItems == [alpha, beta, gamma])
+    table.handleItemsChange(
+      from: [alpha, betaEdited, gamma],
+      to: currentItems,
+      undoManager: undoManager,
+      coordinator: coordinator,
+    )
+
+    undoManager.undo()
+    #expect(currentItems == [alpha, beta])
+    table.handleItemsChange(from: [alpha, beta, gamma], to: currentItems, undoManager: undoManager, coordinator: coordinator)
+    #expect(!undoManager.canUndo)
+
+    undoManager.redo()
+    #expect(currentItems == [alpha, beta, gamma])
+  }
+
+  @Test
+  func `handleItemsChange should ignore sort-order-only changes when order is automatic`() {
+    let alpha = TestItem(id: "1", name: "Alpha")
+    let beta = TestItem(id: "2", name: "Beta")
+    let undoManager = UndoManager()
+    let table = SettingsTable(
+      [alpha, beta],
+      selection: .constant([]),
+      order: .automatic(.constant([KeyPathComparator(\TestItem.name)])),
+      entityName: "Rule",
+      pluralEntityName: "Rules",
+      contentUnavailableImage: "scroll",
+    ) {
+      TableColumn("Name", value: \.name)
+    }
+    .onUndo { _ in }
+
+    table.handleItemsChange(from: [alpha, beta], to: [beta, alpha], undoManager: undoManager)
+    #expect(!undoManager.canUndo)
+  }
+
+  @Test
+  func `performRemove followed by add and edit should unwind cleanly without double-registering`() {
+    let alpha = TestItem(id: "1", name: "Alpha")
+    let beta = TestItem(id: "2", name: "Beta")
+    let gamma = TestItem(id: "3", name: "Gamma")
+    var currentItems = [alpha, beta]
+    let undoManager = UndoManager()
+    undoManager.groupsByEvent = false
+    let coordinator = SettingsTableUndoCoordinator<TestItem>()
+
+    let table = makeTable(items: currentItems)
+      .onAdd { }
+      .onRemove { ids in
+        currentItems.removeAll { ids.contains($0.id) }
+      } undo: { restored in
+        currentItems = restored
+      }
+
+    undoManager.beginUndoGrouping()
+    table.performRemove(["1"], undoManager: undoManager, coordinator: coordinator)
+    table.handleItemsChange(from: [alpha, beta], to: currentItems, undoManager: undoManager, coordinator: coordinator)
+    undoManager.endUndoGrouping()
+    #expect(currentItems == [beta])
+    #expect(undoManager.undoActionName == "Delete Rule")
+
+    undoManager.beginUndoGrouping()
+    currentItems = [beta, gamma]
+    table.handleItemsChange(from: [beta], to: currentItems, undoManager: undoManager, coordinator: coordinator)
+    undoManager.endUndoGrouping()
+    #expect(undoManager.undoActionName == "Add Rule")
+
+    undoManager.undo()
+    #expect(currentItems == [beta])
+    table.handleItemsChange(from: [beta, gamma], to: currentItems, undoManager: undoManager, coordinator: coordinator)
+
+    undoManager.undo()
+    #expect(currentItems == [alpha, beta])
+  }
+
   // MARK: Private
 
   private struct TestItem: Identifiable, Equatable, Codable, Transferable, Sendable {

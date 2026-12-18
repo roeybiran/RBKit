@@ -79,6 +79,7 @@ public struct SettingsTable<
             let validIDs = Set(items.map(\.id))
             let ids = dropped.map(\.id).filter { validIDs.contains($0) }
             if !ids.isEmpty {
+              undoCoordinator.pendingActionName = "Reorder \(pluralEntityName)"
               onReorder(ids, destination)
             }
           }
@@ -122,6 +123,9 @@ public struct SettingsTable<
       }
     }
     .animation(.default, value: items)
+    .onChange(of: items) { oldValue, newValue in
+      handleItemsChange(from: oldValue, to: newValue, undoManager: undoManager)
+    }
     .onDeleteCommand {
       removeSelectedItems()
     }
@@ -147,7 +151,15 @@ public struct SettingsTable<
     copy.deleteLabel = label ?? "Delete \(entityName)"
     copy.isRemoveEnabled = isEnabled
     copy.onRemoveHandler = action
-    copy.onUndoRemoveHandler = undo
+    if let undo {
+      copy.onUndoHandler = undo
+    }
+    return copy
+  }
+
+  public func onUndo(_ restore: @escaping ([Item]) -> Void) -> Self {
+    var copy = self
+    copy.onUndoHandler = restore
     return copy
   }
 
@@ -225,21 +237,67 @@ public struct SettingsTable<
     return label
   }
 
-  func performRemove(_ ids: Set<Item.ID>, undoManager: UndoManager?) {
+  func performRemove(
+    _ ids: Set<Item.ID>,
+    undoManager: UndoManager?,
+    coordinator: SettingsTableUndoCoordinator<Item>? = nil,
+  ) {
     guard let onRemoveHandler else { return }
     let previous = items
+    let expectedAfterRemove = items.filter { !ids.contains($0.id) }
     onRemoveHandler(ids)
-    guard let onUndoRemoveHandler, let undoManager else { return }
+    guard let onUndoHandler, let undoManager else { return }
+    let coordinator = coordinator ?? undoCoordinator
+    coordinator.skipNextChangeMatching = expectedAfterRemove
     UndoManagerClient.undoManager(undoManager).registerUndo(
       actionName: stripEllipsis(deleteLabel),
-      undo: { onUndoRemoveHandler(previous) },
-      redo: { onRemoveHandler(ids) },
+      undo: {
+        coordinator.skipNextChangeMatching = previous
+        onUndoHandler(previous)
+      },
+      redo: {
+        coordinator.skipNextChangeMatching = expectedAfterRemove
+        onRemoveHandler(ids)
+      },
+    )
+  }
+
+  func handleItemsChange(
+    from oldValue: [Item],
+    to newValue: [Item],
+    undoManager: UndoManager?,
+    coordinator: SettingsTableUndoCoordinator<Item>? = nil,
+  ) {
+    guard oldValue != newValue else { return }
+    let coordinator = coordinator ?? undoCoordinator
+    if let expected = coordinator.skipNextChangeMatching {
+      coordinator.skipNextChangeMatching = nil
+      if matchesExpectedItems(newValue, expected) {
+        return
+      }
+    }
+    if isSortOrderOnlyChange(from: oldValue, to: newValue) {
+      return
+    }
+    guard let onUndoHandler, let undoManager else { return }
+    let actionName = coordinator.takePendingActionName() ?? inferredActionName(from: oldValue, to: newValue)
+    UndoManagerClient.undoManager(undoManager).registerUndo(
+      actionName: actionName,
+      undo: {
+        coordinator.skipNextChangeMatching = oldValue
+        onUndoHandler(oldValue)
+      },
+      redo: {
+        coordinator.skipNextChangeMatching = newValue
+        onUndoHandler(newValue)
+      },
     )
   }
 
   // MARK: Private
 
   @Environment(\.undoManager) private var undoManager
+  @State private var undoCoordinator = SettingsTableUndoCoordinator<Item>()
 
   private let items: [Item]
   private let sections: [SettingsTableSection<Item>]?
@@ -253,7 +311,7 @@ public struct SettingsTable<
   private let columns: () -> Columns
   private var onAddHandler: (() -> Void)?
   private var onRemoveHandler: ((Set<Item.ID>) -> Void)?
-  private var onUndoRemoveHandler: (([Item]) -> Void)?
+  private var onUndoHandler: (([Item]) -> Void)?
   private var onEditHandler: ((Item.ID) -> Void)?
   private var onDuplicateHandler: ((Item.ID) -> Void)?
   private var isRemoveEnabled: (Item) -> Bool = { _ in true }
@@ -340,6 +398,7 @@ public struct SettingsTable<
     if let onDuplicateHandler {
       Button(duplicateLabel) {
         if let id = duplicableID {
+          undoCoordinator.pendingActionName = duplicateLabel
           onDuplicateHandler(id)
         }
       }
@@ -402,6 +461,7 @@ public struct SettingsTable<
       }
       if let id = duplicableID, let onDuplicateHandler {
         Button(duplicateLabel) {
+          undoCoordinator.pendingActionName = duplicateLabel
           onDuplicateHandler(id)
         }
       }
@@ -432,6 +492,48 @@ public struct SettingsTable<
     if !removable.isEmpty {
       performRemove(removable, undoManager: undoManager)
     }
+  }
+
+  private func matchesExpectedItems(_ actual: [Item], _ expected: [Item]) -> Bool {
+    if case .automatic = order {
+      return elementsByID(actual) == elementsByID(expected)
+    }
+    return actual == expected
+  }
+
+  private func isSortOrderOnlyChange(from oldValue: [Item], to newValue: [Item]) -> Bool {
+    guard case .automatic = order else { return false }
+    return elementsByID(oldValue) == elementsByID(newValue)
+  }
+
+  private func elementsByID(_ items: [Item]) -> [Item.ID: Item] {
+    Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { _, latest in latest })
+  }
+
+  private func inferredActionName(from oldValue: [Item], to newValue: [Item]) -> String {
+    if newValue.count > oldValue.count {
+      return stripEllipsis(addLabel.isEmpty ? "Add \(entityName)" : addLabel)
+    }
+    if newValue.count < oldValue.count {
+      return stripEllipsis(deleteLabel.isEmpty ? "Delete \(entityName)" : deleteLabel)
+    }
+    if elementsByID(oldValue) == elementsByID(newValue) {
+      return "Reorder \(pluralEntityName)"
+    }
+    return "\(stripEllipsis(editLabel)) \(entityName)"
+  }
+}
+
+// MARK: - SettingsTableUndoCoordinator
+
+@MainActor
+final class SettingsTableUndoCoordinator<Item: Equatable> {
+  var skipNextChangeMatching: [Item]?
+  var pendingActionName: String?
+
+  func takePendingActionName() -> String? {
+    defer { pendingActionName = nil }
+    return pendingActionName
   }
 }
 

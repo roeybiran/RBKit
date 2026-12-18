@@ -3,6 +3,7 @@ import DependenciesMacros
 
 // MARK: - TrialExpiredModalClient
 
+@available(*, deprecated, message: "Use TrialExpiredText to present a custom trial-expired UI instead.")
 @DependencyClient
 public struct TrialExpiredModalClient: Sendable {
   public var present: @MainActor @Sendable () -> Void
@@ -10,11 +11,13 @@ public struct TrialExpiredModalClient: Sendable {
 
 // MARK: TestDependencyKey
 
+@available(*, deprecated, message: "Use TrialExpiredText to present a custom trial-expired UI instead.")
 extension TrialExpiredModalClient: TestDependencyKey {
   public static let testValue = Self()
 }
 
 extension DependencyValues {
+  @available(*, deprecated, message: "Use TrialExpiredText to present a custom trial-expired UI instead.")
   public var trialExpiredModal: TrialExpiredModalClient {
     get { self[TrialExpiredModalClient.self] }
     set { self[TrialExpiredModalClient.self] = newValue }

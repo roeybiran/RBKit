@@ -4,6 +4,7 @@ import LicenseKit
 import RBKit
 
 extension NSAlertClient {
+  @available(*, deprecated, message: "Use TrialExpiredText to present a custom trial-expired UI instead.")
   @MainActor
   public func runTrialExpiredModal(
     purchaseURL: URL,

@@ -12,20 +12,46 @@ public struct SettingsTable<
   public init(
     _ items: some RandomAccessCollection<Item>,
     selection: Binding<Set<Item.ID>>,
-    order: SettingsTableOrder<Item>,
+    order: SettingsTableOrder<Item> = .none,
     entityName: String,
     pluralEntityName: String,
     contentUnavailableImage: String,
     showsColumnHeaders: Bool = true,
+    alternatingRowBackgrounds: Bool = true,
     @TableColumnBuilder<Item, KeyPathComparator<Item>> columns: @escaping () -> Columns,
   ) {
     self.items = Array(items)
+    sections = nil
     self.selection = selection
     self.order = order
     self.entityName = entityName
     self.pluralEntityName = pluralEntityName
     self.contentUnavailableImage = contentUnavailableImage
     self.showsColumnHeaders = showsColumnHeaders
+    self.alternatingRowBackgrounds = alternatingRowBackgrounds
+    self.columns = columns
+  }
+
+  public init(
+    sections: [SettingsTableSection<Item>],
+    selection: Binding<Set<Item.ID>>,
+    order: SettingsTableOrder<Item> = .none,
+    entityName: String,
+    pluralEntityName: String,
+    contentUnavailableImage: String,
+    showsColumnHeaders: Bool = true,
+    alternatingRowBackgrounds: Bool = true,
+    @TableColumnBuilder<Item, KeyPathComparator<Item>> columns: @escaping () -> Columns,
+  ) {
+    self.sections = sections
+    items = sections.flatMap(\.items)
+    self.selection = selection
+    self.order = order
+    self.entityName = entityName
+    self.pluralEntityName = pluralEntityName
+    self.contentUnavailableImage = contentUnavailableImage
+    self.showsColumnHeaders = showsColumnHeaders
+    self.alternatingRowBackgrounds = alternatingRowBackgrounds
     self.columns = columns
   }
 
@@ -36,7 +62,15 @@ public struct SettingsTable<
       Table(of: Item.self, selection: selection, sortOrder: sortOrderBinding) {
         columns()
       } rows: {
-        if case .manual(let onReorder) = order {
+        if let sections {
+          ForEach(sections) { section in
+            Section(section.title) {
+              ForEach(section.items) { item in
+                TableRow(item)
+              }
+            }
+          }
+        } else if case .manual(let onReorder) = order {
           ForEach(items) { item in
             TableRow(item)
               .draggable(item)
@@ -56,11 +90,12 @@ public struct SettingsTable<
       }
       .opacity(items.isEmpty ? 0 : 1)
       .tableStyle(.bordered)
+      .alternatingRowBackgrounds(alternatingRowBackgrounds ? .enabled : .disabled)
       .tableColumnHeaders(showsColumnHeaders ? .automatic : .hidden)
       .contextMenu(forSelectionType: Item.ID.self) { selection in
         menuContent(for: selection, includeAdd: true)
       } primaryAction: { selection in
-        if let onEditHandler, let id = selection.first {
+        if let onEditHandler, let id = selection.first, canEdit(id) {
           onEditHandler(id)
         }
       }
@@ -104,11 +139,13 @@ public struct SettingsTable<
 
   public func onRemove(
     label: String? = nil,
+    isEnabled: @escaping (Item) -> Bool = { _ in true },
     _ action: @escaping (Set<Item.ID>) -> Void,
     undo: (([Item]) -> Void)? = nil,
   ) -> Self {
     var copy = self
     copy.deleteLabel = label ?? "Delete \(entityName)"
+    copy.isRemoveEnabled = isEnabled
     copy.onRemoveHandler = action
     copy.onUndoRemoveHandler = undo
     return copy
@@ -116,20 +153,24 @@ public struct SettingsTable<
 
   public func onEdit(
     label: String = "Edit",
+    isEnabled: @escaping (Item) -> Bool = { _ in true },
     _ action: @escaping (Item.ID) -> Void,
   ) -> Self {
     var copy = self
     copy.editLabel = label
+    copy.isEditEnabled = isEnabled
     copy.onEditHandler = action
     return copy
   }
 
   public func onDuplicate(
     label: String = "Duplicate",
+    isEnabled: @escaping (Item) -> Bool = { _ in true },
     _ action: @escaping (Item.ID) -> Void,
   ) -> Self {
     var copy = self
     copy.duplicateLabel = label
+    copy.isDuplicateEnabled = isEnabled
     copy.onDuplicateHandler = action
     return copy
   }
@@ -201,18 +242,23 @@ public struct SettingsTable<
   @Environment(\.undoManager) private var undoManager
 
   private let items: [Item]
+  private let sections: [SettingsTableSection<Item>]?
   private let selection: Binding<Set<Item.ID>>
   private let order: SettingsTableOrder<Item>
   private let entityName: String
   private let pluralEntityName: String
   private let contentUnavailableImage: String
   private let showsColumnHeaders: Bool
+  private let alternatingRowBackgrounds: Bool
   private let columns: () -> Columns
   private var onAddHandler: (() -> Void)?
   private var onRemoveHandler: ((Set<Item.ID>) -> Void)?
   private var onUndoRemoveHandler: (([Item]) -> Void)?
   private var onEditHandler: ((Item.ID) -> Void)?
   private var onDuplicateHandler: ((Item.ID) -> Void)?
+  private var isRemoveEnabled: (Item) -> Bool = { _ in true }
+  private var isEditEnabled: (Item) -> Bool = { _ in true }
+  private var isDuplicateEnabled: (Item) -> Bool = { _ in true }
   private var showsActionMenu = false
   private var additionalMenuItems = [SettingsTableMenuItem<Item.ID>]()
 
@@ -236,7 +282,7 @@ public struct SettingsTable<
         Button(action: removeSelectedItems) {
           Image(systemName: "minus")
         }
-        .disabled(isSelectionEmpty)
+        .disabled(removableIDs(from: activeSelectedIDs).isEmpty)
         .help(stripEllipsis(deleteLabel))
       }
 
@@ -254,36 +300,59 @@ public struct SettingsTable<
     .fixedSize()
   }
 
+  private func item(for id: Item.ID) -> Item? {
+    items.first { $0.id == id }
+  }
+
+  private func canRemove(_ id: Item.ID) -> Bool {
+    item(for: id).map(isRemoveEnabled) ?? false
+  }
+
+  private func canEdit(_ id: Item.ID) -> Bool {
+    item(for: id).map(isEditEnabled) ?? false
+  }
+
+  private func canDuplicate(_ id: Item.ID) -> Bool {
+    item(for: id).map(isDuplicateEnabled) ?? false
+  }
+
+  private func removableIDs(from selection: Set<Item.ID>) -> Set<Item.ID> {
+    selection.filter { canRemove($0) }
+  }
+
   @ViewBuilder
   private func actionMenuContent(for selection: Set<Item.ID>) -> some View {
     let singleID = selection.count == 1 ? selection.first : nil
+    let editableID = singleID.flatMap { canEdit($0) ? $0 : nil }
+    let duplicableID = singleID.flatMap { canDuplicate($0) ? $0 : nil }
+    let removableSelection = removableIDs(from: selection)
     let hasSingleActions = onEditHandler != nil || onDuplicateHandler != nil
     let hasBaseActions = hasSingleActions || onRemoveHandler != nil
 
     if let onEditHandler {
       Button(editLabel) {
-        if let id = singleID {
+        if let id = editableID {
           onEditHandler(id)
         }
       }
-      .disabled(singleID == nil)
+      .disabled(editableID == nil)
     }
     if let onDuplicateHandler {
       Button(duplicateLabel) {
-        if let id = singleID {
+        if let id = duplicableID {
           onDuplicateHandler(id)
         }
       }
-      .disabled(singleID == nil)
+      .disabled(duplicableID == nil)
     }
     if hasSingleActions, onRemoveHandler != nil {
       Divider()
     }
     if onRemoveHandler != nil {
       Button(deleteLabel, role: .destructive) {
-        performRemove(selection, undoManager: undoManager)
+        performRemove(removableSelection, undoManager: undoManager)
       }
-      .disabled(selection.isEmpty)
+      .disabled(removableSelection.isEmpty)
     }
     if !additionalMenuItems.isEmpty {
       if hasBaseActions {
@@ -319,25 +388,29 @@ public struct SettingsTable<
       }
     } else {
       let singleID = selection.count == 1 ? selection.first : nil
-      let hasSingleActions = singleID != nil && (onEditHandler != nil || onDuplicateHandler != nil)
-      let hasBaseActions = hasSingleActions || onRemoveHandler != nil
+      let editableID = singleID.flatMap { canEdit($0) ? $0 : nil }
+      let duplicableID = singleID.flatMap { canDuplicate($0) ? $0 : nil }
+      let removableSelection = removableIDs(from: selection)
+      let hasSingleActions = (editableID != nil && onEditHandler != nil) || (duplicableID != nil && onDuplicateHandler != nil)
+      let hasRemoveAction = !removableSelection.isEmpty && onRemoveHandler != nil
+      let hasBaseActions = hasSingleActions || hasRemoveAction
 
-      if let id = singleID, let onEditHandler {
+      if let id = editableID, let onEditHandler {
         Button(editLabel) {
           onEditHandler(id)
         }
       }
-      if let id = singleID, let onDuplicateHandler {
+      if let id = duplicableID, let onDuplicateHandler {
         Button(duplicateLabel) {
           onDuplicateHandler(id)
         }
       }
-      if hasSingleActions, onRemoveHandler != nil {
+      if hasSingleActions, hasRemoveAction {
         Divider()
       }
-      if onRemoveHandler != nil {
+      if hasRemoveAction {
         Button(deleteLabel, role: .destructive) {
-          performRemove(selection, undoManager: undoManager)
+          performRemove(removableSelection, undoManager: undoManager)
         }
       }
       if !extraItems.isEmpty {
@@ -355,12 +428,11 @@ public struct SettingsTable<
 
   private func removeSelectedItems() {
     guard onRemoveHandler != nil else { return }
-    let activeIDs = activeSelectedIDs
-    if !activeIDs.isEmpty {
-      performRemove(activeIDs, undoManager: undoManager)
+    let removable = removableIDs(from: activeSelectedIDs)
+    if !removable.isEmpty {
+      performRemove(removable, undoManager: undoManager)
     }
   }
-
 }
 
 // MARK: - PreviewEntry

@@ -1,5 +1,6 @@
 import AppKit
 import Dependencies
+import LicenseKit
 import RBKit
 
 extension NSAlertClient {
@@ -13,15 +14,11 @@ extension NSAlertClient {
 
     let alert = NSAlert()
     alert.alertStyle = .warning
-    alert.messageText = "Trial Ended"
-    alert.informativeText = """
-      You've reached the usage limit for this session.
-      Relaunch to evaluate further, or remove this limit by purchasing.
-      If you already bought \(Bundle.main.appName), enter your license in settings.
-      """
-    alert.addButton(withTitle: "Buy...")
-    alert.addButton(withTitle: "Enter License...")
-    alert.addButton(withTitle: "Quit")
+    alert.messageText = TrialExpiredText.title
+    alert.informativeText = TrialExpiredText.message()
+    alert.addButton(withTitle: TrialExpiredText.buyButtonTitle)
+    alert.addButton(withTitle: TrialExpiredText.enterLicenseButtonTitle)
+    alert.addButton(withTitle: TrialExpiredText.quitButtonTitle)
 
     switch runModal(alert) {
     case .alertFirstButtonReturn:

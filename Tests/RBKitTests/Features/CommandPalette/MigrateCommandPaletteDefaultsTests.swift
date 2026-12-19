@@ -3,13 +3,13 @@ import Testing
 
 @testable import RBKit
 
-// MARK: - MigrateToRBAgentWindowV2Tests
+// MARK: - MigrateCommandPaletteDefaultsTests
 
 @MainActor
-struct MigrateToRBAgentWindowV2Tests {
+struct MigrateCommandPaletteDefaultsTests {
 
   @Test
-  func `migrateToRBAgentWindowV2 should migrate preferredScreen withKeyboardFocus to integer 0`() {
+  func `migrateCommandPaletteDefaults should migrate preferredScreen withKeyboardFocus to integer 0`() {
     nonisolated(unsafe) var setIntCalled = false
     nonisolated(unsafe) var removeObjectCalled = false
 
@@ -34,7 +34,7 @@ struct MigrateToRBAgentWindowV2Tests {
         removeObjectCalled = true
       }
     } operation: {
-      migrateToRBAgentWindowV2()
+      migrateCommandPaletteDefaults()
     }
 
     #expect(setIntCalled)
@@ -42,7 +42,7 @@ struct MigrateToRBAgentWindowV2Tests {
   }
 
   @Test
-  func `migrateToRBAgentWindowV2 should migrate preferredScreen withMouseCursor to integer 1`() {
+  func `migrateCommandPaletteDefaults should migrate preferredScreen withMouseCursor to integer 1`() {
     nonisolated(unsafe) var setIntCalled = false
     nonisolated(unsafe) var removeObjectCalled = false
 
@@ -67,7 +67,7 @@ struct MigrateToRBAgentWindowV2Tests {
         removeObjectCalled = true
       }
     } operation: {
-      migrateToRBAgentWindowV2()
+      migrateCommandPaletteDefaults()
     }
 
     #expect(setIntCalled)
@@ -75,7 +75,7 @@ struct MigrateToRBAgentWindowV2Tests {
   }
 
   @Test
-  func `migrateToRBAgentWindowV2 should migrate preferredScreen withMenuBar to integer 2`() {
+  func `migrateCommandPaletteDefaults should migrate preferredScreen withMenuBar to integer 2`() {
     nonisolated(unsafe) var setIntCalled = false
     nonisolated(unsafe) var removeObjectCalled = false
 
@@ -100,7 +100,7 @@ struct MigrateToRBAgentWindowV2Tests {
         removeObjectCalled = true
       }
     } operation: {
-      migrateToRBAgentWindowV2()
+      migrateCommandPaletteDefaults()
     }
 
     #expect(setIntCalled)
@@ -108,7 +108,7 @@ struct MigrateToRBAgentWindowV2Tests {
   }
 
   @Test
-  func `migrateToRBAgentWindowV2 should migrate unknown preferredScreen value to integer 0`() {
+  func `migrateCommandPaletteDefaults should migrate unknown preferredScreen value to integer 0`() {
     nonisolated(unsafe) var setIntCalled = false
     nonisolated(unsafe) var removeObjectCalled = false
 
@@ -133,7 +133,7 @@ struct MigrateToRBAgentWindowV2Tests {
         removeObjectCalled = true
       }
     } operation: {
-      migrateToRBAgentWindowV2()
+      migrateCommandPaletteDefaults()
     }
 
     #expect(setIntCalled)
@@ -141,7 +141,7 @@ struct MigrateToRBAgentWindowV2Tests {
   }
 
   @Test
-  func `migrateToRBAgentWindowV2 should migrate windowOriginCoordinates to separate double values`() {
+  func `migrateCommandPaletteDefaults should migrate windowOriginCoordinates to separate double values`() {
     nonisolated(unsafe) var setDoubleCallCount = 0
     nonisolated(unsafe) var removeObjectCalled = false
     nonisolated(unsafe) var xFractionSet = false
@@ -180,7 +180,7 @@ struct MigrateToRBAgentWindowV2Tests {
         removeObjectCalled = true
       }
     } operation: {
-      migrateToRBAgentWindowV2()
+      migrateCommandPaletteDefaults()
     }
 
     #expect(setDoubleCallCount == 2)
@@ -190,7 +190,7 @@ struct MigrateToRBAgentWindowV2Tests {
   }
 
   @Test
-  func `migrateToRBAgentWindowV2 should migrate both preferredScreen and windowOriginCoordinates`() {
+  func `migrateCommandPaletteDefaults should migrate both preferredScreen and windowOriginCoordinates`() {
     nonisolated(unsafe) var setIntCalled = false
     nonisolated(unsafe) var setDoubleCallCount = 0
     nonisolated(unsafe) var removeObjectCallCount = 0
@@ -242,7 +242,7 @@ struct MigrateToRBAgentWindowV2Tests {
         #expect(key == "preferredScreen" || key == "windowOriginCoordinates")
       }
     } operation: {
-      migrateToRBAgentWindowV2()
+      migrateCommandPaletteDefaults()
     }
 
     #expect(setIntCalled)
@@ -253,7 +253,7 @@ struct MigrateToRBAgentWindowV2Tests {
   }
 
   @Test
-  func `migrateToRBAgentWindowV2 should handle missing x value in windowOriginCoordinates`() {
+  func `migrateCommandPaletteDefaults should handle missing x value in windowOriginCoordinates`() {
     nonisolated(unsafe) var setDoubleCalled = false
     nonisolated(unsafe) var removeObjectCalled = false
 
@@ -281,7 +281,7 @@ struct MigrateToRBAgentWindowV2Tests {
         removeObjectCalled = true
       }
     } operation: {
-      migrateToRBAgentWindowV2()
+      migrateCommandPaletteDefaults()
     }
 
     // Should not migrate values if x or y values are missing, but should still remove the key
@@ -290,7 +290,7 @@ struct MigrateToRBAgentWindowV2Tests {
   }
 
   @Test
-  func `migrateToRBAgentWindowV2 should handle missing y value in windowOriginCoordinates`() {
+  func `migrateCommandPaletteDefaults should handle missing y value in windowOriginCoordinates`() {
     nonisolated(unsafe) var setDoubleCalled = false
     nonisolated(unsafe) var removeObjectCalled = false
 
@@ -318,7 +318,7 @@ struct MigrateToRBAgentWindowV2Tests {
         removeObjectCalled = true
       }
     } operation: {
-      migrateToRBAgentWindowV2()
+      migrateCommandPaletteDefaults()
     }
 
     // Should not migrate values if x or y values are missing, but should still remove the key
@@ -327,7 +327,7 @@ struct MigrateToRBAgentWindowV2Tests {
   }
 
   @Test
-  func `migrateToRBAgentWindowV2 should handle non-double values in windowOriginCoordinates`() {
+  func `migrateCommandPaletteDefaults should handle non-double values in windowOriginCoordinates`() {
     nonisolated(unsafe) var setDoubleCalled = false
     nonisolated(unsafe) var removeObjectCalled = false
 
@@ -355,7 +355,7 @@ struct MigrateToRBAgentWindowV2Tests {
         removeObjectCalled = true
       }
     } operation: {
-      migrateToRBAgentWindowV2()
+      migrateCommandPaletteDefaults()
     }
 
     // Should not migrate values if they cannot be cast to Double, but should still remove the key
@@ -364,7 +364,7 @@ struct MigrateToRBAgentWindowV2Tests {
   }
 
   @Test
-  func `migrateToRBAgentWindowV2 should handle windowOriginCoordinates with non-dictionary value`() {
+  func `migrateCommandPaletteDefaults should handle windowOriginCoordinates with non-dictionary value`() {
     nonisolated(unsafe) var setDoubleCalled = false
     nonisolated(unsafe) var removeObjectCalled = false
 
@@ -393,7 +393,7 @@ struct MigrateToRBAgentWindowV2Tests {
         removeObjectCalled = true
       }
     } operation: {
-      migrateToRBAgentWindowV2()
+      migrateCommandPaletteDefaults()
     }
 
     // Should not migrate if key exists but is not a dictionary, but should still remove the key
@@ -402,7 +402,7 @@ struct MigrateToRBAgentWindowV2Tests {
   }
 
   @Test
-  func `migrateToRBAgentWindowV2 should not migrate when no legacy data exists`() {
+  func `migrateCommandPaletteDefaults should not migrate when no legacy data exists`() {
     nonisolated(unsafe) var setIntCalled = false
     nonisolated(unsafe) var setDoubleCalled = false
     nonisolated(unsafe) var removeObjectCalled = false
@@ -421,7 +421,7 @@ struct MigrateToRBAgentWindowV2Tests {
         removeObjectCalled = true
       }
     } operation: {
-      migrateToRBAgentWindowV2()
+      migrateCommandPaletteDefaults()
     }
 
     // Should not perform any migration operations

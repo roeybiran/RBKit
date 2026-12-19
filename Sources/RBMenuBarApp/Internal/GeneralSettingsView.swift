@@ -17,6 +17,9 @@ struct GeneralSettingsView<GeneralSettingsContent: View>: View {
 
   var body: some View {
     Form {
+      Section("Updates") {
+        UpdatesSettingsView()
+      }
       if let leadingGeneralSettingsView {
         leadingGeneralSettingsView
       }
@@ -28,9 +31,6 @@ struct GeneralSettingsView<GeneralSettingsContent: View>: View {
         Section("Permissions") {
           PermissionsView(permissions)
         }
-      }
-      Section("Updates") {
-        UpdatesSettingsView()
       }
       if showsPreferredScreenSetting || showsInputSourceSetting {
         Section("Advanced") {

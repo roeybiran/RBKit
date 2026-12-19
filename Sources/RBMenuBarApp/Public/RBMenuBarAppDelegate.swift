@@ -37,9 +37,8 @@ open class RBMenuBarAppDelegate<GeneralSettingsView: View, OnboardingCustomView:
 
     // MARK: - Migrations
 
-    if config.analyticsAppID != nil {
-      migrateAnalytics()
-    }
+    migrateAnalytics()
+    migrateCommandPaletteDefaults()
     // Hosting app migrations run after our built-in migrations.
     config.performMigrations()
 
@@ -99,6 +98,7 @@ open class RBMenuBarAppDelegate<GeneralSettingsView: View, OnboardingCustomView:
     }
 
     sparkleClient.start()
+    preferredScreenClient.start()
     updatesObservationTask?.cancel()
     updatesObservationTask = Task { [weak self, sparkleClient] in
       for await state in sparkleClient.updates() {
@@ -223,6 +223,7 @@ open class RBMenuBarAppDelegate<GeneralSettingsView: View, OnboardingCustomView:
 
   @Dependency(\.analyticsServiceClient) private var analyticsServiceClient
   @Dependency(\.licenseManagerClient) private var licenseManagerClient
+  @Dependency(\.preferredScreenClient) private var preferredScreenClient
   @Dependency(\.sparkleClient) private var sparkleClient
 
   private var helpURL: URL?

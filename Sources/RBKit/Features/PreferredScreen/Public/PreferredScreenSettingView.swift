@@ -38,7 +38,7 @@ public struct PreferredScreenSettingView: View {
 
   // MARK: Private
 
-  @Shared(.rbAgentWindowPreferredScreen) private var preferredScreen = .withKeyboardFocus
+  @Shared(.commandPalettePreferredScreen) private var preferredScreen = .withKeyboardFocus
 
 }
 

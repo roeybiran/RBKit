@@ -1,11 +1,7 @@
 import Dependencies
 import Foundation
 
-/// Migrates user defaults from the legacy format to v1.0.1 format
-/// - Changes DEFAULTS_KEY_PREFERRED_SCREEN from String to Int
-/// - Changes defaultsKeyWindowOriginCoordinates from dictionary to separate xFraction/yFraction Double values
-/// - Adds "RBCommandPaletteWindow_" prefix to all key names
-func migrateToRBAgentWindowV2() {
+package func migrateCommandPaletteDefaults() {
   @Dependency(\.userDefaultsClient) var userDefaultsClient
 
   let legacyDefaultsKeyPreferredScreen = "preferredScreen"
@@ -22,8 +18,7 @@ func migrateToRBAgentWindowV2() {
         0
       }
 
-    let newPreferredScreenKey = String.DEFAULTS_KEY_PREFERRED_SCREEN
-    userDefaultsClient.setInt(intValue, newPreferredScreenKey)
+    userDefaultsClient.setInt(intValue, .DEFAULTS_KEY_PREFERRED_SCREEN)
     userDefaultsClient.removeObject(legacyDefaultsKeyPreferredScreen)
   }
 
@@ -34,12 +29,9 @@ func migrateToRBAgentWindowV2() {
       let xValue = oldCoordinates["x"] as? Double,
       let yValue = oldCoordinates["y"] as? Double
     {
-      let newWindowOriginXFractionKey = String.DEFAULTS_KEY_WINDOW_ORIGIN_X_FRACTION
-      let newWindowOriginYFractionKey = String.DEFAULTS_KEY_WINDOW_ORIGIN_Y_FRACTION
-      userDefaultsClient.setDouble(xValue, newWindowOriginXFractionKey)
-      userDefaultsClient.setDouble(yValue, newWindowOriginYFractionKey)
+      userDefaultsClient.setDouble(xValue, .DEFAULTS_KEY_WINDOW_ORIGIN_X_FRACTION)
+      userDefaultsClient.setDouble(yValue, .DEFAULTS_KEY_WINDOW_ORIGIN_Y_FRACTION)
     }
-    // Always remove the old key regardless of type or whether migration succeeded
     userDefaultsClient.removeObject(legacyDefaultsKeyWindowOriginCoordinates)
   }
 }

@@ -1,5 +1,6 @@
 import AppKit
 import Dependencies
+import Sharing
 import Testing
 
 @testable import RBKit
@@ -95,56 +96,34 @@ struct CommandPalettePanelTests {
   }
 
   @Test
-  func `reposition should move panel to topLeftPoint without saving position`() {
+  func `reposition should move panel to preferred screen without overwriting saved position`() {
     let center = NotificationCenter()
-    var savePositionCalled = false
-    let expectedTopLeft = CGPoint(x: 300, y: 700)
+    let screen = Screen.mock(x: 0, y: 0, w: 1920, h: 1080)
+    @Shared(.commandPalettePreferredScreen) var preferredScreen = .withKeyboardFocus
+    @Shared(.commandPaletteOriginXFraction) var xFraction: Double? = nil
+    @Shared(.commandPaletteOriginYFraction) var yFraction: Double? = nil
 
-    let panel = withDependencies { d in
+    $preferredScreen.withLock { $0 = .withKeyboardFocus }
+    $xFraction.withLock { $0 = nil }
+    $yFraction.withLock { $0 = nil }
+
+    withDependencies { d in
       d.notificationCenter = center
-      d.commandPalettePositionManagerClient.topLeftPoint = { _ in expectedTopLeft }
-      d.commandPalettePositionManagerClient.savePosition = { _, _ in
-        savePositionCalled = true
-      }
+      d.preferredScreenClient.preferredScreen = { screen }
     } operation: {
-      CommandPalettePanel(
+      let panel = CommandPalettePanel(
         contentRect: NSRect(x: 0, y: 0, width: 480, height: 270),
         styleMask: [],
         backing: .buffered,
         defer: false,
       )
+
+      panel.reposition()
+
+      #expect(panel.frame.origin.x == 720)
+      #expect(panel.frame.maxY == 675)
+      #expect(xFraction == nil)
+      #expect(yFraction == nil)
     }
-
-    panel.reposition()
-
-    #expect(panel.frame.origin.x == expectedTopLeft.x)
-    #expect(panel.frame.maxY == expectedTopLeft.y)
-    #expect(!savePositionCalled)
-  }
-
-  @Test
-  func `resetPosition should clear saved position and reposition panel`() {
-    var resetCalled = false
-    let centeredTopLeft = CGPoint(x: 200, y: 600)
-
-    let panel = withDependencies { d in
-      d.commandPalettePositionManagerClient.resetPosition = {
-        resetCalled = true
-      }
-      d.commandPalettePositionManagerClient.topLeftPoint = { _ in centeredTopLeft }
-    } operation: {
-      CommandPalettePanel(
-        contentRect: NSRect(x: 0, y: 0, width: 480, height: 270),
-        styleMask: [],
-        backing: .buffered,
-        defer: false,
-      )
-    }
-
-    panel.resetPosition()
-
-    #expect(resetCalled)
-    #expect(panel.frame.origin.x == centeredTopLeft.x)
-    #expect(panel.frame.maxY == centeredTopLeft.y)
   }
 }

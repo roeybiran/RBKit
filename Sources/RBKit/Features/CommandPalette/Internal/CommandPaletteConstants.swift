@@ -1,7 +1,5 @@
 import Sharing
 
-// MARK: - RBAgentWindow Constants
-
 extension String {
   static let USER_DEFAULTS_KEY_PREFIX = "RBCommandPaletteWindow_"
   static let DEFAULTS_KEY_PREFERRED_SCREEN = "\(USER_DEFAULTS_KEY_PREFIX)preferredScreen"
@@ -10,17 +8,17 @@ extension String {
 }
 
 extension SharedKey where Self == AppStorageKey<PreferredScreen>.Default {
-  static var rbAgentWindowPreferredScreen: Self {
+  static var commandPalettePreferredScreen: Self {
     Self[.appStorage(.DEFAULTS_KEY_PREFERRED_SCREEN), default: .withKeyboardFocus]
   }
 }
 
-extension SharedKey where Self == AppStorageKey<Double>.Default {
-  static var rbAgentWindowOriginXFraction: Self {
-    Self[.appStorage(.DEFAULTS_KEY_WINDOW_ORIGIN_X_FRACTION), default: 0]
+extension SharedKey where Self == AppStorageKey<Double?>.Default {
+  static var commandPaletteOriginXFraction: Self {
+    Self[.appStorage(.DEFAULTS_KEY_WINDOW_ORIGIN_X_FRACTION), default: nil]
   }
 
-  static var rbAgentWindowOriginYFraction: Self {
-    Self[.appStorage(.DEFAULTS_KEY_WINDOW_ORIGIN_Y_FRACTION), default: 0]
+  static var commandPaletteOriginYFraction: Self {
+    Self[.appStorage(.DEFAULTS_KEY_WINDOW_ORIGIN_Y_FRACTION), default: nil]
   }
 }

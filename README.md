@@ -16,7 +16,7 @@ Everything lives in the single `RBKit` module:
 
 - **AXKit** (`Sources/RBKit/Features/AXKit`): a type-safe wrapper around `AXUIElement.h`.
 - **OutlineViewDiffable**: a diffable data source for `NSOutlineView`.
-- **CrashReporterKit**, **InputSourceKit**, **LoginItemKit**, **RBAgentWindow**, **SettingsKit**, **RBUILib**: app building blocks.
+- **CrashReporterKit**, **InputSourceKit**, **LoginItemKit**, **CommandPalette**, **SettingsKit**, **RBUILib**: app building blocks.
 - Feature clients (AppWatcher, EventTapManager, HotKeyManager, FuzzyKit, FrecencyKit, PathWatcher, …), extensions and views.
 
 `RBKitTestSupport` provides shared test helpers and mocks.

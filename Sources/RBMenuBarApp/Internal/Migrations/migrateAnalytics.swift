@@ -13,8 +13,9 @@ func migrateAnalytics() {
   let existingCustomerMigrationDidRun = userDefaultsClient.bool(
     forKey: .DEFAULTS_KEY_ANALYTICS_EXISTING_CUSTOMER_MIGRATION_DID_RUN
   )
+  guard !existingCustomerMigrationDidRun else { return }
+
   let shouldDisableAnalyticsForExistingCustomer =
-    !existingCustomerMigrationDidRun &&
     onboardingClient.getIsOnboarded() &&
     analyticsServiceClient.getIsEnabled()
 

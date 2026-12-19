@@ -17,7 +17,7 @@ extension CGWindowClient {
     options: CGWindowListOption = [.excludeDesktopElements],
     referenceWindow: CGWindowID = kCGNullWindowID,
   ) -> [CGWindowValue] {
-    let info = windowListCopyWindowInfo(options, referenceWindow) as? [[CFString: Any]]
+    let info = windowListCopyWindowInfo(option: options, relativeToWindow: referenceWindow) as? [[CFString: Any]]
     return info?.compactMap(CGWindowValue.init) ?? []
   }
 }

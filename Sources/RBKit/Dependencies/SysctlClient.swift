@@ -20,7 +20,7 @@ struct SysctlClient: Sendable {
     var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, pid]
     var size = MemoryLayout<kinfo_proc>.stride
 
-    _ = run(&mib, u_int(mib.count), &kinfo, &size, nil, 0)
+    _ = run(&mib, u_int(mib.count), &kinfo, oldlenp: &size, nil, newlen: 0)
     _ = withUnsafePointer(to: &kinfo.kp_proc.p_comm) {
       String(cString: UnsafeRawPointer($0).assumingMemoryBound(to: CChar.self))
     }

@@ -213,7 +213,7 @@ struct HotKeyRecorder {
         let id = state.id
         return .run { send in
           await hotKeyManagerClient.start()
-          await send(.onStatusResponse(await hotKeyManagerClient.status(id)))
+          await send(.onStatusResponse(await hotKeyManagerClient.status(id: id)))
         }
 
       case .onStatusResponse(let status):
@@ -265,7 +265,7 @@ struct HotKeyRecorder {
         state.saveValidationPopover = nil
         let id = state.id
         return .run { _ in
-          await hotKeyManagerClient.unregister(id)
+          await hotKeyManagerClient.unregister(id: id)
         }
 
       case .saveButtonClicked:
@@ -283,8 +283,8 @@ struct HotKeyRecorder {
         state.issue = nil
         state.saveValidationPopover = nil
         return .run { send in
-          await hotKeyManagerClient.register(hotKey, id)
-          await send(.onRegistrationResponse(hotKey, await hotKeyManagerClient.status(id)))
+          await hotKeyManagerClient.register(hotKey: hotKey, id: id)
+          await send(.onRegistrationResponse(hotKey, await hotKeyManagerClient.status(id: id)))
         }
 
       case .onRegistrationResponse(let hotKey, let status):

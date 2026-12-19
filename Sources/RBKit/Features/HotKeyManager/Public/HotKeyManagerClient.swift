@@ -36,7 +36,7 @@ extension HotKeyManagerClient {
     }
 
     if didChange {
-      userDefaultsClient.setAny(container, .DEFAULTS_ALL_HOT_KEYS_KEY)
+      userDefaultsClient.setAny(value: container, forKey: .DEFAULTS_ALL_HOT_KEYS_KEY)
     }
   }
 }

@@ -49,11 +49,14 @@ struct FuzzyMatcherDemo: View {
       }
     } else {
       for candidate in lines {
-        guard let score = await fzyJSServiceClient.score(trimmedQuery.normalized(), candidate), score > 0 else {
+        guard
+          let score = await fzyJSServiceClient.score(filter: trimmedQuery.normalized(), candidate: candidate),
+          score > 0
+        else {
           continue
         }
 
-        let ranges = await fzyJSServiceClient.ranges(trimmedQuery.normalized(), candidate)
+        let ranges = await fzyJSServiceClient.ranges(filter: trimmedQuery.normalized(), candidate: candidate)
         matches.append(Match(candidate: candidate, score: score, ranges: ranges))
       }
       matches.sort { lhs, rhs in

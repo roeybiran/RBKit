@@ -54,14 +54,14 @@ struct HotKeyRecorderDemo: View {
         "toggleApp": DemoHotKeyID.toggleApp,
         "toggleSearch": DemoHotKeyID.toggleSearch,
       ])
-      hotKeyManagerClient.registerDefaults([
+      hotKeyManagerClient.registerDefaults(defaults: [
         DemoHotKeyID.toggleApp: HotKey(key: .f2, modifiers: []),
         DemoHotKeyID.toggleSearch: HotKey(key: .v, modifiers: [.command, .control, .option, .shift]),
       ])
     }
     .task {
       hotKeyManagerClient.start()
-      let hotKeyPresses = hotKeyManagerClient.presses(DemoHotKeyID.toggleApp)
+      let hotKeyPresses = hotKeyManagerClient.presses(id: DemoHotKeyID.toggleApp)
 
       for await event in hotKeyPresses {
         let line = "\(Date.now) - toggle app - \(event)"
@@ -70,7 +70,7 @@ struct HotKeyRecorderDemo: View {
     }
     .task {
       hotKeyManagerClient.start()
-      let hotKeyPresses = hotKeyManagerClient.presses(DemoHotKeyID.toggleSearch)
+      let hotKeyPresses = hotKeyManagerClient.presses(id: DemoHotKeyID.toggleSearch)
 
       for await event in hotKeyPresses {
         let line = "\(Date.now) - toggle search - \(event)"

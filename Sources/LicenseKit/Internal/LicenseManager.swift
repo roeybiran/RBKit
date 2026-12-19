@@ -150,17 +150,17 @@ final class LicenseManager {
 
   private func makeMachineID(productID: String) -> String? {
     let service = ioKitClient.serviceGetMatchingService(
-      kIOMainPortDefault,
-      ioKitClient.serviceMatching("IOPlatformExpertDevice"),
+      mainPort: kIOMainPortDefault,
+      matching: ioKitClient.serviceMatching(name: "IOPlatformExpertDevice"),
     )
     guard service != 0 else { return nil }
-    defer { _ = ioKitClient.objectRelease(service) }
+    defer { _ = ioKitClient.objectRelease(object: service) }
     guard
       let uuid = ioKitClient.registryEntryCreateCFProperty(
-        service,
-        kIOPlatformUUIDKey as CFString,
-        kCFAllocatorDefault,
-        0,
+        entry: service,
+        key: kIOPlatformUUIDKey as CFString,
+        allocator: kCFAllocatorDefault,
+        options: 0,
       )?.takeRetainedValue() as? String
     else { return nil }
     return SHA256.hash(data: Data("\(productID):\(uuid)".utf8))

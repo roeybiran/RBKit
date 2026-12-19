@@ -61,7 +61,7 @@ extension CrashReporterClient {
         let dateTimeString = "\(dateString)T\(timeString)Z"
 
         guard let date = try? Date(dateTimeString, strategy: .iso8601) else { return nil }
-        guard let contents = try? stringClient.contentsOf(url, .utf8) else { return nil }
+        guard let contents = try? stringClient.contentsOf(url: url, encoding: .utf8) else { return nil }
         return CrashReport(url: url, date: date, contents: contents)
       }
       .sorted(by: { $0.date > $1.date })

@@ -275,9 +275,9 @@ struct AppWatcher: Sendable {
   private func getNSFileType(pid: pid_t) -> String? {
     @Dependency(\.processesClient) var processesClient
     var psn = ProcessSerialNumber()
-    _ = processesClient.getProcessForPID(pid, &psn)
+    _ = processesClient.getProcessForPID(pid: pid, psn: &psn)
     var info = ProcessInfoRec()
-    _ = processesClient.getProcessInformation(&psn, &info)
+    _ = processesClient.getProcessInformation(psn: &psn, info: &info)
     // https://github.com/lwouis/alt-tab-macos/blob/70ee681757628af72ed10320ab5dcc552dcf0ef6/src/api-wrappers/HelperExtensions.swift#L174
     let nsFileType = NSFileTypeForHFSTypeCode(info.processType)
 

@@ -172,7 +172,7 @@ public final class RBLabel: NSView {
       string: stringValue,
       boldCharacterCount: 0,
     )
-    return textSizeClient.size(key)
+    return textSizeClient.size(key: key)
   }
 
   // MARK: Private

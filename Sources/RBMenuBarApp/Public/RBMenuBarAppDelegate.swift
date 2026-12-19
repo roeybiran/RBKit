@@ -110,7 +110,7 @@ open class RBMenuBarAppDelegate<GeneralSettingsView: View, OnboardingCustomView:
     // MARK: - Analytics
 
     if let analyticsAppID = config.analyticsAppID {
-      analyticsServiceClient.start(analyticsAppID)
+      analyticsServiceClient.start(appID: analyticsAppID)
     }
 
     // MARK: - Status Item

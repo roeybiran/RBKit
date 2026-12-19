@@ -107,7 +107,7 @@ public struct PermissionsFeature {
           else {
             break
           }
-          _ = nsWorkspaceClient.open(settingsURL)
+          _ = nsWorkspaceClient.open(url: settingsURL)
           return .poll(
             for: .seconds(1),
             until: { [fileManagerClient] in
@@ -155,7 +155,7 @@ public struct PermissionsFeature {
   private static func fullDiskAccessIsGranted(_ fileManagerClient: FileManagerClient) -> Bool {
     let tccDirectory = fileManagerClient.homeDirectoryForCurrentUser()
       .appendingPathComponent("Library/Application Support/com.apple.TCC")
-    return (try? fileManagerClient.contentsOfDirectory(tccDirectory, nil, [])) != nil
+    return (try? fileManagerClient.contentsOfDirectory(url: tccDirectory, keys: nil, options: [])) != nil
   }
 
   private func recheck(_ state: inout State) {

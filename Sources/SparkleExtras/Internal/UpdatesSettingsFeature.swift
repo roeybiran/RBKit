@@ -170,8 +170,8 @@ struct UpdatesSettingsFeature {
 
     static func formatVersion(bundleClient: BundleClient) -> String {
       let bundle = bundleClient.main()
-      let shortVersion = bundleClient.object(bundle, "CFBundleShortVersionString") as? String
-      let buildVersion = bundleClient.object(bundle, kCFBundleVersionKey as String) as? String
+      let shortVersion = bundleClient.object(inBundle: bundle, forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+      let buildVersion = bundleClient.object(inBundle: bundle, forInfoDictionaryKey: kCFBundleVersionKey as String) as? String
       switch (shortVersion, buildVersion) {
       case (let shortVersion?, let buildVersion?) where shortVersion != buildVersion:
         return "\(shortVersion) (\(buildVersion))"

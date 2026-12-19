@@ -5,7 +5,7 @@ package func migrateCommandPaletteDefaults() {
   @Dependency(\.userDefaultsClient) var userDefaultsClient
 
   let legacyDefaultsKeyPreferredScreen = "preferredScreen"
-  if let oldPreferredScreenValue = userDefaultsClient.string(legacyDefaultsKeyPreferredScreen) {
+  if let oldPreferredScreenValue = userDefaultsClient.string(forKey: legacyDefaultsKeyPreferredScreen) {
     let intValue =
       switch oldPreferredScreenValue {
       case "withKeyboardFocus":
@@ -18,20 +18,20 @@ package func migrateCommandPaletteDefaults() {
         0
       }
 
-    userDefaultsClient.setInt(intValue, .DEFAULTS_KEY_PREFERRED_SCREEN)
-    userDefaultsClient.removeObject(legacyDefaultsKeyPreferredScreen)
+    userDefaultsClient.setInt(value: intValue, forKey: .DEFAULTS_KEY_PREFERRED_SCREEN)
+    userDefaultsClient.removeObject(forKey: legacyDefaultsKeyPreferredScreen)
   }
 
   let legacyDefaultsKeyWindowOriginCoordinates = "windowOriginCoordinates"
-  if userDefaultsClient.object(legacyDefaultsKeyWindowOriginCoordinates) != nil {
+  if userDefaultsClient.object(forKey: legacyDefaultsKeyWindowOriginCoordinates) != nil {
     if
-      let oldCoordinates = userDefaultsClient.dictionary(legacyDefaultsKeyWindowOriginCoordinates),
+      let oldCoordinates = userDefaultsClient.dictionary(forKey: legacyDefaultsKeyWindowOriginCoordinates),
       let xValue = oldCoordinates["x"] as? Double,
       let yValue = oldCoordinates["y"] as? Double
     {
-      userDefaultsClient.setDouble(xValue, .DEFAULTS_KEY_WINDOW_ORIGIN_X_FRACTION)
-      userDefaultsClient.setDouble(yValue, .DEFAULTS_KEY_WINDOW_ORIGIN_Y_FRACTION)
+      userDefaultsClient.setDouble(value: xValue, forKey: .DEFAULTS_KEY_WINDOW_ORIGIN_X_FRACTION)
+      userDefaultsClient.setDouble(value: yValue, forKey: .DEFAULTS_KEY_WINDOW_ORIGIN_Y_FRACTION)
     }
-    userDefaultsClient.removeObject(legacyDefaultsKeyWindowOriginCoordinates)
+    userDefaultsClient.removeObject(forKey: legacyDefaultsKeyWindowOriginCoordinates)
   }
 }

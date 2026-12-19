@@ -51,10 +51,10 @@ final class HotKeyManager {
       return handle(event: event)
     }
     let (eventHandlerRef, status) = carbonEventsCoreClient.installEventHandler(
-      eventTargetRef,
-      Self.eventTypeSpecs.count,
-      Self.eventTypeSpecs,
-      eventHandlerBox,
+      target: eventTargetRef,
+      numEventTypes: Self.eventTypeSpecs.count,
+      eventTypes: Self.eventTypeSpecs,
+      box: eventHandlerBox,
     )
     if status == noErr {
       self.eventHandlerRef = eventHandlerRef
@@ -70,7 +70,7 @@ final class HotKeyManager {
     eventHotKeyTask = nil
 
     for registration in activeRegistrations.values {
-      _ = carbonEventsCoreClient.unregisterEventHotKey(registration.ref)
+      _ = carbonEventsCoreClient.unregisterEventHotKey(event: registration.ref)
     }
     activeRegistrations.removeAll()
     activeHotKeyIDs.removeAll()
@@ -84,7 +84,7 @@ final class HotKeyManager {
     } else {
       guard let registration = activeRegistrations.removeValue(forKey: id) else { return }
       activeHotKeyIDs.removeValue(forKey: registration.hotKey)
-      _ = carbonEventsCoreClient.unregisterEventHotKey(registration.ref)
+      _ = carbonEventsCoreClient.unregisterEventHotKey(event: registration.ref)
     }
   }
 
@@ -95,7 +95,7 @@ final class HotKeyManager {
         .DEFAULTS_MODIFIERS_KEY: element.value.modifiers.carbon,
       ]
     }
-    userDefaultsClient.register([.DEFAULTS_ALL_HOT_KEYS_KEY: serializedDefaults])
+    userDefaultsClient.register(defaults: [.DEFAULTS_ALL_HOT_KEYS_KEY: serializedDefaults])
   }
 
   func register(hotKey: HotKey, id: HotKey.ID, exclusive: Bool = true) {
@@ -107,7 +107,7 @@ final class HotKeyManager {
     }
 
     if let registration = activeRegistrations[id] {
-      _ = carbonEventsCoreClient.unregisterEventHotKey(registration.ref)
+      _ = carbonEventsCoreClient.unregisterEventHotKey(event: registration.ref)
       activeHotKeyIDs.removeValue(forKey: registration.hotKey)
     }
 
@@ -123,11 +123,11 @@ final class HotKeyManager {
     }
 
     let (hotkeyRef, status) = carbonEventsCoreClient.registerEventHotKey(
-      UInt32(hotKey.key.keyCode),
-      UInt32(hotKey.modifiers.carbon),
-      EventHotKeyID(signature: .HOT_KEY_SIGNATURE, id: carbonID),
-      eventTargetRef,
-      UInt32(exclusive ? kEventHotKeyExclusive : kEventHotKeyNoOptions),
+      keyCode: UInt32(hotKey.key.keyCode),
+      modifiers: UInt32(hotKey.modifiers.carbon),
+      hotKeyID: EventHotKeyID(signature: .HOT_KEY_SIGNATURE, id: carbonID),
+      target: eventTargetRef,
+      options: UInt32(exclusive ? kEventHotKeyExclusive : kEventHotKeyNoOptions),
     )
 
     if status == eventHotKeyExistsErr {
@@ -153,7 +153,7 @@ final class HotKeyManager {
       String.DEFAULTS_KEY_CODE_KEY: hotKey.key.keyCode,
       .DEFAULTS_MODIFIERS_KEY: hotKey.modifiers.carbon,
     ]
-    userDefaultsClient.setAny(container, .DEFAULTS_ALL_HOT_KEYS_KEY)
+    userDefaultsClient.setAny(value: container, forKey: .DEFAULTS_ALL_HOT_KEYS_KEY)
   }
 
   func unregister(id: HotKey.ID) {
@@ -165,10 +165,10 @@ final class HotKeyManager {
 
     var container = userDefaultsClient.dictionary(forKey: .DEFAULTS_ALL_HOT_KEYS_KEY) ?? [:]
     container.removeValue(forKey: String(id))
-    userDefaultsClient.setAny(container, .DEFAULTS_ALL_HOT_KEYS_KEY)
+    userDefaultsClient.setAny(value: container, forKey: .DEFAULTS_ALL_HOT_KEYS_KEY)
 
     if let registration {
-      _ = carbonEventsCoreClient.unregisterEventHotKey(registration.ref)
+      _ = carbonEventsCoreClient.unregisterEventHotKey(event: registration.ref)
     }
   }
 
@@ -222,13 +222,13 @@ final class HotKeyManager {
 
     var eventHotKeyId = EventHotKeyID()
     let error = carbonEventsCoreClient.getEventParameter(
-      event,
-      UInt32(kEventParamDirectObject),
-      UInt32(typeEventHotKeyID),
-      nil,
-      MemoryLayout<EventHotKeyID>.size,
-      nil,
-      &eventHotKeyId,
+      inEvent: event,
+      inName: UInt32(kEventParamDirectObject),
+      inDesiredType: UInt32(typeEventHotKeyID),
+      outActualType: nil,
+      inBufferSize: MemoryLayout<EventHotKeyID>.size,
+      outActualSize: nil,
+      outData: &eventHotKeyId,
     )
     let hotKeyID = Int(eventHotKeyId.id)
 
@@ -245,7 +245,7 @@ final class HotKeyManager {
     }
 
     let eventType: EventType
-    switch Int(carbonEventsCoreClient.getEventKind(event)) {
+    switch Int(carbonEventsCoreClient.getEventKind(eventRef: event)) {
     case kEventHotKeyPressed:
       eventType = .keyDown
 

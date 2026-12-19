@@ -18,7 +18,7 @@ public struct InputSourcePickerView: View {
       set: { sourceID in
         preferredInputSourceID = sourceID
         let selectedSource = sources.first { $0.id == sourceID }
-        inputSourceServiceClient.setPreferredInputSource(selectedSource)
+        inputSourceServiceClient.setPreferredInputSource(source: selectedSource)
       },
     )) {
       InputSourcePickerOptionView(inputSource: nil)

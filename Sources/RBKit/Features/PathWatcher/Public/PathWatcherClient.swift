@@ -39,7 +39,7 @@ extension PathWatcherClient: DependencyKey {
 
       let fileDescriptor: FileDescriptor
       do {
-        fileDescriptor = try fileDescriptorClient.open(path, .readOnly, [.eventOnly])
+        fileDescriptor = try fileDescriptorClient.open(path: path, mode: .readOnly, options: [.eventOnly])
       } catch {
         continuation.finish(throwing: error)
         return stream
@@ -58,7 +58,7 @@ extension PathWatcherClient: DependencyKey {
         dispatchSourceFileSystemObjectClient.cancel(object: source)
         let handle = dispatchSourceFileSystemObjectClient.handle(object: source)
         let fileDescriptor = FileDescriptor(rawValue: handle)
-        try? fileDescriptorClient.close(fileDescriptor)
+        try? fileDescriptorClient.close(fileDescriptor: fileDescriptor)
       }
 
       return stream

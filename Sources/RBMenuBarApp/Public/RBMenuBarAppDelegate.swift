@@ -24,6 +24,7 @@ open class RBMenuBarAppDelegate<GeneralSettingsView: View, OnboardingCustomView:
     let app = NSApplication.shared
     assert(Bundle.main.object(forInfoDictionaryKey: "LSUIElement") as? Bool == true)
     assert(Bundle.main.object(forInfoDictionaryKey: "SUEnableAutomaticChecks") as? Bool == true)
+    assert(Bundle.main.object(forInfoDictionaryKey: "SUAutomaticallyUpdate") as? Bool == true)
     assert(!(Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") as? String ?? "").isEmpty)
     assert(!(Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") as? String ?? "").isEmpty)
     assert(Bundle.main.url(forResource: "MainMenu", withExtension: "xib") == nil)
@@ -60,7 +61,17 @@ open class RBMenuBarAppDelegate<GeneralSettingsView: View, OnboardingCustomView:
     if !menuItems.isEmpty {
       menuItems.append(.separator())
     }
-    menuItems.append(contentsOf: makeMenuItems(settingsSelector: settingsSelector, target: self))
+    let checkForUpdatesMenuItem = NSMenuItem.CheckForUpdates(
+      action: #selector(checkForUpdates(_:)),
+      target: self,
+    )
+    menuItems.append(
+      contentsOf: makeMenuItems(
+        settingsSelector: settingsSelector,
+        checkForUpdatesMenuItem: checkForUpdatesMenuItem,
+        target: self,
+      )
+    )
     menuItems.append(contentsOf: config.debugMenuItems)
 
     let generalMenu = NSMenu(String.appName) {
@@ -87,9 +98,14 @@ open class RBMenuBarAppDelegate<GeneralSettingsView: View, OnboardingCustomView:
       CrashReporterWindow.showModalIfNeeded(email: crashReportEmail)
     }
 
-    // MARK: - Sparkle
-
-    // WIP
+    sparkleClient.start()
+    updatesObservationTask?.cancel()
+    updatesObservationTask = Task { [weak self, sparkleClient] in
+      for await state in sparkleClient.updates() {
+        guard self != nil else { return }
+        checkForUpdatesMenuItem.title = state.menuItemTitle
+      }
+    }
 
     // MARK: - Analytics
 
@@ -156,6 +172,13 @@ open class RBMenuBarAppDelegate<GeneralSettingsView: View, OnboardingCustomView:
   }
 
   @objc
+  open func checkForUpdates(_ sender: Any?) {
+    orderFrontSettingsWindow(sender)
+    settingsWindowController.openPane(identifier: .general)
+    sparkleClient.checkForUpdates()
+  }
+
+  @objc
   open func orderFrontStandardAboutPanel(_: Any?) {
     NSApp.activate(ignoringOtherApps: true)
     var options = [NSApplication.AboutPanelOptionKey: Any]()
@@ -175,7 +198,7 @@ open class RBMenuBarAppDelegate<GeneralSettingsView: View, OnboardingCustomView:
   @objc
   open func showLicensePane(_ sender: Any?) {
     orderFrontSettingsWindow(sender)
-    settingsWindowController.openPane(identifier: "license")
+    settingsWindowController.openPane(identifier: .license)
     NSApplication.shared.activate(ignoringOtherApps: true)
   }
 
@@ -187,7 +210,12 @@ open class RBMenuBarAppDelegate<GeneralSettingsView: View, OnboardingCustomView:
 
   // MARK: Public
 
-  public let generalMenuButton = GeneralMenuButton()
+  public let generalMenuButton: NSPopUpButton = {
+    let button = NSPopUpButton(frame: .zero, pullsDown: true)
+    button.bezelStyle = .toolbar
+    return button
+  }()
+
   public let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
   public let settingsWindowController = SettingsWindowController()
 
@@ -195,7 +223,9 @@ open class RBMenuBarAppDelegate<GeneralSettingsView: View, OnboardingCustomView:
 
   @Dependency(\.analyticsServiceClient) private var analyticsServiceClient
   @Dependency(\.licenseManagerClient) private var licenseManagerClient
+  @Dependency(\.sparkleClient) private var sparkleClient
 
   private var helpURL: URL?
+  private var updatesObservationTask: Task<Void, Never>?
   private var acknowledgements = [Acknowledgement]()
 }

@@ -117,6 +117,7 @@ let package = Package(
       name: "SparkleExtras",
       dependencies: [
         "RBKit",
+        .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
         .product(name: "Dependencies", package: "swift-dependencies"),
         .product(name: "DependenciesMacros", package: "swift-dependencies"),
         .product(name: "Sparkle", package: "Sparkle"),
@@ -124,7 +125,10 @@ let package = Package(
     ),
     .testTarget(
       name: "SparkleExtrasTests",
-      dependencies: ["SparkleExtras"],
+      dependencies: [
+        "SparkleExtras",
+        .product(name: "DependenciesTestSupport", package: "swift-dependencies"),
+      ],
     ),
     .target(
       name: "LicenseKit",
@@ -160,6 +164,7 @@ let package = Package(
       dependencies: [
         "RBMenuBarApp",
         .product(name: "Dependencies", package: "swift-dependencies"),
+        .product(name: "DependenciesTestSupport", package: "swift-dependencies"),
       ],
     ),
   ],

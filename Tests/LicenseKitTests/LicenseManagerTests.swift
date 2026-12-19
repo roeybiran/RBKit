@@ -343,10 +343,9 @@ struct LicenseManagerTests {
     #expect(await iterator.next() == .unlicensed(key: mockKey, error: .deactivated))
   }
 
-  #if DEBUG
-  @Test(arguments: ["YES", "true", "1"])
-  func `debugOverride, with truthy value, should report licensed and never expire`(value: String) async throws {
-    let client = try #require(LicenseManagerClient.debugOverride(rawValue: value))
+  @Test
+  func `licensed, should report licensed and never expire`() async throws {
+    let client = LicenseManagerClient.licensed
     await client.start(mockProductID, mockServerURL, 0)
     client.increaseUsageCount()
     #expect(!client.isExpired())
@@ -356,20 +355,19 @@ struct LicenseManagerTests {
     try await client.deactivateOtherMacs(mockProductID, "DEBUG")
   }
 
-  @Test(arguments: ["NO", "false", "0"])
-  func `debugOverride, with falsy value, should report unlicensed`(value: String) async throws {
-    let client = try #require(LicenseManagerClient.debugOverride(rawValue: value))
+  @Test
+  func `unlicensed, should report unlicensed and expire past limit`() async throws {
+    let client = LicenseManagerClient.unlicensed
+    await client.start(mockProductID, mockServerURL, 1)
+    client.increaseUsageCount()
+    #expect(!client.isExpired())
+    client.increaseUsageCount()
+    #expect(client.isExpired())
     var iterator = client.updates().makeAsyncIterator()
     #expect(await iterator.next() == .unlicensed())
     try await client.activate(mockProductID, "DEBUG")
     try await client.deactivateOtherMacs(mockProductID, "DEBUG")
   }
-
-  @Test(arguments: [nil, "", "maybe"])
-  func `debugOverride, with nil or unrecognized value, should return nil`(value: String?) {
-    #expect(LicenseManagerClient.debugOverride(rawValue: value) == nil)
-  }
-  #endif
 
   @Test
   func `deactivateOtherMacs(productID:key:), should post to the reset endpoint and store the token`() async throws {

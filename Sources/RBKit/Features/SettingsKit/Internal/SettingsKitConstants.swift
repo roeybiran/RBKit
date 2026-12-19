@@ -14,7 +14,7 @@ extension SharedKey where Self == AppStorageKey<Bool>.Default {
   }
 }
 
-extension SharedKey where Self == AppStorageKey<String?> {
+extension SharedKey where Self == AppStorageKey<Pane.ID?> {
   static var settingsWindowLastPaneIdentifier: Self {
     .appStorage(.DEFAULTS_KEY_LAST_PANE_IDENTIFIER)
   }

@@ -28,48 +28,42 @@ extension LicenseManagerClient: DependencyKey {
 
   // MARK: Public
 
-  public static let liveValue: Self = {
-    #if DEBUG
-    if let override = debugOverride() {
-      return override
-    }
-    #endif
-    return Self(
-      start: { productID, serverURL, usageLimit in
-        await manager.start(productID: productID, serverURL: serverURL, usageLimit: usageLimit)
-      },
-      increaseUsageCount: { manager.increaseUsageCount() },
-      isExpired: { manager.isExpired },
-      updates: { manager.updates() },
-      activate: { id, key in
-        try await manager.activate(productID: id, key: key)
-      },
-      deactivateOtherMacs: { id, key in
-        try await manager.deactivateOtherMacs(productID: id, key: key)
-      },
-    )
-  }()
+  public static let liveValue = Self(
+    start: { productID, serverURL, usageLimit in
+      await manager.start(productID: productID, serverURL: serverURL, usageLimit: usageLimit)
+    },
+    increaseUsageCount: { manager.increaseUsageCount() },
+    isExpired: { manager.isExpired },
+    updates: { manager.updates() },
+    activate: { id, key in
+      try await manager.activate(productID: id, key: key)
+    },
+    deactivateOtherMacs: { id, key in
+      try await manager.deactivateOtherMacs(productID: id, key: key)
+    },
+  )
 
   public static let testValue = Self()
 
-  // MARK: Internal
+  public static var licensed: Self {
+    stub(isLicensed: true)
+  }
 
-  #if DEBUG
-  static func debugOverride(
-    rawValue: String? = UserDefaults.standard.string(forKey: "_isLicensed")
-  ) -> Self? {
-    let forced: Bool
-    switch rawValue?.lowercased() {
-    case "yes", "true", "1": forced = true
-    case "no", "false", "0": forced = false
-    default: return nil
-    }
-    let status: LicenseStatus = forced ? .licensed(key: "DEBUG") : .unlicensed()
+  public static var unlicensed: Self {
+    stub(isLicensed: false)
+  }
+
+  // MARK: Private
+
+  @MainActor private static let manager = LicenseManager()
+
+  private static func stub(isLicensed: Bool) -> Self {
+    let status: LicenseStatus = isLicensed ? .licensed(key: "DEBUG") : .unlicensed()
     let trial = LockIsolated((limit: 10, count: 0))
     return Self(
       start: { _, _, limit in trial.withValue { $0.limit = limit } },
       increaseUsageCount: { trial.withValue { $0.count += 1 } },
-      isExpired: { !forced && trial.value.count > trial.value.limit },
+      isExpired: { !isLicensed && trial.value.count > trial.value.limit },
       updates: {
         AsyncStream {
           $0.yield(status)
@@ -80,11 +74,6 @@ extension LicenseManagerClient: DependencyKey {
       deactivateOtherMacs: { _, _ in },
     )
   }
-  #endif
-
-  // MARK: Private
-
-  @MainActor private static let manager = LicenseManager()
 }
 
 extension DependencyValues {

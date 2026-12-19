@@ -2,7 +2,6 @@ import AppKit
 import Foundation
 import LicenseKit
 import RBKit
-import SparkleExtras
 import SwiftUI
 
 @MainActor
@@ -10,11 +9,11 @@ func makeMenuItems(
   settingsSelector: Selector = #selector(
     RBMenuBarAppDelegate<EmptyView, EmptyView>.orderFrontSettingsWindow(_:)
   ),
+  checkForUpdatesMenuItem: NSMenuItem,
   target: AnyObject? = nil,
 ) -> [NSMenuItem] {
   let settingsMenuItem = NSMenuItem.settings(action: settingsSelector, target: target)
 
-  let checkForUpdatesMenuItem = NSMenuItem.CheckForUpdates()
   checkForUpdatesMenuItem.image = NSImage(systemSymbolName: "square.and.arrow.down", accessibilityDescription: nil)
 
   let toggleSettingsWindowFloatsMenuItem = NSMenuItem.ToggleSettingsWindowFloats()

@@ -14,7 +14,7 @@ struct FuzzyMatcherDemo: View {
     }
   }
 
-  @Dependency(\.fzyJS) private var fzyJS
+  @Dependency(\.fzyJSServiceClient) private var fzyJSServiceClient
 
   @State private var query = ""
   @State private var lines = [String]()
@@ -49,13 +49,11 @@ struct FuzzyMatcherDemo: View {
       }
     } else {
       for candidate in lines {
-        let score = await fzyJS.score(trimmedQuery.normalized(), candidate)
-
-        if score <= 0 {
+        guard let score = await fzyJSServiceClient.score(trimmedQuery.normalized(), candidate), score > 0 else {
           continue
         }
 
-        let ranges = await fzyJS.ranges(trimmedQuery.normalized(), candidate)
+        let ranges = await fzyJSServiceClient.ranges(trimmedQuery.normalized(), candidate)
         matches.append(Match(candidate: candidate, score: score, ranges: ranges))
       }
       matches.sort { lhs, rhs in

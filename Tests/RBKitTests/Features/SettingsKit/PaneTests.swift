@@ -32,7 +32,7 @@ struct PaneTests {
 
 @MainActor
 func makeTestPane(_ label: String, identifier: String) -> Pane {
-  Pane(label, identifier: identifier, systemImage: "gearshape") {
+  Pane(label, identifier: Pane.ID(rawValue: identifier), systemImage: "gearshape") {
     Form { Text(label) }
   }
 }

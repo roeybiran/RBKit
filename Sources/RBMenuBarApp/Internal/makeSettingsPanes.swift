@@ -17,7 +17,7 @@ func makeSettingsPanes(
   extraPanes: [Pane],
 ) -> [Pane] {
   var panes: [Pane] = [
-    Pane("General", identifier: "general", systemImage: "gearshape") {
+    Pane("General", identifier: .general, systemImage: "gearshape") {
       GeneralSettingsView(
         statusItem: statusItem,
         permissions: permissions,
@@ -31,7 +31,7 @@ func makeSettingsPanes(
 
   if let storeID {
     panes.append(
-      Pane("License", identifier: "license", systemImage: "checkmark.seal.text.page") {
+      Pane("License", identifier: .license, systemImage: "checkmark.seal.text.page") {
         LicenseDialogView(productID: storeID, purchaseURL: purchaseURL)
       }
     )

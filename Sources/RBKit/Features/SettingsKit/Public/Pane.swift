@@ -24,7 +24,7 @@ public struct Pane: Identifiable {
   @MainActor
   public init(
     _ label: String,
-    identifier: String,
+    identifier: ID,
     systemImage: String,
     @ViewBuilder content: @escaping @MainActor () -> some View,
   ) {
@@ -36,11 +36,23 @@ public struct Pane: Identifiable {
 
   // MARK: Public
 
+  public struct ID: RawRepresentable, Hashable, Sendable, ExpressibleByStringLiteral {
+    public init(rawValue: String) {
+      self.rawValue = rawValue
+    }
+
+    public init(stringLiteral value: String) {
+      rawValue = value
+    }
+
+    public let rawValue: String
+  }
+
   public let label: String
-  public let identifier: String
+  public let identifier: ID
   public let systemImage: String
 
-  public var id: String {
+  public var id: ID {
     identifier
   }
 

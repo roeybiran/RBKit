@@ -122,7 +122,7 @@ open class SettingsWindowController: NSWindowController {
     }
   }
 
-  public func openPane(identifier: String) {
+  public func openPane(identifier: Pane.ID) {
     guard model.panes.contains(where: { $0.id == identifier }) else { return }
     if isWindowLoaded {
       model.selection = identifier
@@ -142,7 +142,7 @@ open class SettingsWindowController: NSWindowController {
   // MARK: Private
 
   @Shared(.isSettingsWindowFloating) private var isSettingsWindowFloating = false
-  @Shared(.settingsWindowLastPaneIdentifier) private var storedSelectedPaneIdentifier: String? = nil
+  @Shared(.settingsWindowLastPaneIdentifier) private var storedSelectedPaneIdentifier: Pane.ID? = nil
   private var isSettingsWindowFloatingCancellable: AnyCancellable?
 
   private func selectionDidChange() {

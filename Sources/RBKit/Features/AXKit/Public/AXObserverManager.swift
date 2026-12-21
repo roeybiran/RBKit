@@ -46,17 +46,22 @@ public actor AXObserverManager<AXClient: AXClientProtocol, RunLoopClient: CFRunL
     observers[process] = ObserverData(token: UUID(), observer: outObserver, box: box)
   }
 
-  public func add(notification: AXNotification, to process: pid_t, element: AXClient.UIElement) throws(AXClientError) {
-    guard let observerData = observers[process] else {
-      throw .unknown
+  @concurrent
+  public nonisolated func add(
+    notification: AXNotification,
+    to process: pid_t,
+    element: AXClient.UIElement,
+  ) async throws(AXClientError) {
+    let target = try await observerTarget(for: process)
+    let result = withExtendedLifetime(target.box) {
+      let refcon = UnsafeMutableRawPointer(Unmanaged.passUnretained(target.box).toOpaque())
+      return client.observerAddNotification(
+        observer: target.observer,
+        element: element,
+        notification: notification.rawValue as CFString,
+        refcon: refcon,
+      )
     }
-    let refcon = UnsafeMutableRawPointer(Unmanaged.passUnretained(observerData.box).toOpaque())
-    let result = client.observerAddNotification(
-      observer: observerData.observer,
-      element: element,
-      notification: notification.rawValue as CFString,
-      refcon: refcon,
-    )
     guard result == .success else {
       throw AXClientError(axError: result)
     }
@@ -105,6 +110,12 @@ public actor AXObserverManager<AXClient: AXClientProtocol, RunLoopClient: CFRunL
 
   // MARK: Private
 
+  // swiftlint:disable:next no_unchecked_sendable
+  private struct ObserverTarget: @unchecked Sendable {
+    let observer: AXClient.Observer
+    let box: AXObserverCallbackBox<AXClient.ObserverCallback, AXClient.ObserverCallbackWithInfo>
+  }
+
   private struct ObserverData {
     let token: UUID
     let observer: AXClient.Observer
@@ -116,6 +127,13 @@ public actor AXObserverManager<AXClient: AXClientProtocol, RunLoopClient: CFRunL
   private let client: AXClient
   private let runLoopClient: RunLoopClient
   private var observers = [pid_t: ObserverData]()
+
+  private func observerTarget(for process: pid_t) throws(AXClientError) -> ObserverTarget {
+    guard let observerData = observers[process] else {
+      throw .unknown
+    }
+    return ObserverTarget(observer: observerData.observer, box: observerData.box)
+  }
 
   private func removeObserver(
     process: pid_t,

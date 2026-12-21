@@ -173,4 +173,67 @@ struct `AXObserverManager Tests` {
       #expect(error == .unknown)
     }
   }
+
+  @Test
+  func `add, with AXError, should propagate error`() async throws {
+    let mockClient = AXClientMock()
+    let mockRunLoopClient = CFRunLoopClientMock()
+    let pid: pid_t = 12345
+    let element = UIElementMock()
+
+    mockClient._observerCreate = { _, _, outObserver in
+      outObserver.pointee = ObserverMock(id: "obs")
+      return .success
+    }
+    mockClient._observerAddNotification = { _, _, _ in .cannotComplete }
+
+    let manager = AXObserverManager(client: mockClient, runLoopClient: mockRunLoopClient)
+    try await manager.createObserver(process: pid)
+
+    do {
+      try await manager.add(notification: .titleChanged, to: pid, element: element)
+      Issue.record("Expected add(notification:to:element:) to throw")
+    } catch {
+      #expect(error == .cannotComplete)
+    }
+  }
+
+  @Test
+  func `add, blocked for one process, does not block observer operations for another process`() async throws {
+    let mockClient = AXClientMock()
+    let mockRunLoopClient = CFRunLoopClientMock()
+    let (pid1Started, pid1StartedCont) = AsyncStream<Void>.makeStream()
+    let releasePID1 = DispatchSemaphore(value: 0)
+    let elem1 = UIElementMock(id: "elem-1")
+    let elem2 = UIElementMock(id: "elem-2")
+
+    mockClient._observerCreate = { pid, _, outObserver in
+      outObserver.pointee = ObserverMock(id: "obs-\(pid)")
+      return .success
+    }
+    mockClient._observerAddNotification = { _, element, _ in
+      if element.id == "elem-1" {
+        pid1StartedCont.yield(())
+        releasePID1.wait()
+      }
+      return .success
+    }
+
+    let manager = AXObserverManager(client: mockClient, runLoopClient: mockRunLoopClient)
+    try await manager.createObserver(process: 1)
+
+    let blockedTask = Task {
+      try await manager.add(notification: .titleChanged, to: 1, element: elem1)
+    }
+    defer { releasePID1.signal() }
+    for await _ in pid1Started {
+      break
+    }
+
+    try await manager.createObserver(process: 2)
+    try await manager.add(notification: .titleChanged, to: 2, element: elem2)
+
+    releasePID1.signal()
+    try await blockedTask.value
+  }
 }

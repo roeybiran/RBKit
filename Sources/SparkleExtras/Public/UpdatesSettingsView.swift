@@ -10,27 +10,31 @@ public struct UpdatesSettingsView: View {
   // MARK: Public
 
   public var body: some View {
+    @Bindable var store = store
     LabeledContent {
       actionControls
     } label: {
       VStack(alignment: .leading, spacing: 4) {
-        Text("Software Updates")
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+          Text("Software Updates")
+          if let detailLink = store.detailLink {
+            Link(detailLink.title, destination: detailLink.url)
+              .font(.callout)
+              .transition(.opacity)
+          }
+        }
         Text(store.statusText)
           .font(.callout)
-          .foregroundStyle(store.isError ? .red : .secondary)
-          .fixedSize(horizontal: false, vertical: true)
+          .monospacedDigit()
+          .foregroundStyle(.secondary)
+          .lineLimit(1)
+          .truncationMode(.tail)
+          .help(store.statusText)
           .contentTransition(.numericText())
-          .transition(.opacity.combined(with: .offset(y: 3)))
-        if let detailLink = store.detailLink {
-          Link(detailLink.title, destination: detailLink.url)
-            .font(.callout)
-            .transition(.opacity.combined(with: .offset(y: 3)))
-        }
-        progressView
       }
-      .animation(.smooth(duration: 0.25), value: store.updateState)
     }
     .animation(.smooth(duration: 0.25), value: store.updateState)
+    .alert($store.scope(state: \.alert, action: \.alert))
     .task {
       await store.send(.task).finish()
     }
@@ -42,8 +46,15 @@ public struct UpdatesSettingsView: View {
     UpdatesSettingsFeature()
   }
 
-  @ViewBuilder
   private var actionControls: some View {
+    HStack(spacing: 8) {
+      progressView
+      primaryButton
+    }
+  }
+
+  @ViewBuilder
+  private var primaryButton: some View {
     if store.isPrimaryButtonProminent {
       Button(store.primaryButtonTitle) {
         store.send(.primaryButtonTapped)
@@ -66,13 +77,15 @@ public struct UpdatesSettingsView: View {
 
     case .indeterminate:
       ProgressView()
-        .progressViewStyle(.linear)
+        .progressViewStyle(.circular)
         .controlSize(.small)
+        .transition(.opacity)
 
     case .determinate(let value):
       ProgressView(value: value)
-        .progressViewStyle(.linear)
+        .progressViewStyle(.circular)
         .controlSize(.small)
+        .transition(.opacity)
     }
   }
 

@@ -31,10 +31,11 @@ struct UpdatesSettingsFeature {
     var updateState = UpdateState.idle
     var lastUpdateCheckDate: Date?
     var currentVersion = "Unknown"
+    @Presents var alert: AlertState<Action.Alert>?
 
     var statusText: String {
       switch updateState {
-      case .idle:
+      case .idle, .error:
         if let lastUpdateCheckDate {
           return "Last checked \(lastUpdateCheckDate.formatted(date: .abbreviated, time: .shortened))"
         }
@@ -72,9 +73,6 @@ struct UpdatesSettingsFeature {
 
       case .informationOnly(let info):
         return "Version \(info.version) is available"
-
-      case .error(let message):
-        return message
       }
     }
 
@@ -123,7 +121,7 @@ struct UpdatesSettingsFeature {
 
     var primaryButtonTitle: String {
       switch updateState {
-      case .idle, .upToDate, .informationOnly:
+      case .idle, .upToDate, .informationOnly, .error:
         "Check for Updates"
       case .checking:
         "Cancel"
@@ -137,8 +135,6 @@ struct UpdatesSettingsFeature {
         "Install and Relaunch"
       case .installing:
         "Installing…"
-      case .error:
-        "Try Again"
       }
     }
 
@@ -148,13 +144,6 @@ struct UpdatesSettingsFeature {
 
     var isPrimaryButtonProminent: Bool {
       primaryAction == .downloadAndInstall || primaryAction == .installAndRelaunch
-    }
-
-    var isError: Bool {
-      if case .error = updateState {
-        return true
-      }
-      return false
     }
 
     var detailLink: DetailLink? {
@@ -190,6 +179,12 @@ struct UpdatesSettingsFeature {
     case task
     case updateStateChanged(UpdateState, lastUpdateCheckDate: Date?)
     case primaryButtonTapped
+    case alert(PresentationAction<Alert>)
+
+    @CasePathable
+    enum Alert: Equatable {
+      case retry
+    }
   }
 
   var body: some ReducerOf<Self> {
@@ -208,6 +203,20 @@ struct UpdatesSettingsFeature {
       case .updateStateChanged(let updateState, let lastUpdateCheckDate):
         state.updateState = updateState
         state.lastUpdateCheckDate = lastUpdateCheckDate
+        if case .error(let message) = updateState {
+          state.alert = AlertState {
+            TextState("Update Error")
+          } actions: {
+            ButtonState(action: .retry) {
+              TextState("Try Again")
+            }
+            ButtonState(role: .cancel) {
+              TextState("OK")
+            }
+          } message: {
+            TextState(message)
+          }
+        }
         return .none
 
       case .primaryButtonTapped:
@@ -226,8 +235,19 @@ struct UpdatesSettingsFeature {
             }
           }
         }
+
+      case .alert(.presented(.retry)):
+        return .run { _ in
+          await MainActor.run {
+            sparkleClient.checkForUpdates()
+          }
+        }
+
+      case .alert:
+        return .none
       }
     }
+    .ifLet(\.$alert, action: \.alert)
   }
 
   // MARK: Private

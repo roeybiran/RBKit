@@ -38,7 +38,7 @@ struct UpdatesSettingsFeatureTests {
     #expect(store.state.primaryAction == .check)
     #expect(store.state.primaryButtonTitle == "Check for Updates")
     #expect(!store.state.isPrimaryButtonProminent)
-    #expect(!store.state.isError)
+    #expect(store.state.alert == nil)
 
     stream.continuation.yield(.checking)
     await store.receive(.updateStateChanged(.checking, lastUpdateCheckDate: nil)) {
@@ -137,11 +137,22 @@ struct UpdatesSettingsFeatureTests {
     stream.continuation.yield(.error("Server unreachable"))
     await store.receive(.updateStateChanged(.error("Server unreachable"), lastUpdateCheckDate: nil)) {
       $0.updateState = .error("Server unreachable")
+      $0.alert = AlertState {
+        TextState("Update Error")
+      } actions: {
+        ButtonState(action: .retry) {
+          TextState("Try Again")
+        }
+        ButtonState(role: .cancel) {
+          TextState("OK")
+        }
+      } message: {
+        TextState("Server unreachable")
+      }
     }
-    #expect(store.state.statusText == "Server unreachable")
-    #expect(store.state.isError)
+    #expect(store.state.statusText == "Version 1.0.0")
     #expect(store.state.primaryAction == .retry)
-    #expect(store.state.primaryButtonTitle == "Try Again")
+    #expect(store.state.primaryButtonTitle == "Check for Updates")
 
     stream.continuation.finish()
     await task.cancel()
@@ -185,10 +196,25 @@ struct UpdatesSettingsFeatureTests {
 
     await store.send(.updateStateChanged(.error("Failed"), lastUpdateCheckDate: nil)) {
       $0.updateState = .error("Failed")
+      $0.alert = AlertState {
+        TextState("Update Error")
+      } actions: {
+        ButtonState(action: .retry) {
+          TextState("Try Again")
+        }
+        ButtonState(role: .cancel) {
+          TextState("OK")
+        }
+      } message: {
+        TextState("Failed")
+      }
+    }
+    await store.send(.alert(.presented(.retry))) {
+      $0.alert = nil
     }
     await store.send(.primaryButtonTapped)
 
-    #expect(calls.value == ["check", "cancel", "download", "install", "check"])
+    #expect(calls.value == ["check", "cancel", "download", "install", "check", "check"])
   }
 
   @Test

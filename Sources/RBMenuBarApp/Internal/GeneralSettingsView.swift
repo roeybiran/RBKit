@@ -17,11 +17,11 @@ struct GeneralSettingsView<GeneralSettingsContent: View>: View {
 
   var body: some View {
     Form {
-      if let leadingGeneralSettingsView {
-        leadingGeneralSettingsView
-      }
       Section("Updates") {
         UpdatesSettingsView()
+      }
+      if let leadingGeneralSettingsView {
+        leadingGeneralSettingsView
       }
       Section("App") {
         MenuBarExtraSettingView(statusItem: statusItem)

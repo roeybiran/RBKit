@@ -62,6 +62,9 @@ public final class RBLabel: NSView {
   @Invalidating(.display, .layout, .intrinsicContentSize)
   public var stringValue = ""
 
+  @Invalidating(.display, .layout, .intrinsicContentSize)
+  public var attributedStringValue: NSAttributedString? = nil
+
   public var backgroundColor: NSColor {
     contentColor.withAlphaComponent(0.1)
   }
@@ -147,6 +150,21 @@ public final class RBLabel: NSView {
 
     image?.draw(rect: imageRect, tint: contentTintColor)
 
+    if let resolvedAttributedString {
+      let mutable = NSMutableAttributedString(attributedString: resolvedAttributedString)
+      let fullRange = NSRange(location: 0, length: mutable.length)
+      mutable.addAttributes([
+        .foregroundColor: contentTintColor,
+        .paragraphStyle: Self.paragraphStyle,
+      ], range: fullRange)
+      mutable.draw(
+        with: textRect,
+        options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine],
+        context: nil,
+      )
+      return
+    }
+
     if stringValue.isEmpty { return }
 
     NSString(string: stringValue).draw(
@@ -162,10 +180,13 @@ public final class RBLabel: NSView {
   }
 
   public func accessibilityValue() -> String? {
-    stringValue
+    resolvedAttributedString?.string ?? stringValue
   }
 
   public func measuredTextFittingSize() -> CGSize {
+    if let resolvedAttributedString {
+      return resolvedAttributedString.size()
+    }
     let key = TextSizeCache.Key(
       fontName: font.fontName,
       fontSize: font.pointSize,
@@ -181,6 +202,18 @@ public final class RBLabel: NSView {
 
   private var imageRect = CGRect.zero
   private var textRect = CGRect.zero
+
+  private var resolvedAttributedString: NSAttributedString? {
+    guard let attributedStringValue, attributedStringValue.length > 0 else { return nil }
+    let resolved = NSMutableAttributedString(attributedString: attributedStringValue)
+    let fullRange = NSRange(location: 0, length: resolved.length)
+    attributedStringValue.enumerateAttribute(.font, in: fullRange) { value, range, _ in
+      if value == nil {
+        resolved.addAttribute(.font, value: font, range: range)
+      }
+    }
+    return resolved
+  }
 }
 
 // MARK: NSAccessibilityStaticText

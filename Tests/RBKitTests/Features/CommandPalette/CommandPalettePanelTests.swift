@@ -5,8 +5,12 @@ import Testing
 
 @testable import RBKit
 
+// MARK: - CommandPalettePanelTests
+
 @MainActor
 struct CommandPalettePanelTests {
+
+  // MARK: Internal
 
   @Test
   func `init should configure window appearance properties`() {
@@ -272,5 +276,187 @@ struct CommandPalettePanelTests {
 
       #expect(remaining.visibleFrame.contains(panel.frame))
     }
+  }
+
+  @Test
+  func `first click on a non-key panel starts a drag while the button stays pressed`() throws {
+    try withDragPanel(pressedMouseButtons: 1) { panel, mouse in
+      try #require(!panel.isKeyWindow)
+      panel.steps = [.move(CGPoint(x: 340, y: 230))]
+
+      panel.sendEvent(try panel.mouseEvent(.leftMouseDown))
+
+      #expect(mouse.location == CGPoint(x: 340, y: 230))
+      #expect(panel.trackingCount == 1)
+      #expect(panel.frame.origin == CGPoint(x: 140, y: 130))
+    }
+  }
+
+  @Test
+  func `first click on a non-key panel does not drag once the button is released`() throws {
+    try withDragPanel(pressedMouseButtons: 0) { panel, _ in
+      try #require(!panel.isKeyWindow)
+      panel.steps = [.move(CGPoint(x: 340, y: 230))]
+
+      panel.sendEvent(try panel.mouseEvent(.leftMouseDown))
+
+      #expect(panel.trackingCount == 0)
+      #expect(panel.frame.origin == CGPoint(x: 100, y: 100))
+    }
+  }
+
+  @Test
+  func `drag keeps the top edge under the cursor when the height changes midway`() throws {
+    try withDragPanel { panel, _ in
+      panel.steps = [
+        .move(CGPoint(x: 320, y: 220)),
+        .perform { panel in
+          var frame = panel.frame
+          frame.origin.y -= 100
+          frame.size.height += 100
+          panel.setFrame(frame, display: false)
+        },
+        .move(CGPoint(x: 340, y: 230)),
+      ]
+
+      panel.mouseDown(with: try panel.mouseEvent(.leftMouseDown))
+
+      #expect(panel.frame == CGRect(x: 140, y: 30, width: 400, height: 300))
+    }
+  }
+
+  @Test
+  func `closing the panel midway ends the drag`() throws {
+    try withDragPanel { panel, _ in
+      panel.steps = [
+        .move(CGPoint(x: 320, y: 220)),
+        .perform { $0.close() },
+        .move(CGPoint(x: 340, y: 230)),
+        .move(CGPoint(x: 360, y: 240)),
+      ]
+
+      panel.mouseDown(with: try panel.mouseEvent(.leftMouseDown))
+
+      #expect(panel.frame.origin == CGPoint(x: 120, y: 120))
+      #expect(panel.steps.count == 1)
+    }
+  }
+
+  @Test
+  func `disabling snapping midway ends the drag`() throws {
+    try withDragPanel { panel, _ in
+      panel.steps = [
+        .move(CGPoint(x: 320, y: 220)),
+        .perform { $0.isWindowSnappingEnabled = false },
+        .move(CGPoint(x: 340, y: 230)),
+        .move(CGPoint(x: 360, y: 240)),
+      ]
+
+      panel.mouseDown(with: try panel.mouseEvent(.leftMouseDown))
+
+      #expect(panel.frame.origin == CGPoint(x: 120, y: 120))
+      #expect(panel.steps.count == 1)
+    }
+  }
+
+  @Test
+  func `fast drag across the screen center does not snap back to it`() throws {
+    try withDragPanel { panel, _ in
+      panel.steps = [
+        .move(CGPoint(x: 900, y: 200)),
+        .move(CGPoint(x: 1050, y: 200)),
+      ]
+
+      panel.mouseDown(with: try panel.mouseEvent(.leftMouseDown))
+
+      #expect(panel.frame.origin == CGPoint(x: 850, y: 100))
+    }
+  }
+
+  // MARK: Private
+
+  private func withDragPanel(
+    pressedMouseButtons: Int = 1,
+    operation: (ScriptedDragPanel, MouseMock) throws -> Void,
+  ) throws {
+    let mouse = MouseMock()
+    try withDependencies { d in
+      d.notificationCenter = NotificationCenter()
+      d.preferredScreenClient.preferredScreen = { nil }
+      d.screenClient.screens = { [.mock(x: 0, y: 0, w: 1920, h: 1080)] }
+      d.nsWorkspaceClient.accessibilityDisplayShouldReduceMotion = { true }
+      d.nsEventClient.mouseLocation = { mouse.location }
+      d.nsEventClient.pressedMouseButtons = { pressedMouseButtons }
+    } operation: {
+      let panel = ScriptedDragPanel(
+        contentRect: NSRect(x: 100, y: 100, width: 400, height: 200),
+        styleMask: [],
+        backing: .buffered,
+        defer: false,
+      )
+      panel.mouse = mouse
+      panel.alphaValue = 0
+      panel.orderFrontRegardless()
+      defer { panel.close() }
+      panel.setFrame(CGRect(x: 100, y: 100, width: 400, height: 200), display: false)
+      try operation(panel, mouse)
+    }
+  }
+}
+
+// MARK: - MouseMock
+
+@MainActor
+private final class MouseMock {
+  var location = CGPoint(x: 300, y: 200)
+}
+
+// MARK: - ScriptedDragPanel
+
+private final class ScriptedDragPanel: CommandPalettePanel {
+  enum Step {
+    case move(CGPoint)
+    case perform((ScriptedDragPanel) -> Void)
+  }
+
+  var mouse: MouseMock?
+  var steps = [Step]()
+  var trackingCount = 0
+
+  override func trackEvents(
+    matching _: NSEvent.EventTypeMask,
+    timeout _: TimeInterval,
+    mode _: RunLoop.Mode,
+    handler trackingHandler: (NSEvent?, UnsafeMutablePointer<ObjCBool>) -> Void,
+  ) {
+    trackingCount += 1
+    var stop = ObjCBool(false)
+    while !stop.boolValue, !steps.isEmpty {
+      switch steps.removeFirst() {
+      case .move(let location):
+        mouse?.location = location
+        trackingHandler(try? mouseEvent(.leftMouseDragged), &stop)
+
+      case .perform(let action):
+        action(self)
+      }
+    }
+    if !stop.boolValue {
+      trackingHandler(try? mouseEvent(.leftMouseUp), &stop)
+    }
+  }
+
+  func mouseEvent(_ type: NSEvent.EventType) throws -> NSEvent {
+    try #require(NSEvent.mouseEvent(
+      with: type,
+      location: CGPoint(x: 200, y: 100),
+      modifierFlags: [],
+      timestamp: 0,
+      windowNumber: windowNumber,
+      context: nil,
+      eventNumber: 0,
+      clickCount: 1,
+      pressure: 1,
+    ))
   }
 }

@@ -20,10 +20,8 @@ struct GeneralSettingsView<GeneralSettingsContent: View>: View {
       if let leadingGeneralSettingsView {
         leadingGeneralSettingsView
       }
-      Section("Updates") {
+      Section("System") {
         UpdatesSettingsView()
-      }
-      Section("App") {
         MenuBarExtraSettingView(statusItem: statusItem)
         LoginItemView()
       }

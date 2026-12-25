@@ -124,7 +124,7 @@ struct CommandPalettePositionManagerTests {
   }
 
   @Test
-  func `topLeftPoint without saved coordinates should center on preferred screen`() {
+  func `topLeftPoint without saved coordinates should position at horizontal center and upper fifth`() {
     seedCommandPaletteState(xFraction: nil, yFraction: nil)
 
     let topLeftPoint = withDependencies { d in
@@ -134,7 +134,7 @@ struct CommandPalettePositionManagerTests {
       CommandPalettePositionManager().topLeftPoint(for: TEST_FRAME)
     }
 
-    #expect(topLeftPoint == CGPoint(x: 720, y: 675))
+    #expect(topLeftPoint == CGPoint(x: 720, y: 864))
   }
 
   @Test

@@ -74,4 +74,40 @@ struct RBLabelTests {
 
     #expect(label.contentTintColor.isEqual(NSColor.alternateSelectedControlTextColor))
   }
+
+  @Test
+  func `attributed string without a font is measured with the label font`() {
+    let label = RBLabel()
+    label.fontSize = 24
+    label.attributedStringValue = NSAttributedString(string: "Recent")
+
+    #expect(
+      label.measuredTextFittingSize()
+        == NSAttributedString(string: "Recent", attributes: [.font: label.font]).size()
+    )
+  }
+
+  @Test
+  func `attributed string keeps its own font`() {
+    let label = RBLabel()
+    let string = NSAttributedString(string: "Recent", attributes: [.font: NSFont.systemFont(ofSize: 30)])
+    label.attributedStringValue = string
+
+    #expect(label.measuredTextFittingSize() == string.size())
+  }
+
+  @Test
+  func `empty attributed string falls back to string value`() {
+    let label = withDependencies {
+      $0.textSizeClient = .liveValue
+    } operation: {
+      RBLabel()
+    }
+    label.stringValue = "Recent"
+    let expectedSize = label.measuredTextFittingSize()
+    label.attributedStringValue = NSAttributedString()
+
+    #expect(label.measuredTextFittingSize() == expectedSize)
+    #expect(label.accessibilityValue() == "Recent")
+  }
 }

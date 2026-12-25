@@ -11,6 +11,7 @@ public struct NSEventClient: Sendable {
   public var keyRepeatDelay: @MainActor @Sendable () -> TimeInterval = { .zero }
   public var keyRepeatInterval: @MainActor @Sendable () -> TimeInterval = { .zero }
   public var mouseLocation: @MainActor @Sendable () -> NSPoint = { .zero }
+  public var pressedMouseButtons: @MainActor @Sendable () -> Int = { 0 }
   public var globalEvents: @MainActor @Sendable (_ mask: NSEvent.EventTypeMask) -> AsyncStream<NSEventValue> = {
     _ in AsyncStream { $0.finish() }
   }
@@ -34,6 +35,7 @@ extension NSEventClient: DependencyKey {
     keyRepeatDelay: { NSEvent.keyRepeatDelay },
     keyRepeatInterval: { NSEvent.keyRepeatInterval },
     mouseLocation: { NSEvent.mouseLocation },
+    pressedMouseButtons: { NSEvent.pressedMouseButtons },
     globalEvents: { mask in
       let (stream, continuation) = AsyncStream.makeStream(of: NSEventValue.self)
       nonisolated(unsafe) let monitor =

@@ -34,12 +34,20 @@ struct CommandPalettePositionManager {
     }
   }
 
+  func clearSavedPosition() {
+    $windowOriginXFraction.withLock { $0 = nil }
+    $windowOriginYFraction.withLock { $0 = nil }
+  }
+
   func topLeftPoint(for frame: CGRect) -> CGPoint? {
     guard let targetScreen = preferredScreenClient.preferredScreen() else {
       return nil
     }
+    return topLeftPoint(for: frame, on: targetScreen)
+  }
 
-    let visibleFrame = targetScreen.visibleFrame
+  func topLeftPoint(for frame: CGRect, on screen: Screen) -> CGPoint? {
+    let visibleFrame = screen.visibleFrame
     guard visibleFrame.width > 0, visibleFrame.height > 0 else {
       return nil
     }
@@ -52,7 +60,7 @@ struct CommandPalettePositionManager {
       rawY = visibleFrame.maxY - (visibleFrame.height * yFraction)
     } else {
       rawX = visibleFrame.midX - (frame.width / 2)
-      rawY = visibleFrame.midY + (frame.height / 2)
+      rawY = visibleFrame.maxY - (visibleFrame.height * 0.2)
     }
 
     let maxX = max(visibleFrame.minX, visibleFrame.maxX - frame.width)

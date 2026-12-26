@@ -44,11 +44,18 @@ final class SnapGuideOverlayWindow: NSWindow {
     let localLeadingX = state.guideLeadingX.map { $0 - screenFrame.minX }
     let localTopY = state.guideTopY.map { $0 - screenFrame.minY }
 
+    if level != parentWindow.level {
+      level = parentWindow.level
+    }
+
+    NSAnimationContext.runAnimationGroup { context in
+      context.duration = 0
+      animator().alphaValue = 1
+    }
+    alphaValue = 1
+
     if !isVisible {
-      alphaValue = 1
       order(.above, relativeTo: parentWindow.windowNumber)
-    } else if alphaValue < 1 {
-      alphaValue = 1
     }
 
     guideView.update(

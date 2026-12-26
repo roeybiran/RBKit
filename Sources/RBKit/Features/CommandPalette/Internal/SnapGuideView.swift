@@ -79,9 +79,11 @@ final class SnapGuideView: NSView {
   }
 
   private func applyColors() {
-    let color = NSColor.controlAccentColor.withAlphaComponent(0.85).cgColor
-    leadingLineLayer.strokeColor = color
-    topLineLayer.strokeColor = color
+    effectiveAppearance.performAsCurrentDrawingAppearance {
+      let color = NSColor.controlAccentColor.withAlphaComponent(0.85).cgColor
+      leadingLineLayer.strokeColor = color
+      topLineLayer.strokeColor = color
+    }
   }
 
   private func setOpacity(_ opacity: Float, on lineLayer: CALayer, reduceMotion: Bool) {

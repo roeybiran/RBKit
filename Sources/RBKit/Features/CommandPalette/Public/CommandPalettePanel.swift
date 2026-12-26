@@ -149,6 +149,7 @@ open class CommandPalettePanel: NSPanel {
 
   @Dependency(\.notificationCenter) private var notificationCenter
   @Dependency(\.nsEventClient) private var nsEventClient
+  @Dependency(\.nsHapticFeedbackClient) private var nsHapticFeedbackClient
   @Dependency(\.nsWorkspaceClient) private var nsWorkspaceClient
   private var manager = CommandPalettePanelManager()
   private var snapGuideOverlay: SnapGuideOverlayWindow?
@@ -177,13 +178,19 @@ open class CommandPalettePanel: NSPanel {
 
   private func trackSnappingDrag() {
     manager.beginDrag(frame: frame, mouseLocation: nsEventClient.mouseLocation())
-    defer { manager.endDrag() }
     let reduceMotion = nsWorkspaceClient.accessibilityDisplayShouldReduceMotion()
     let overlay = snapGuideOverlay ?? {
       let overlay = SnapGuideOverlayWindow()
       snapGuideOverlay = overlay
       return overlay
     }()
+    var didDismissOverlay = false
+    defer {
+      manager.endDrag()
+      if !didDismissOverlay {
+        overlay.dismiss(reduceMotion: true)
+      }
+    }
 
     trackEvents(
       matching: [.leftMouseDragged, .leftMouseUp, .flagsChanged],
@@ -191,17 +198,21 @@ open class CommandPalettePanel: NSPanel {
       mode: .eventTracking,
     ) { [weak self] trackingEvent, stop in
       guard let self, let trackingEvent else {
+        didDismissOverlay = true
+        overlay.dismiss(reduceMotion: true)
         stop.pointee = true
         return
       }
 
       guard isVisible, isWindowSnappingEnabled else {
+        didDismissOverlay = true
         overlay.dismiss(reduceMotion: true)
         stop.pointee = true
         return
       }
 
       if trackingEvent.type == .leftMouseUp {
+        didDismissOverlay = true
         overlay.dismiss(reduceMotion: reduceMotion)
         stop.pointee = true
         return
@@ -224,7 +235,7 @@ open class CommandPalettePanel: NSPanel {
       )
 
       if result.didSnapX || result.didSnapY {
-        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+        nsHapticFeedbackClient.perform(pattern: .alignment, performanceTime: .now)
       }
     }
   }

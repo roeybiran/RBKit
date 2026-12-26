@@ -153,10 +153,16 @@ public final class RBLabel: NSView {
     if let resolvedAttributedString {
       let mutable = NSMutableAttributedString(attributedString: resolvedAttributedString)
       let fullRange = NSRange(location: 0, length: mutable.length)
-      mutable.addAttributes([
-        .foregroundColor: contentTintColor,
-        .paragraphStyle: Self.paragraphStyle,
-      ], range: fullRange)
+      mutable.addAttribute(.paragraphStyle, value: Self.paragraphStyle, range: fullRange)
+      if isSelected {
+        mutable.addAttribute(.foregroundColor, value: selectedContentColor, range: fullRange)
+      } else {
+        mutable.enumerateAttribute(.foregroundColor, in: fullRange) { value, range, _ in
+          if value == nil {
+            mutable.addAttribute(.foregroundColor, value: contentColor, range: range)
+          }
+        }
+      }
       mutable.draw(
         with: textRect,
         options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine],

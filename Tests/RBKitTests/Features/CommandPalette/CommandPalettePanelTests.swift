@@ -2,7 +2,6 @@ import AppKit
 import Dependencies
 import Sharing
 import Testing
-
 @testable import RBKit
 
 // MARK: - CommandPalettePanelTests
@@ -289,7 +288,7 @@ struct CommandPalettePanelTests {
       try #require(!panel.isKeyWindow)
       panel.steps = [.move(CGPoint(x: 340, y: 230))]
 
-      panel.sendEvent(try panel.mouseEvent(.leftMouseDown))
+      try panel.sendEvent(panel.mouseEvent(.leftMouseDown))
 
       #expect(mouse.location == CGPoint(x: 340, y: 230))
       #expect(panel.trackingCount == 1)
@@ -303,7 +302,7 @@ struct CommandPalettePanelTests {
       try #require(!panel.isKeyWindow)
       panel.steps = [.move(CGPoint(x: 340, y: 230))]
 
-      panel.sendEvent(try panel.mouseEvent(.leftMouseDown))
+      try panel.sendEvent(panel.mouseEvent(.leftMouseDown))
 
       #expect(panel.trackingCount == 0)
       #expect(panel.frame.origin == CGPoint(x: 100, y: 100))
@@ -324,7 +323,7 @@ struct CommandPalettePanelTests {
         .move(CGPoint(x: 340, y: 230)),
       ]
 
-      panel.mouseDown(with: try panel.mouseEvent(.leftMouseDown))
+      try panel.mouseDown(with: panel.mouseEvent(.leftMouseDown))
 
       #expect(panel.frame == CGRect(x: 140, y: 30, width: 400, height: 300))
     }
@@ -340,7 +339,7 @@ struct CommandPalettePanelTests {
         .move(CGPoint(x: 360, y: 240)),
       ]
 
-      panel.mouseDown(with: try panel.mouseEvent(.leftMouseDown))
+      try panel.mouseDown(with: panel.mouseEvent(.leftMouseDown))
 
       #expect(panel.frame.origin == CGPoint(x: 120, y: 120))
       #expect(panel.steps.count == 1)
@@ -357,7 +356,7 @@ struct CommandPalettePanelTests {
         .move(CGPoint(x: 360, y: 240)),
       ]
 
-      panel.mouseDown(with: try panel.mouseEvent(.leftMouseDown))
+      try panel.mouseDown(with: panel.mouseEvent(.leftMouseDown))
 
       #expect(panel.frame.origin == CGPoint(x: 120, y: 120))
       #expect(panel.steps.count == 1)
@@ -372,9 +371,127 @@ struct CommandPalettePanelTests {
         .move(CGPoint(x: 1050, y: 200)),
       ]
 
-      panel.mouseDown(with: try panel.mouseEvent(.leftMouseDown))
+      try panel.mouseDown(with: panel.mouseEvent(.leftMouseDown))
 
       #expect(panel.frame.origin == CGPoint(x: 850, y: 100))
+      #expect(panel.hapticPatterns.isEmpty)
+    }
+  }
+
+  @Test
+  func `drag snaps horizontally to screen center and performs alignment haptic`() throws {
+    try withDragPanel { panel, _ in
+      panel.steps = [
+        .move(CGPoint(x: 970, y: 300))
+      ]
+
+      try panel.mouseDown(with: panel.mouseEvent(.leftMouseDown))
+
+      #expect(panel.frame.origin == CGPoint(x: 760, y: 200))
+      #expect(panel.hapticPatterns == [.alignment])
+    }
+  }
+
+  @Test
+  func `drag catches horizontal snap line when dragging briskly across it`() throws {
+    try withDragPanel { panel, _ in
+      panel.steps = [
+        .move(CGPoint(x: 936, y: 300)),
+        .move(CGPoint(x: 986, y: 300)),
+      ]
+
+      try panel.mouseDown(with: panel.mouseEvent(.leftMouseDown))
+
+      #expect(panel.frame.origin == CGPoint(x: 760, y: 200))
+      #expect(panel.hapticPatterns == [.alignment])
+    }
+  }
+
+  @Test
+  func `drag snaps top edge to spotlight anchor and snaps both axes at default position`() throws {
+    try withDragPanel { panel, _ in
+      panel.steps = [
+        .move(CGPoint(x: 952, y: 770))
+      ]
+
+      try panel.mouseDown(with: panel.mouseEvent(.leftMouseDown))
+
+      #expect(panel.frame.origin == CGPoint(x: 760, y: 664))
+      #expect(panel.hapticPatterns == [.alignment])
+    }
+  }
+
+  @Test
+  func `drag resists through breakout well and catches up smoothly`() throws {
+    var observedOrigins = [CGPoint]()
+    try withDragPanel { panel, _ in
+      panel.steps = [
+        .move(CGPoint(x: 970, y: 300)),
+        .perform { observedOrigins.append($0.frame.origin) },
+        .move(CGPoint(x: 1006, y: 300)),
+        .perform { observedOrigins.append($0.frame.origin) },
+        .move(CGPoint(x: 1012, y: 300)),
+        .perform { observedOrigins.append($0.frame.origin) },
+        .move(CGPoint(x: 1056, y: 300)),
+        .perform { observedOrigins.append($0.frame.origin) },
+      ]
+
+      try panel.mouseDown(with: panel.mouseEvent(.leftMouseDown))
+
+      #expect(observedOrigins.count == 4)
+      #expect(observedOrigins[0].x == 760)
+      #expect(observedOrigins[1].x == 760)
+      #expect(observedOrigins[2].x > 760)
+      #expect(observedOrigins[2].x < 770)
+      #expect(observedOrigins[3].x == 856)
+      #expect(panel.hapticPatterns == [.alignment])
+    }
+  }
+
+  @Test
+  func `drag with option modifier bypasses active snap`() throws {
+    try withDragPanel { panel, _ in
+      panel.steps = [
+        .move(CGPoint(x: 960, y: 764)),
+        .move(CGPoint(x: 965, y: 759), modifierFlags: .option),
+      ]
+
+      try panel.mouseDown(with: panel.mouseEvent(.leftMouseDown))
+
+      #expect(panel.frame.origin == CGPoint(x: 765, y: 659))
+    }
+  }
+
+  @Test
+  func `drag clamps top edge to visible frame maxY`() throws {
+    try withDragPanel { panel, _ in
+      panel.steps = [
+        .move(CGPoint(x: 400, y: 1030))
+      ]
+
+      try panel.mouseDown(with: panel.mouseEvent(.leftMouseDown))
+
+      #expect(panel.frame.maxY == 1080)
+    }
+  }
+
+  @Test
+  func `drag resets horizontal snap state when crossing to a secondary screen with negative coordinates`() throws {
+    let primary = Screen.mock(x: 0, y: 0, w: 1920, h: 1080)
+    let secondary = Screen.mock(x: -1920, y: -1080, w: 1920, h: 1080)
+    let secondaryCenterOriginX = secondary.visibleFrame.midX - 200
+    let secondaryTargetOriginY = secondary.visibleFrame.maxY - (secondary.visibleFrame.height * 0.2) - 200
+
+    try withDragPanel(screens: [primary, secondary]) { panel, _ in
+      panel.steps = [
+        .move(CGPoint(x: 960, y: 764)),
+        .move(CGPoint(x: secondaryCenterOriginX + 24 + 200, y: secondaryTargetOriginY + 100)),
+      ]
+
+      try panel.mouseDown(with: panel.mouseEvent(.leftMouseDown))
+
+      #expect(panel.frame.origin.x == secondaryCenterOriginX + 24)
+      #expect(panel.frame.origin.y == secondaryTargetOriginY)
     }
   }
 
@@ -382,16 +499,21 @@ struct CommandPalettePanelTests {
 
   private func withDragPanel(
     pressedMouseButtons: Int = 1,
+    screens: [Screen] = [.mock(x: 0, y: 0, w: 1920, h: 1080)],
     operation: (ScriptedDragPanel, MouseMock) throws -> Void,
   ) throws {
     let mouse = MouseMock()
+    let hapticRecorder = HapticRecorder()
     try withDependencies { d in
       d.notificationCenter = NotificationCenter()
       d.preferredScreenClient.preferredScreen = { nil }
-      d.screenClient.screens = { [.mock(x: 0, y: 0, w: 1920, h: 1080)] }
+      d.screenClient.screens = { screens }
       d.nsWorkspaceClient.accessibilityDisplayShouldReduceMotion = { true }
       d.nsEventClient.mouseLocation = { mouse.location }
       d.nsEventClient.pressedMouseButtons = { pressedMouseButtons }
+      d.nsHapticFeedbackClient.perform = { pattern, _ in
+        hapticRecorder.patterns.append(pattern)
+      }
     } operation: {
       let panel = ScriptedDragPanel(
         contentRect: NSRect(x: 100, y: 100, width: 400, height: 200),
@@ -400,6 +522,7 @@ struct CommandPalettePanelTests {
         defer: false,
       )
       panel.mouse = mouse
+      panel.hapticRecorder = hapticRecorder
       panel.alphaValue = 0
       panel.orderFrontRegardless()
       defer { panel.close() }
@@ -407,6 +530,13 @@ struct CommandPalettePanelTests {
       try operation(panel, mouse)
     }
   }
+}
+
+// MARK: - HapticRecorder
+
+@MainActor
+private final class HapticRecorder {
+  var patterns = [NSHapticFeedbackManager.FeedbackPattern]()
 }
 
 // MARK: - MouseMock
@@ -420,13 +550,22 @@ private final class MouseMock {
 
 private final class ScriptedDragPanel: CommandPalettePanel {
   enum Step {
-    case move(CGPoint)
+    case move(CGPoint, modifierFlags: NSEvent.ModifierFlags = [])
     case perform((ScriptedDragPanel) -> Void)
   }
 
   var mouse: MouseMock?
+  var hapticRecorder: HapticRecorder?
   var steps = [Step]()
   var trackingCount = 0
+
+  var hapticPatterns: [NSHapticFeedbackManager.FeedbackPattern] {
+    hapticRecorder?.patterns ?? []
+  }
+
+  override func constrainFrameRect(_ frameRect: NSRect, to _: NSScreen?) -> NSRect {
+    frameRect
+  }
 
   override func trackEvents(
     matching _: NSEvent.EventTypeMask,
@@ -438,9 +577,9 @@ private final class ScriptedDragPanel: CommandPalettePanel {
     var stop = ObjCBool(false)
     while !stop.boolValue, !steps.isEmpty {
       switch steps.removeFirst() {
-      case .move(let location):
+      case .move(let location, let modifierFlags):
         mouse?.location = location
-        trackingHandler(try? mouseEvent(.leftMouseDragged), &stop)
+        trackingHandler(try? mouseEvent(.leftMouseDragged, modifierFlags: modifierFlags), &stop)
 
       case .perform(let action):
         action(self)
@@ -451,11 +590,14 @@ private final class ScriptedDragPanel: CommandPalettePanel {
     }
   }
 
-  func mouseEvent(_ type: NSEvent.EventType) throws -> NSEvent {
+  func mouseEvent(
+    _ type: NSEvent.EventType,
+    modifierFlags: NSEvent.ModifierFlags = [],
+  ) throws -> NSEvent {
     try #require(NSEvent.mouseEvent(
       with: type,
       location: CGPoint(x: 200, y: 100),
-      modifierFlags: [],
+      modifierFlags: modifierFlags,
       timestamp: 0,
       windowNumber: windowNumber,
       context: nil,

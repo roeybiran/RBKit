@@ -125,14 +125,12 @@ open class CommandPalettePanel: NSPanel {
 
   @objc
   open func resetWindowPosition(_: Any?) {
-    positionManager.clearSavedPosition()
-    guard let visibleFrame = screen?.visibleFrame else {
+    manager.clearSavedPosition()
+    guard let screen else {
       reposition()
       return
     }
-    isRepositioning = true
-    defer { isRepositioning = false }
-    setFrameOrigin(snapEngine.defaultOrigin(for: frame.size, in: visibleFrame))
+    move(toTopLeft: manager.topLeftPoint(for: frame, on: Screen(nsScreen: screen)))
   }
 
   // MARK: Public
@@ -144,12 +142,7 @@ open class CommandPalettePanel: NSPanel {
   }
 
   public func reposition() {
-    guard let point = positionManager.topLeftPoint(for: frame) else {
-      return
-    }
-    isRepositioning = true
-    defer { isRepositioning = false }
-    setFrameTopLeftPoint(point)
+    move(toTopLeft: manager.topLeftPoint(for: frame))
   }
 
   // MARK: Private
@@ -157,12 +150,17 @@ open class CommandPalettePanel: NSPanel {
   @Dependency(\.notificationCenter) private var notificationCenter
   @Dependency(\.nsEventClient) private var nsEventClient
   @Dependency(\.nsWorkspaceClient) private var nsWorkspaceClient
-  @Dependency(\.screenClient) private var screenClient
-  private let positionManager = CommandPalettePositionManager()
-  private let snapEngine = WindowSnapEngine()
+  private var manager = CommandPalettePanelManager()
   private var snapGuideOverlay: SnapGuideOverlayWindow?
   private var isRepositioning = false
   private var isOrderingFront = false
+
+  private func move(toTopLeft point: CGPoint?) {
+    guard let point else { return }
+    isRepositioning = true
+    defer { isRepositioning = false }
+    setFrameTopLeftPoint(point)
+  }
 
   private func shouldDragAfterActivationClick(_ event: NSEvent) -> Bool {
     guard
@@ -178,11 +176,8 @@ open class CommandPalettePanel: NSPanel {
   }
 
   private func trackSnappingDrag() {
-    let dragStartMouse = NSEvent.mouseLocation
-    let dragStartTopLeft = CGPoint(x: frame.minX, y: frame.maxY)
-    let dragSlop: CGFloat = 3
-    var isDragging = false
-    var snapState = WindowSnapEngine.SnapState()
+    manager.beginDrag(frame: frame, mouseLocation: nsEventClient.mouseLocation())
+    defer { manager.endDrag() }
     let reduceMotion = nsWorkspaceClient.accessibilityDisplayShouldReduceMotion()
     let overlay = snapGuideOverlay ?? {
       let overlay = SnapGuideOverlayWindow()
@@ -212,33 +207,15 @@ open class CommandPalettePanel: NSPanel {
         return
       }
 
-      let currentMouse = NSEvent.mouseLocation
-      if !isDragging {
-        guard hypot(currentMouse.x - dragStartMouse.x, currentMouse.y - dragStartMouse.y) > dragSlop else {
-          return
-        }
-        isDragging = true
-      }
+      guard
+        let result = manager.updateDrag(
+          mouseLocation: nsEventClient.mouseLocation(),
+          windowSize: frame.size,
+          fallbackVisibleFrame: screen?.visibleFrame,
+          isBypassed: trackingEvent.modifierFlags.contains(.option),
+        )
+      else { return }
 
-      let rawOrigin = CGPoint(
-        x: dragStartTopLeft.x + (currentMouse.x - dragStartMouse.x),
-        y: dragStartTopLeft.y + (currentMouse.y - dragStartMouse.y) - frame.height,
-      )
-      let rawFrame = CGRect(origin: rawOrigin, size: frame.size)
-      let activeScreen = NSScreen.screens.first { $0.frame.contains(currentMouse) } ?? screen
-      guard let visibleFrame = activeScreen?.visibleFrame else {
-        setFrameOrigin(rawOrigin)
-        return
-      }
-
-      let isBypassed = trackingEvent.modifierFlags.contains(.option)
-      let result = snapEngine.evaluate(
-        rawFrame: rawFrame,
-        visibleFrame: visibleFrame,
-        isBypassed: isBypassed,
-        previousState: snapState,
-      )
-      snapState = result.state
       setFrameOrigin(result.origin)
       overlay.update(
         state: result.state,
@@ -272,7 +249,7 @@ open class CommandPalettePanel: NSPanel {
     guard isVisible, !isRepositioning, let screen else {
       return
     }
-    positionManager.savePosition(frame: frame, screen: Screen(nsScreen: screen))
+    manager.savePosition(frame: frame, screen: Screen(nsScreen: screen))
   }
 
   @objc
@@ -283,14 +260,6 @@ open class CommandPalettePanel: NSPanel {
   @objc
   private func handleScreenParametersDidChange() {
     guard isVisible, isWindowSnappingEnabled else { return }
-    let screens = screenClient.screens()
-    guard
-      !screens.contains(where: { $0.visibleFrame.contains(frame) }),
-      let targetScreen = screens.first(where: { $0.visibleFrame.intersects(frame) }) ?? screens.first,
-      let point = positionManager.topLeftPoint(for: frame, on: targetScreen)
-    else { return }
-    isRepositioning = true
-    defer { isRepositioning = false }
-    setFrameTopLeftPoint(point)
+    move(toTopLeft: manager.topLeftPointIfStranded(for: frame))
   }
 }

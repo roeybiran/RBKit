@@ -199,7 +199,12 @@ struct CommandPalettePanelTests {
     let visibleFrame = try #require(panel.screen?.visibleFrame)
     panel.resetWindowPosition(nil)
 
-    let expectedOrigin = WindowSnapEngine().defaultOrigin(for: panel.frame.size, in: visibleFrame)
+    let expectedX = max(visibleFrame.minX, visibleFrame.midX - (panel.frame.width / 2))
+    let expectedTopY = max(
+      min(visibleFrame.maxY, visibleFrame.minY + panel.frame.height),
+      min(visibleFrame.maxY - (visibleFrame.height * 0.2), visibleFrame.maxY),
+    )
+    let expectedOrigin = CGPoint(x: expectedX, y: expectedTopY - panel.frame.height)
     #expect(abs(panel.frame.origin.x - expectedOrigin.x) <= 1)
     #expect(abs(panel.frame.origin.y - expectedOrigin.y) <= 1)
   }

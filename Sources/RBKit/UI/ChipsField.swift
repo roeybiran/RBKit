@@ -4,7 +4,6 @@ import SwiftUI
 
 public struct ChipsField<
   Item,
-  ID: Hashable,
   ChipContent: View,
   Separator: View,
   TrailingControl: View,
@@ -14,7 +13,6 @@ public struct ChipsField<
 
   public init(
     items: [Item],
-    id: KeyPath<Item, ID>,
     placeholder: String,
     onRemove: @escaping (Int, Item) -> Void,
     @ViewBuilder chipContent: @escaping (Item) -> ChipContent,
@@ -22,7 +20,25 @@ public struct ChipsField<
     @ViewBuilder trailingControl: @escaping () -> TrailingControl,
   ) {
     self.items = items
-    self.id = id
+    idProvider = { index, _ in AnyHashable(index) }
+    self.placeholder = placeholder
+    self.onRemove = onRemove
+    self.chipContent = chipContent
+    self.separator = separator
+    self.trailingControl = trailingControl
+  }
+
+  public init(
+    items: [Item],
+    id: KeyPath<Item, some Hashable>,
+    placeholder: String,
+    onRemove: @escaping (Int, Item) -> Void,
+    @ViewBuilder chipContent: @escaping (Item) -> ChipContent,
+    @ViewBuilder separator: @escaping () -> Separator,
+    @ViewBuilder trailingControl: @escaping () -> TrailingControl,
+  ) {
+    self.items = items
+    idProvider = { _, item in AnyHashable(item[keyPath: id]) }
     self.placeholder = placeholder
     self.onRemove = onRemove
     self.chipContent = chipContent
@@ -33,7 +49,6 @@ public struct ChipsField<
   // MARK: Public
 
   public let items: [Item]
-  public let id: KeyPath<Item, ID>
   public let placeholder: String
   public let onRemove: (Int, Item) -> Void
   @ViewBuilder public let chipContent: (Item) -> ChipContent
@@ -88,19 +103,21 @@ public struct ChipsField<
   // MARK: Private
 
   private struct IndexedItem: Identifiable {
-    let id: ID
+    let id: AnyHashable
     let index: Int
     let item: Item
   }
 
+  private let idProvider: (Int, Item) -> AnyHashable
+
   private var indexedItems: [IndexedItem] {
     items.enumerated().map { index, item in
-      IndexedItem(id: item[keyPath: id], index: index, item: item)
+      IndexedItem(id: idProvider(index, item), index: index, item: item)
     }
   }
 }
 
-extension ChipsField where Item: Identifiable, ID == Item.ID {
+extension ChipsField where Item: Identifiable {
   public init(
     items: [Item],
     placeholder: String,
@@ -124,7 +141,24 @@ extension ChipsField where Item: Identifiable, ID == Item.ID {
 extension ChipsField where Separator == EmptyView {
   public init(
     items: [Item],
-    id: KeyPath<Item, ID>,
+    placeholder: String,
+    onRemove: @escaping (Int, Item) -> Void,
+    @ViewBuilder chipContent: @escaping (Item) -> ChipContent,
+    @ViewBuilder trailingControl: @escaping () -> TrailingControl,
+  ) {
+    self.init(
+      items: items,
+      placeholder: placeholder,
+      onRemove: onRemove,
+      chipContent: chipContent,
+      separator: { EmptyView() },
+      trailingControl: trailingControl,
+    )
+  }
+
+  public init(
+    items: [Item],
+    id: KeyPath<Item, some Hashable>,
     placeholder: String,
     onRemove: @escaping (Int, Item) -> Void,
     @ViewBuilder chipContent: @escaping (Item) -> ChipContent,
@@ -142,7 +176,7 @@ extension ChipsField where Separator == EmptyView {
   }
 }
 
-extension ChipsField where Item: Identifiable, ID == Item.ID, Separator == EmptyView {
+extension ChipsField where Item: Identifiable, Separator == EmptyView {
   public init(
     items: [Item],
     placeholder: String,

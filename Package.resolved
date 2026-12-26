@@ -1,5 +1,5 @@
 {
-  "originHash" : "7497f2213d537927c773c24314cfd391727ec5b6e54d7bf54129c4aa43b2ed3b",
+  "originHash" : "5cee4f9f47128d394998c6718d581327831233d786375f19f73f7927f8f00a14",
   "pins" : [
     {
       "identity" : "combine-schedulers",
@@ -11,30 +11,21 @@
       }
     },
     {
+      "identity" : "rb-swiftlint",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/roeybiran/rb-swiftlint",
+      "state" : {
+        "revision" : "8422fe2567256c7a2c21f7f77bd0f11f6352f7b5",
+        "version" : "1.0.2"
+      }
+    },
+    {
       "identity" : "sparkle",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/sparkle-project/Sparkle",
       "state" : {
         "revision" : "ab7d71291238df6e0492143b120c9b696a35f603",
         "version" : "2.10.1"
-      }
-    },
-    {
-      "identity" : "swift",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/airbnb/swift",
-      "state" : {
-        "revision" : "6c09dd57c2254b14bb48c15e209ed6e93058104f",
-        "version" : "1.2.0"
-      }
-    },
-    {
-      "identity" : "swift-argument-parser",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/apple/swift-argument-parser",
-      "state" : {
-        "revision" : "6a52f3251125d74daf04fcbd5e6f08a75d074382",
-        "version" : "1.8.2"
       }
     },
     {

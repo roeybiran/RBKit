@@ -32,7 +32,6 @@ let package = Package(
     .package(url: "https://github.com/pointfreeco/swift-identified-collections", from: "1.0.0"),
     .package(url: "https://github.com/pointfreeco/swift-sharing", from: "2.0.0"),
     .package(url: "https://github.com/pointfreeco/swift-issue-reporting", from: "2.1.2"),
-    .package(url: "https://github.com/airbnb/swift", from: "1.0.0"),
     .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.26.2"),
     .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.5.2"),
     .package(url: "https://github.com/TelemetryDeck/SwiftSDK", from: "2.12.0"),
@@ -178,4 +177,13 @@ for target in package.targets {
     .enableUpcomingFeature("InferIsolatedConformances"),
   ])
   target.swiftSettings = settings
+}
+
+let isDependency = Context.packageDirectory == "/" || Context.packageDirectory.contains("/checkouts/")
+
+if !isDependency {
+  package.dependencies.append(.package(url: "https://github.com/roeybiran/rb-swiftlint", from: "1.0.2"))
+  for target in package.targets {
+    target.plugins = (target.plugins ?? []) + [.plugin(name: "RBLint", package: "rb-swiftlint")]
+  }
 }

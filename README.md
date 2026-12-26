@@ -4,10 +4,12 @@ Utilities for developing Mac apps with Swift.
 
 ## Development setup
 
-After cloning:
+[rb-swiftlint](https://github.com/roeybiran/rb-swiftlint) runs on every build of this package, so lint and formatting violations fail it. Apps that depend on RBKit by URL don't get the plugin.
+
+To fix formatting:
 
 ```sh
-git config core.hooksPath .githooks
+swift package --allow-writing-to-directory "$PWD" rb-format
 ```
 
 ## Contents

@@ -11,6 +11,15 @@
       }
     },
     {
+      "identity" : "rb-swiftlint",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/roeybiran/rb-swiftlint",
+      "state" : {
+        "revision" : "8422fe2567256c7a2c21f7f77bd0f11f6352f7b5",
+        "version" : "1.0.2"
+      }
+    },
+    {
       "identity" : "sparkle",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/sparkle-project/Sparkle",
@@ -143,15 +152,6 @@
       "state" : {
         "revision" : "58f436299d3f6710bcedc18aff26480aaf1879fc",
         "version" : "2.14.2"
-      }
-    },
-    {
-      "identity" : "xctest-dynamic-overlay",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/pointfreeco/xctest-dynamic-overlay",
-      "state" : {
-        "revision" : "d9308ad679143c26a30dec52daefe82f54af2b82",
-        "version" : "1.13.1"
       }
     }
   ],

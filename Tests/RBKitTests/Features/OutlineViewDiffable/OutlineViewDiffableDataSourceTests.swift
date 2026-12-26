@@ -67,8 +67,7 @@ struct `OutlineViewDiffableDataSource Tests` {
   }
 
   @Test
-  func `apply(_:animatingDifferences:completion:) with unchanged child position outside materialized rows, should not hard reload`(
-  ) {
+  func `apply(_:animatingDifferences:completion:) with unchanged child position outside materialized rows, should not hard reload`() {
     withOutlineViewDiffableTestLock {
       let outlineView = TestOutlineView()
       let dataSource = OutlineViewDiffableDataSource<TestNode>(outlineView: outlineView)
@@ -101,8 +100,7 @@ struct `OutlineViewDiffableDataSource Tests` {
   }
 
   @Test
-  func `apply(_:animatingDifferences:completion:) with removed sibling before retained root item, should not treat it as a move`(
-  ) {
+  func `apply(_:animatingDifferences:completion:) with removed sibling before retained root item, should not treat it as a move`() {
     withOutlineViewDiffableTestLock {
       let outlineView = TestOutlineView()
       let dataSource = OutlineViewDiffableDataSource<TestNode>(outlineView: outlineView)
@@ -141,8 +139,7 @@ struct `OutlineViewDiffableDataSource Tests` {
   }
 
   @Test
-  func `apply(_:animatingDifferences:completion:) with removed subtree whose child is not materialized, should remove only the subtree root`(
-  ) {
+  func `apply(_:animatingDifferences:completion:) with removed subtree whose child is not materialized, should remove only the subtree root`() {
     withOutlineViewDiffableTestLock {
       let outlineView = TestOutlineView()
       let dataSource = OutlineViewDiffableDataSource<TestNode>(outlineView: outlineView)
@@ -176,8 +173,7 @@ struct `OutlineViewDiffableDataSource Tests` {
   }
 
   @Test
-  func `apply(_:animatingDifferences:completion:) with moved root item and removed sibling, should animate move and remove without hard reload`(
-  ) {
+  func `apply(_:animatingDifferences:completion:) with moved root item and removed sibling, should animate move and remove without hard reload`() {
     withOutlineViewDiffableTestLock {
       let outlineView = TestOutlineView()
       let dataSource = OutlineViewDiffableDataSource<TestNode>(outlineView: outlineView)
@@ -262,8 +258,7 @@ struct `OutlineViewDiffableDataSource Tests` {
   }
 
   @Test
-  func `apply(_:animatingDifferences:completion:) with deallocated outline view, should update snapshot and report didApply true`(
-  ) {
+  func `apply(_:animatingDifferences:completion:) with deallocated outline view, should update snapshot and report didApply true`() {
     withOutlineViewDiffableTestLock {
       let dataSource: OutlineViewDiffableDataSource<TestNode> = autoreleasepool {
         OutlineViewDiffableDataSource(outlineView: TestOutlineView())
@@ -512,8 +507,7 @@ struct `OutlineViewDiffableDataSource Tests` {
   }
 
   @Test
-  func `apply(_:animatingDifferences:completion:) with retained value changes and deletions, should keep retained items addressable and delete removed items`(
-  ) {
+  func `apply(_:animatingDifferences:completion:) with retained value changes and deletions, should keep retained items addressable and delete removed items`() {
     withOutlineViewDiffableTestLock {
       let harness = OutlineViewDiffableTestHarness()
       let initialNodes = [
@@ -540,8 +534,7 @@ struct `OutlineViewDiffableDataSource Tests` {
 
   @Test
   func
-    `apply(_:animatingDifferences:completion:) with moved item and value change, should avoid hard reload`()
-  {
+  `apply(_:animatingDifferences:completion:) with moved item and value change, should avoid hard reload`() {
     withOutlineViewDiffableTestLock {
       let harness = OutlineViewDiffableTestHarness()
       let initialNodes = [
@@ -619,8 +612,7 @@ struct `OutlineViewDiffableDataSource Tests` {
   }
 
   @Test
-  func `outlineView(_:validateDrop:proposedItem:proposedChildIndex:) and outlineView(_:acceptDrop:item:childIndex:) without closures, should return default values`(
-  ) {
+  func `outlineView(_:validateDrop:proposedItem:proposedChildIndex:) and outlineView(_:acceptDrop:item:childIndex:) without closures, should return default values`() {
     withOutlineViewDiffableTestLock {
       let harness = OutlineViewDiffableTestHarness()
       let draggingInfo = OutlineViewDiffableDraggingInfoStub(draggingSourceOperationMask: .copy)
@@ -996,8 +988,7 @@ struct `OutlineViewDiffableDataSource Tests` {
   }
 
   @Test
-  func `apply(_:animatingDifferences:completion:) without animation and with the selected item removed, should clear the selection`(
-  ) {
+  func `apply(_:animatingDifferences:completion:) without animation and with the selected item removed, should clear the selection`() {
     withOutlineViewDiffableTestLock {
       let harness = OutlineViewDiffableTestHarness()
       harness.dataSource.apply(
@@ -1102,8 +1093,7 @@ struct `OutlineViewDiffableDataSource Tests` {
   }
 
   @Test
-  func `apply(_:animatingDifferences:completion:) with animated apply right after a reload, should diff against the reloaded snapshot`(
-  ) {
+  func `apply(_:animatingDifferences:completion:) with animated apply right after a reload, should diff against the reloaded snapshot`() {
     withOutlineViewDiffableTestLock {
       let harness = OutlineViewDiffableTestHarness()
       let nodes = [OutlineViewDiffableTestNode(id: 0), OutlineViewDiffableTestNode(id: 1), OutlineViewDiffableTestNode(id: 2)]
@@ -1120,8 +1110,7 @@ struct `OutlineViewDiffableDataSource Tests` {
   }
 
   @Test
-  func `apply(_:animatingDifferences:completion:) with animated apply right after a reload of expanded items, should diff against the reloaded snapshot`(
-  ) {
+  func `apply(_:animatingDifferences:completion:) with animated apply right after a reload of expanded items, should diff against the reloaded snapshot`() {
     withOutlineViewDiffableTestLock {
       let harness = OutlineViewDiffableTestHarness()
       func nodes(version: Int, grandchildren: [Int]) -> [OutlineViewDiffableTestNode] {

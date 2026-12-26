@@ -7,7 +7,7 @@ import Testing
 struct TextSizeClientTests {
   @MainActor
   @Test
-  func liveValueReturnsCachedTextSizes() {
+  func `live value returns cached text sizes`() {
     let client = TextSizeClient.liveValue
 
     for textSize in [10.0, 13.0, 20.0, 24.0] {

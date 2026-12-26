@@ -272,7 +272,7 @@ struct PermissionsFeatureTests {
     } withDependencies: { d in
       d.continuousClock = ImmediateClock()
       d.cgWindowClient.preflightScreenCaptureAccess = { @Sendable in false }
-      d.cgWindowClient.requestScreenCaptureAccess = { @Sendable in return false }
+      d.cgWindowClient.requestScreenCaptureAccess = { @Sendable in false }
     }
 
     await store.send(.authorizeButtonClicked(p.id)) {

@@ -4,10 +4,8 @@ import RBKit
 import SwiftUI
 
 struct AppWatcherDemo: View {
-  @Dependency(\.appWatcherClient) private var appWatcherClient
 
-  @State private var logs = [String]()
-  @State private var task: Task<Void, Never>?
+  // MARK: Internal
 
   var body: some View {
     Section {
@@ -34,6 +32,13 @@ struct AppWatcherDemo: View {
       task?.cancel()
     }
   }
+
+  // MARK: Private
+
+  @State private var logs = [String]()
+  @State private var task: Task<Void, Never>?
+
+  @Dependency(\.appWatcherClient) private var appWatcherClient
 
   private func startTask() {
     task = Task {

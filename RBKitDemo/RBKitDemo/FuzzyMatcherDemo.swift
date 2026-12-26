@@ -4,6 +4,9 @@ import RBKit
 import SwiftUI
 
 struct FuzzyMatcherDemo: View {
+
+  // MARK: Internal
+
   struct Match: Identifiable {
     let candidate: String
     let score: Double
@@ -13,12 +16,6 @@ struct FuzzyMatcherDemo: View {
       candidate
     }
   }
-
-  @Dependency(\.fzyJSServiceClient) private var fzyJSServiceClient
-
-  @State private var query = ""
-  @State private var lines = [String]()
-  @State private var matches = [Match]()
 
   var body: some View {
     Section("Fuzzy Matcher") {
@@ -35,6 +32,27 @@ struct FuzzyMatcherDemo: View {
     .task(id: query) {
       matches = await updateMatches(query: query, lines: lines)
     }
+  }
+
+  // MARK: Private
+
+  @State private var query = ""
+  @State private var lines = [String]()
+  @State private var matches = [Match]()
+
+  @Dependency(\.fzyJSServiceClient) private var fzyJSServiceClient
+
+  private static func loadLines() -> [String] {
+    guard
+      let url = Bundle.main.url(forResource: "rails_files", withExtension: "txt"),
+      let contents = try? String(contentsOf: url, encoding: .utf8)
+    else {
+      return []
+    }
+
+    return contents
+      .split(separator: "\n", omittingEmptySubsequences: false)
+      .map(String.init)
   }
 
   @concurrent
@@ -85,16 +103,4 @@ struct FuzzyMatcherDemo: View {
     return attributed
   }
 
-  private static func loadLines() -> [String] {
-    guard
-      let url = Bundle.main.url(forResource: "rails_files", withExtension: "txt"),
-      let contents = try? String(contentsOf: url, encoding: .utf8)
-    else {
-      return []
-    }
-
-    return contents
-      .split(separator: "\n", omittingEmptySubsequences: false)
-      .map(String.init)
-  }
 }

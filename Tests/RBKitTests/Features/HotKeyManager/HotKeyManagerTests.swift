@@ -329,10 +329,10 @@ struct HotKeyManagerTests {
       $0.carbonEventsCoreClient.getEventDispatcherTarget = { mockEventDispatcherTarget }
       $0.carbonEventsCoreClient.registerEventHotKey = {
         receivedKeyCode,
-          receivedModifiers,
-          receivedHotKeyID,
-          receivedTarget,
-          receivedOptions in
+        receivedModifiers,
+        receivedHotKeyID,
+        receivedTarget,
+        receivedOptions in
         keyCode = receivedKeyCode
         modifiers = receivedModifiers
         hotKeyID = receivedHotKeyID
@@ -374,10 +374,10 @@ struct HotKeyManagerTests {
       $0.carbonEventsCoreClient.getEventDispatcherTarget = { mockEventDispatcherTarget }
       $0.carbonEventsCoreClient.registerEventHotKey = {
         receivedKeyCode,
-          receivedModifiers,
-          receivedHotKeyID,
-          receivedTarget,
-          receivedOptions in
+        receivedModifiers,
+        receivedHotKeyID,
+        receivedTarget,
+        receivedOptions in
         keyCode = receivedKeyCode
         modifiers = receivedModifiers
         hotKeyID = receivedHotKeyID
@@ -673,12 +673,12 @@ struct HotKeyManagerTests {
       $0.carbonEventsCoreClient.registerEventHotKey = { _, _, _, _, _ in (mockEventHotKeyRef, noErr) }
       $0.carbonEventsCoreClient.getEventParameter = {
         _,
-          receivedInName,
-          receivedDesiredType,
-          receivedOutActualType,
-          receivedBufferSize,
-          receivedOutActualSize,
-          outData in
+        receivedInName,
+        receivedDesiredType,
+        receivedOutActualType,
+        receivedBufferSize,
+        receivedOutActualSize,
+        outData in
         inName = receivedInName
         inDesiredType = receivedDesiredType
         inBufferSize = receivedBufferSize

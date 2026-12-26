@@ -37,9 +37,7 @@ extension SymbolicHotKeysClient {
   }
 }
 
-// MARK: DependencyKey
-
-extension SymbolicHotKeysClient: DependencyKey {
+extension SymbolicHotKeysClient {
   public static let liveValue = Self(
     copySymbolicHotKeys: {
       var hotKeysUnmanaged: Unmanaged<CFArray>?
@@ -48,12 +46,9 @@ extension SymbolicHotKeysClient: DependencyKey {
     }
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var symbolicHotKeysClient: SymbolicHotKeysClient {
-    get { self[SymbolicHotKeysClient.self] }
-    set { self[SymbolicHotKeysClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: SymbolicHotKeysClient.liveValue)
+  public var symbolicHotKeysClient = SymbolicHotKeysClient()
 }

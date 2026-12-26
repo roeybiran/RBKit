@@ -27,9 +27,7 @@ public struct FSEventStreamClient: Sendable {
   public var release: @Sendable (_ streamRef: FSEventStreamRef) -> Void = { _ in }
 }
 
-// MARK: DependencyKey
-
-extension FSEventStreamClient: DependencyKey {
+extension FSEventStreamClient {
   public static let liveValue = Self(
     create: FSEventStreamCreate,
     setDispatchQueue: FSEventStreamSetDispatchQueue,
@@ -39,12 +37,9 @@ extension FSEventStreamClient: DependencyKey {
     release: FSEventStreamRelease,
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var fsEventStreamClient: FSEventStreamClient {
-    get { self[FSEventStreamClient.self] }
-    set { self[FSEventStreamClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: FSEventStreamClient.liveValue)
+  public var fsEventStreamClient = FSEventStreamClient()
 }

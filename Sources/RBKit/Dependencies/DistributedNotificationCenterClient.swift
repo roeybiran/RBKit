@@ -11,25 +11,20 @@ public struct DistributedNotificationCenterClient: Sendable {
   }
 }
 
-// MARK: DependencyKey
-
-extension DistributedNotificationCenterClient: DependencyKey {
+extension DistributedNotificationCenterClient {
   public static let liveValue = Self(
     notifications: { named in
       DistributedNotificationCenter.default().notifications(named: named, object: nil)
     }
   )
 
-  public static let testValue = Self(
+}
+
+extension DependencyValues {
+  @DependencyEntry(liveValue: DistributedNotificationCenterClient.liveValue)
+  public var distributedNotificationCenterClient = DistributedNotificationCenterClient(
     notifications: { named in
       NotificationCenter().notifications(named: named, object: nil)
     }
   )
-}
-
-extension DependencyValues {
-  public var distributedNotificationCenterClient: DistributedNotificationCenterClient {
-    get { self[DistributedNotificationCenterClient.self] }
-    set { self[DistributedNotificationCenterClient.self] = newValue }
-  }
 }

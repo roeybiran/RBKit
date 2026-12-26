@@ -10,20 +10,15 @@ public struct UserScriptTaskClient: Sendable {
   public var execute: @Sendable (_ task: NSUserScriptTask) async throws -> Void
 }
 
-// MARK: DependencyKey
-
-extension UserScriptTaskClient: DependencyKey {
+extension UserScriptTaskClient {
   public static let liveValue = Self(
     create: NSUserScriptTask.init(url:),
     execute: { try await $0.execute() },
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var userScriptTaskClient: UserScriptTaskClient {
-    get { self[UserScriptTaskClient.self] }
-    set { self[UserScriptTaskClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: UserScriptTaskClient.liveValue)
+  public var userScriptTaskClient = UserScriptTaskClient()
 }

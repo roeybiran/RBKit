@@ -13,20 +13,15 @@ public struct NSHapticFeedbackClient: Sendable {
     ) -> Void
 }
 
-// MARK: DependencyKey
-
-extension NSHapticFeedbackClient: DependencyKey {
+extension NSHapticFeedbackClient {
   public static let liveValue = Self(
     perform: { pattern, performanceTime in
       NSHapticFeedbackManager.defaultPerformer.perform(pattern, performanceTime: performanceTime)
     }
   )
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var nsHapticFeedbackClient: NSHapticFeedbackClient {
-    get { self[NSHapticFeedbackClient.self] }
-    set { self[NSHapticFeedbackClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: NSHapticFeedbackClient.liveValue)
+  public var nsHapticFeedbackClient = NSHapticFeedbackClient()
 }

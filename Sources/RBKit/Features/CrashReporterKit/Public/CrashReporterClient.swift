@@ -76,16 +76,11 @@ extension CrashReporterClient {
   }
 }
 
-// MARK: DependencyKey
-
-extension CrashReporterClient: DependencyKey {
+extension CrashReporterClient {
   public static let liveValue = Self(mostRecent: { mostRecent() })
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var crashReporterClient: CrashReporterClient {
-    get { self[CrashReporterClient.self] }
-    set { self[CrashReporterClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: CrashReporterClient.liveValue)
+  public var crashReporterClient = CrashReporterClient()
 }

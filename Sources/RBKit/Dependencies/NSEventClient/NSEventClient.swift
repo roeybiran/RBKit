@@ -25,9 +25,7 @@ public struct NSEventClient: Sendable {
     @MainActor @Sendable (_ id: EventMonitorID) -> Void = { _ in }
 }
 
-// MARK: DependencyKey
-
-extension NSEventClient: DependencyKey {
+extension NSEventClient {
 
   // MARK: Public
 
@@ -69,8 +67,6 @@ extension NSEventClient: DependencyKey {
     },
   )
 
-  public static let testValue = Self()
-
   // MARK: Private
 
   @MainActor private static var monitors = [UUID: Any]()
@@ -78,8 +74,6 @@ extension NSEventClient: DependencyKey {
 }
 
 extension DependencyValues {
-  public var nsEventClient: NSEventClient {
-    get { self[NSEventClient.self] }
-    set { self[NSEventClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: NSEventClient.liveValue)
+  public var nsEventClient = NSEventClient()
 }

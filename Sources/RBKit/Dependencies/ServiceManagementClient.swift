@@ -20,21 +20,16 @@ public struct ServiceManagementClient: Sendable {
   public var status: @Sendable () -> Status?
 }
 
-// MARK: DependencyKey
-
-extension ServiceManagementClient: DependencyKey {
+extension ServiceManagementClient {
   public static let liveValue = Self(
     register: { try SMAppService.mainApp.register() },
     unregister: { try SMAppService.mainApp.unregister() },
     status: { Status(rawValue: SMAppService.mainApp.status.rawValue) },
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var serviceManagementClient: ServiceManagementClient {
-    get { self[ServiceManagementClient.self] }
-    set { self[ServiceManagementClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: ServiceManagementClient.liveValue)
+  public var serviceManagementClient = ServiceManagementClient()
 }

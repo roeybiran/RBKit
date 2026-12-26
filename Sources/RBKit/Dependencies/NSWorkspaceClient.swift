@@ -87,9 +87,7 @@ public struct NSWorkspaceClient: Sendable {
     ) }
 }
 
-// MARK: DependencyKey
-
-extension NSWorkspaceClient: DependencyKey {
+extension NSWorkspaceClient {
 
   // MARK: Public
 
@@ -131,8 +129,6 @@ extension NSWorkspaceClient: DependencyKey {
     notifications: { instance.notificationCenter.notifications(named: $0, object: $1) },
   )
 
-  public static let testValue = Self()
-
   // MARK: Private
 
   private static let instance = NSWorkspace.shared
@@ -140,8 +136,6 @@ extension NSWorkspaceClient: DependencyKey {
 }
 
 extension DependencyValues {
-  public var nsWorkspaceClient: NSWorkspaceClient {
-    get { self[NSWorkspaceClient.self] }
-    set { self[NSWorkspaceClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: NSWorkspaceClient.liveValue)
+  public var nsWorkspaceClient = NSWorkspaceClient()
 }

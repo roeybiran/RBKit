@@ -9,18 +9,13 @@ public struct SoundClient: Sendable {
   public var beep: @Sendable () -> Void
 }
 
-// MARK: DependencyKey
-
-extension SoundClient: DependencyKey {
+extension SoundClient {
   public static let liveValue = Self(
     beep: { NSSound.beep() }
   )
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var soundClient: SoundClient {
-    get { self[SoundClient.self] }
-    set { self[SoundClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: SoundClient.liveValue)
+  public var soundClient = SoundClient()
 }

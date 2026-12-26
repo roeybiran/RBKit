@@ -10,17 +10,12 @@ public struct AppWatcherClient: Sendable {
   public var events: @MainActor @Sendable () -> AsyncStream<AppWatcherEvent> = { AsyncStream { $0.finish() } }
 }
 
-// MARK: DependencyKey
-
-extension AppWatcherClient: DependencyKey {
+extension AppWatcherClient {
   public static let liveValue = Self(events: { AppWatcher().events() })
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var appWatcherClient: AppWatcherClient {
-    get { self[AppWatcherClient.self] }
-    set { self[AppWatcherClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: AppWatcherClient.liveValue)
+  public var appWatcherClient = AppWatcherClient()
 }

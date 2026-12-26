@@ -31,9 +31,7 @@ public struct DispatchSourceFileSystemObjectClient: Sendable {
   public var handle: @Sendable (_ object: any DispatchSourceFileSystemObject) -> Int32 = { _ in 0 }
 }
 
-// MARK: DependencyKey
-
-extension DispatchSourceFileSystemObjectClient: DependencyKey {
+extension DispatchSourceFileSystemObjectClient {
   public static let liveValue = Self(
     make: DispatchSource.makeFileSystemObjectSource(fileDescriptor:eventMask:queue:),
     setEventHandler: { $0.setEventHandler(qos: $1, flags: $2, handler: $3) },
@@ -42,12 +40,9 @@ extension DispatchSourceFileSystemObjectClient: DependencyKey {
     data: { $0.data },
     handle: { $0.handle },
   )
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var dispatchSourceFileSystemObjectClient: DispatchSourceFileSystemObjectClient {
-    get { self[DispatchSourceFileSystemObjectClient.self] }
-    set { self[DispatchSourceFileSystemObjectClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: DispatchSourceFileSystemObjectClient.liveValue)
+  public var dispatchSourceFileSystemObjectClient = DispatchSourceFileSystemObjectClient()
 }

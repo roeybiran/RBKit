@@ -19,9 +19,7 @@ public struct EventTapManagerClient: Sendable {
   public var setIsEnabled: @Sendable (_ id: ID, _ enabled: Bool) async -> Void
 }
 
-// MARK: DependencyKey
-
-extension EventTapManagerClient: DependencyKey {
+extension EventTapManagerClient {
 
   // MARK: Public
 
@@ -33,7 +31,6 @@ extension EventTapManagerClient: DependencyKey {
     remove: { await manager.remove(id: $0) },
     setIsEnabled: { await manager.setIsEnabled(id: $0, $1) },
   )
-  public static let testValue = Self()
 
   // MARK: Internal
 
@@ -49,8 +46,6 @@ extension EventTapManagerClient: DependencyKey {
 }
 
 extension DependencyValues {
-  public var eventTapManagerClient: EventTapManagerClient {
-    get { self[EventTapManagerClient.self] }
-    set { self[EventTapManagerClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: EventTapManagerClient.liveValue)
+  public var eventTapManagerClient = EventTapManagerClient()
 }

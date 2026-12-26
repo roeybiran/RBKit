@@ -12,9 +12,7 @@ public struct SecureEventInputClient: Sendable {
   public var isEnabled: @Sendable () -> Bool = { false }
 }
 
-// MARK: DependencyKey
-
-extension SecureEventInputClient: DependencyKey {
+extension SecureEventInputClient {
 
   public static let liveValue = Self(
     events: { interval in
@@ -30,12 +28,9 @@ extension SecureEventInputClient: DependencyKey {
     isEnabled: { IsSecureEventInputEnabled() },
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var secureEventInputClient: SecureEventInputClient {
-    get { self[SecureEventInputClient.self] }
-    set { self[SecureEventInputClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: SecureEventInputClient.liveValue)
+  public var secureEventInputClient = SecureEventInputClient()
 }

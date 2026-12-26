@@ -10,9 +10,7 @@ public struct OpenPanelClient: Sendable {
   public var run: @MainActor @Sendable () -> (NSApplication.ModalResponse, [URL]) = { (.OK, []) }
 }
 
-// MARK: DependencyKey
-
-extension OpenPanelClient: DependencyKey {
+extension OpenPanelClient {
   public static let liveValue = Self {
     let panel = NSOpenPanel()
     panel.allowsMultipleSelection = true
@@ -29,12 +27,9 @@ extension OpenPanelClient: DependencyKey {
     return (result, panel.urls)
   }
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var openPanelClient: OpenPanelClient {
-    get { self[OpenPanelClient.self] }
-    set { self[OpenPanelClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: OpenPanelClient.liveValue)
+  public var openPanelClient = OpenPanelClient()
 }

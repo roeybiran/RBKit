@@ -2,7 +2,7 @@ import Cocoa
 import ServiceManagement
 
 @MainActor
-struct Dependencies {
+struct LoginItemDependencies {
   static var live = Self(
     register: SMAppService.mainApp.register, // throws kSMErrorAlreadyRegistered or kSMErrorLaunchDeniedByUser
     unregister: SMAppService.mainApp.unregister, // throws kSMErrorJobNotFound
@@ -11,10 +11,10 @@ struct Dependencies {
   )
 
   static var failing = Self(
-    register: { fatalError("Dependencies.failing.register is unimplemented") },
-    unregister: { fatalError("Dependencies.failing.unregister is unimplemented") },
-    getStatus: { fatalError("Dependencies.failing.getStatus is unimplemented") },
-    openURL: { _ in fatalError("Dependencies.failing.openURL is unimplemented") },
+    register: { fatalError("LoginItemDependencies.failing.register is unimplemented") },
+    unregister: { fatalError("LoginItemDependencies.failing.unregister is unimplemented") },
+    getStatus: { fatalError("LoginItemDependencies.failing.getStatus is unimplemented") },
+    openURL: { _ in fatalError("LoginItemDependencies.failing.openURL is unimplemented") },
   )
 
   var register: () throws -> Void

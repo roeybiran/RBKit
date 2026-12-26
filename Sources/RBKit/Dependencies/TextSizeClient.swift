@@ -10,10 +10,7 @@ public struct TextSizeClient: Sendable {
   public var size: @MainActor @Sendable (_ key: TextSizeCache.Key) -> CGSize = { _ in .zero }
 }
 
-// MARK: DependencyKey
-
-extension TextSizeClient: DependencyKey {
-  public static let testValue = Self()
+extension TextSizeClient {
 
   public static let liveValue = Self(
     size: { TextSizeCache.shared.size(for: $0) }
@@ -21,10 +18,8 @@ extension TextSizeClient: DependencyKey {
 }
 
 extension DependencyValues {
-  public var textSizeClient: TextSizeClient {
-    get { self[TextSizeClient.self] }
-    set { self[TextSizeClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: TextSizeClient.liveValue)
+  public var textSizeClient = TextSizeClient()
 }
 
 // MARK: - TextSizeCache

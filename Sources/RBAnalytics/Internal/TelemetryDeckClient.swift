@@ -1,4 +1,5 @@
 import Dependencies
+import DependenciesMacros
 import TelemetryDeck
 
 // MARK: - TelemetryDeckClient
@@ -9,9 +10,7 @@ struct TelemetryDeckClient: Sendable {
   var signal: @MainActor @Sendable (String) -> Void = { _ in }
 }
 
-// MARK: DependencyKey
-
-extension TelemetryDeckClient: DependencyKey {
+extension TelemetryDeckClient {
   static let liveValue = Self(
     terminate: {
       TelemetryDeck.terminate()
@@ -24,12 +23,9 @@ extension TelemetryDeckClient: DependencyKey {
     },
   )
 
-  static let testValue = Self()
 }
 
 extension DependencyValues {
-  var telemetryDeckClient: TelemetryDeckClient {
-    get { self[TelemetryDeckClient.self] }
-    set { self[TelemetryDeckClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: TelemetryDeckClient.liveValue)
+  var telemetryDeckClient = TelemetryDeckClient()
 }

@@ -38,9 +38,7 @@ public struct CFMessagePortClient: Sendable {
   public var invalidate: @Sendable (_ ms: CFMessagePort?) -> Void = { _ in }
 }
 
-// MARK: DependencyKey
-
-extension CFMessagePortClient: DependencyKey {
+extension CFMessagePortClient {
   public static let liveValue = Self(
     createLocal: CFMessagePortCreateLocal,
     createRemote: CFMessagePortCreateRemote,
@@ -49,12 +47,9 @@ extension CFMessagePortClient: DependencyKey {
     invalidate: CFMessagePortInvalidate,
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var cfMessagePortClient: CFMessagePortClient {
-    get { self[CFMessagePortClient.self] }
-    set { self[CFMessagePortClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: CFMessagePortClient.liveValue)
+  public var cfMessagePortClient = CFMessagePortClient()
 }

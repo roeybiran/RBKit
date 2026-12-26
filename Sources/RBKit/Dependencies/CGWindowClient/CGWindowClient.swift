@@ -22,23 +22,18 @@ extension CGWindowClient {
   }
 }
 
-// MARK: DependencyKey
-
-extension CGWindowClient: DependencyKey {
+extension CGWindowClient {
   public static let liveValue = Self(
     windowListCopyWindowInfo: CGWindowListCopyWindowInfo,
     preflightScreenCaptureAccess: CGPreflightScreenCaptureAccess,
     requestScreenCaptureAccess: CGRequestScreenCaptureAccess,
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var cgWindowClient: CGWindowClient {
-    get { self[CGWindowClient.self] }
-    set { self[CGWindowClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: CGWindowClient.liveValue)
+  public var cgWindowClient = CGWindowClient()
 }
 
 extension CGWindowValue {

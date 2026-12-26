@@ -22,9 +22,7 @@ public struct LicenseManagerClient: Sendable {
   public var deactivateOtherMacs: @MainActor @Sendable (_ productID: String, _ key: String) async throws -> Void
 }
 
-// MARK: DependencyKey
-
-extension LicenseManagerClient: DependencyKey {
+extension LicenseManagerClient {
 
   // MARK: Public
 
@@ -42,8 +40,6 @@ extension LicenseManagerClient: DependencyKey {
       try await manager.deactivateOtherMacs(productID: id, key: key)
     },
   )
-
-  public static let testValue = Self()
 
   public static var licensed: Self {
     stub(isLicensed: true)
@@ -77,8 +73,6 @@ extension LicenseManagerClient: DependencyKey {
 }
 
 extension DependencyValues {
-  public var licenseManagerClient: LicenseManagerClient {
-    get { self[LicenseManagerClient.self] }
-    set { self[LicenseManagerClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: LicenseManagerClient.liveValue)
+  public var licenseManagerClient = LicenseManagerClient()
 }

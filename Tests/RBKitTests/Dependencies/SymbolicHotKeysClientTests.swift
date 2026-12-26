@@ -7,7 +7,7 @@ import Testing
 struct SymbolicHotKeysClientTests {
   @Test
   func `isConflicting should return true for an enabled matching hot key`() {
-    var sut = SymbolicHotKeysClient.testValue
+    var sut = SymbolicHotKeysClient()
     sut.copySymbolicHotKeys = {
       (
         CFArray.mock(dicts: (key: Key.a.keyCode, mods: Modifiers(cocoa: [.command]).carbon, enabled: true)),
@@ -20,7 +20,7 @@ struct SymbolicHotKeysClientTests {
 
   @Test
   func `isConflicting should return false for a disabled matching hot key`() {
-    var sut = SymbolicHotKeysClient.testValue
+    var sut = SymbolicHotKeysClient()
     sut.copySymbolicHotKeys = {
       (
         CFArray.mock(dicts: (key: Key.a.keyCode, mods: Modifiers(cocoa: [.command]).carbon, enabled: false)),
@@ -33,7 +33,7 @@ struct SymbolicHotKeysClientTests {
 
   @Test
   func `isConflicting should ignore unknown system key codes`() {
-    var sut = SymbolicHotKeysClient.testValue
+    var sut = SymbolicHotKeysClient()
     sut.copySymbolicHotKeys = {
       (
         CFArray.mock(dicts: (key: Int(kVK_Command), mods: Modifiers(cocoa: [.command]).carbon, enabled: true)),

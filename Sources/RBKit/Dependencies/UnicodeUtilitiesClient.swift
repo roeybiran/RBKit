@@ -14,9 +14,7 @@ public struct UnicodeUtilitiesClient: Sendable {
   public var translate: @Sendable (_ keyCode: Int) -> String?
 }
 
-// MARK: DependencyKey
-
-extension UnicodeUtilitiesClient: DependencyKey {
+extension UnicodeUtilitiesClient {
   public static let liveValue = Self(
     translate: { keyCode in
       guard
@@ -74,12 +72,9 @@ extension UnicodeUtilitiesClient: DependencyKey {
     }
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var unicodeUtilitiesClient: UnicodeUtilitiesClient {
-    get { self[UnicodeUtilitiesClient.self] }
-    set { self[UnicodeUtilitiesClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: UnicodeUtilitiesClient.liveValue)
+  public var unicodeUtilitiesClient = UnicodeUtilitiesClient()
 }

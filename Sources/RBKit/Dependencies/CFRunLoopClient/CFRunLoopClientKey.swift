@@ -1,15 +1,7 @@
 import Dependencies
-
-// MARK: - CFRunLoopClientKey
-
-public enum CFRunLoopClientKey: DependencyKey {
-  public static let liveValue: any CFRunLoopClientProtocol = CFRunLoopClientLive.Main()
-  public static let testValue: any CFRunLoopClientProtocol = CFRunLoopClientMock()
-}
+import DependenciesMacros
 
 extension DependencyValues {
-  public var cfRunLoopClient: any CFRunLoopClientProtocol {
-    get { self[CFRunLoopClientKey.self] }
-    set { self[CFRunLoopClientKey.self] = newValue }
-  }
+  @DependencyEntry("CFRunLoopClientKey", liveValue: CFRunLoopClientLive.Main())
+  public var cfRunLoopClient: any CFRunLoopClientProtocol = CFRunLoopClientMock()
 }

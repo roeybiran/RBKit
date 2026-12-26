@@ -6,7 +6,9 @@ import Foundation
 @MainActor
 func makeService(
   textInputSourcesClient: TextInputSourcesClientMock,
-  distributedNotificationCenterClient: DistributedNotificationCenterClient = .testValue,
+  distributedNotificationCenterClient: DistributedNotificationCenterClient = DistributedNotificationCenterClient(
+    notifications: { NotificationCenter().notifications(named: $0, object: nil) }
+  ),
 ) -> InputSourceService<TextInputSourcesClientMock> {
   withDependencies {
     $0.distributedNotificationCenterClient = distributedNotificationCenterClient

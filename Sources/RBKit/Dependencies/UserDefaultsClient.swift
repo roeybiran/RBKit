@@ -45,9 +45,7 @@ public struct UserDefaultsClient: Sendable {
 
 }
 
-// MARK: DependencyKey
-
-extension UserDefaultsClient: DependencyKey {
+extension UserDefaultsClient {
 
   public static let liveValue = Self(
     object: { suite.object(forKey: $0) },
@@ -75,12 +73,9 @@ extension UserDefaultsClient: DependencyKey {
     observeDouble: { keyValueChangeStream(observed: suite, keyPath: $0) },
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var userDefaultsClient: UserDefaultsClient {
-    get { self[UserDefaultsClient.self] }
-    set { self[UserDefaultsClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: UserDefaultsClient.liveValue)
+  public var userDefaultsClient = UserDefaultsClient()
 }

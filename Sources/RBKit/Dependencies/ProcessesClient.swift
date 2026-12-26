@@ -1,8 +1,7 @@
 import ApplicationServices
-import Foundation
-
 import Dependencies
 import DependenciesMacros
+import Foundation
 
 // MARK: - ProcessesClient
 
@@ -15,22 +14,17 @@ struct ProcessesClient: Sendable {
   var getProcessForPID: @Sendable (_ pid: pid_t, _ psn: UnsafeMutablePointer<ProcessSerialNumber>) -> OSStatus = { _, _ in 0 }
 }
 
-// MARK: DependencyKey
-
-extension ProcessesClient: DependencyKey {
+extension ProcessesClient {
   static let liveValue = Self(
     getProcessInformation: GetProcessInformation,
     getProcessForPID: GetProcessForPID,
   )
 
-  static let testValue = Self()
 }
 
 extension DependencyValues {
-  var processesClient: ProcessesClient {
-    get { self[ProcessesClient.self] }
-    set { self[ProcessesClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: ProcessesClient.liveValue)
+  var processesClient = ProcessesClient()
 }
 
 /// see Processes.h

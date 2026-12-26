@@ -21,9 +21,7 @@ public struct URLClient: Sendable {
   ) throws -> URL = { _, _, _, _ in throw NSError(domain: NSCocoaErrorDomain, code: NSFileReadNoSuchFileError) }
 }
 
-// MARK: DependencyKey
-
-extension URLClient: DependencyKey {
+extension URLClient {
   public static let liveValue = Self(
     resolvingSymlinksInPath: {
       $0.resolvingSymlinksInPath()
@@ -44,12 +42,9 @@ extension URLClient: DependencyKey {
     },
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var urlClient: URLClient {
-    get { self[URLClient.self] }
-    set { self[URLClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: URLClient.liveValue)
+  public var urlClient = URLClient()
 }

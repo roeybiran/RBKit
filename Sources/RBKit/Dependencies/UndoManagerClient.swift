@@ -61,10 +61,7 @@ public struct UndoManagerClient: Sendable {
 
 }
 
-// MARK: DependencyKey
-
-extension UndoManagerClient: DependencyKey {
-  public static let testValue = Self()
+extension UndoManagerClient {
 
   public static let liveValue = Self(
     registerUndo: { actionName, undo, redo in
@@ -88,10 +85,8 @@ extension UndoManagerClient: DependencyKey {
 }
 
 extension DependencyValues {
-  public var undoManagerClient: UndoManagerClient {
-    get { self[UndoManagerClient.self] }
-    set { self[UndoManagerClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: UndoManagerClient.liveValue)
+  public var undoManagerClient = UndoManagerClient()
 }
 
 // MARK: - MainActorUndoManagerBox

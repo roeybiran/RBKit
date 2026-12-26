@@ -13,21 +13,16 @@ public struct NSScreenClient: Sendable {
   public var screens: @Sendable () -> [Screen] = { [] }
 }
 
-// MARK: DependencyKey
-
-extension NSScreenClient: DependencyKey {
+extension NSScreenClient {
   public static let liveValue = Self(
     main: { NSScreen.main.map(Screen.init) },
     deepest: { NSScreen.deepest.map(Screen.init) },
     screens: { NSScreen.screens.map(Screen.init) },
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var screenClient: NSScreenClient {
-    get { self[NSScreenClient.self] }
-    set { self[NSScreenClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: NSScreenClient.liveValue)
+  public var screenClient = NSScreenClient()
 }

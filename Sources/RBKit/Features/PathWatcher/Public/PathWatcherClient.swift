@@ -24,140 +24,137 @@ public struct PathWatcherClient: Sendable {
   ) -> AsyncThrowingStream<[PathWatcherEvent], any Swift.Error> = { _, _, _, _, _ in AsyncThrowingStream { $0.finish() } }
 }
 
-// MARK: DependencyKey
+extension PathWatcherClient {
+  public static var liveValue: Self {
+    Self(
+      watchPath: { path, mask, queue in
+        @Dependency(\.fileDescriptorClient) var fileDescriptorClient
+        @Dependency(\.dispatchSourceFileSystemObjectClient) var dispatchSourceFileSystemObjectClient
 
-extension PathWatcherClient: DependencyKey {
-  public static let liveValue = Self(
-    watchPath: { path, mask, queue in
-      @Dependency(\.fileDescriptorClient) var fileDescriptorClient
-      @Dependency(\.dispatchSourceFileSystemObjectClient) var dispatchSourceFileSystemObjectClient
+        let (stream, continuation) = AsyncThrowingStream.makeStream(
+          of: DispatchSource.FileSystemEvent.self,
+          throwing: (any Swift.Error).self,
+        )
 
-      let (stream, continuation) = AsyncThrowingStream.makeStream(
-        of: DispatchSource.FileSystemEvent.self,
-        throwing: (any Swift.Error).self,
-      )
+        let fileDescriptor: FileDescriptor
+        do {
+          fileDescriptor = try fileDescriptorClient.open(path: path, mode: .readOnly, options: [.eventOnly])
+        } catch {
+          continuation.finish(throwing: error)
+          return stream
+        }
 
-      let fileDescriptor: FileDescriptor
-      do {
-        fileDescriptor = try fileDescriptorClient.open(path: path, mode: .readOnly, options: [.eventOnly])
-      } catch {
-        continuation.finish(throwing: error)
+        let source = dispatchSourceFileSystemObjectClient.make(
+          fileDescriptor: fileDescriptor.rawValue,
+          eventMask: mask,
+          queue: queue,
+        )
+        dispatchSourceFileSystemObjectClient.setEventHandler(object: source, qos: .unspecified, flags: []) {
+          continuation.yield(dispatchSourceFileSystemObjectClient.data(object: source))
+        }
+        dispatchSourceFileSystemObjectClient.resume(object: source)
+        continuation.onTermination = { _ in
+          dispatchSourceFileSystemObjectClient.cancel(object: source)
+          let handle = dispatchSourceFileSystemObjectClient.handle(object: source)
+          let fileDescriptor = FileDescriptor(rawValue: handle)
+          try? fileDescriptorClient.close(fileDescriptor: fileDescriptor)
+        }
+
         return stream
-      }
+      },
+      watchPathsRecursively: { paths, latency, queue, sinceWhen, flags in
+        @Dependency(\.fsEventStreamClient) var fsEventStreamClient
 
-      let source = dispatchSourceFileSystemObjectClient.make(
-        fileDescriptor: fileDescriptor.rawValue,
-        eventMask: mask,
-        queue: queue,
-      )
-      dispatchSourceFileSystemObjectClient.setEventHandler(object: source, qos: .unspecified, flags: []) {
-        continuation.yield(dispatchSourceFileSystemObjectClient.data(object: source))
-      }
-      dispatchSourceFileSystemObjectClient.resume(object: source)
-      continuation.onTermination = { _ in
-        dispatchSourceFileSystemObjectClient.cancel(object: source)
-        let handle = dispatchSourceFileSystemObjectClient.handle(object: source)
-        let fileDescriptor = FileDescriptor(rawValue: handle)
-        try? fileDescriptorClient.close(fileDescriptor: fileDescriptor)
-      }
+        let defaultQueue = queue ?? DispatchQueue(label: "com.roeybiran.FSEventKit.queue", qos: .background)
+        let defaultSinceWhen = sinceWhen ?? .now
+        let defaultFlags = flags ?? .none
 
-      return stream
-    },
-    watchPathsRecursively: { paths, latency, queue, sinceWhen, flags in
-      @Dependency(\.fsEventStreamClient) var fsEventStreamClient
+        let (stream, continuation) = AsyncThrowingStream.makeStream(of: [PathWatcherEvent].self, throwing: (any Swift.Error).self)
 
-      let defaultQueue = queue ?? DispatchQueue(label: "com.roeybiran.FSEventKit.queue", qos: .background)
-      let defaultSinceWhen = sinceWhen ?? .now
-      let defaultFlags = flags ?? .none
+        let wrapper = Box { result in
+          continuation.yield(result)
+        }
 
-      let (stream, continuation) = AsyncThrowingStream.makeStream(of: [PathWatcherEvent].self, throwing: (any Swift.Error).self)
+        var context = FSEventStreamContext(
+          version: 0,
+          info: Unmanaged.passUnretained(wrapper).toOpaque(),
+          retain: Box.retain,
+          release: Box.release,
+          copyDescription: nil,
+        )
 
-      let wrapper = Box { result in
-        continuation.yield(result)
-      }
+        guard
+          let ref = withExtendedLifetime(wrapper, {
+            fsEventStreamClient.create(
+              allocator: nil,
+              callback: { _, info, count, paths, flags, ids in
+                guard
+                  let info,
+                  let eventPaths = Unmanaged<CFArray>
+                    .fromOpaque(paths)
+                    .takeUnretainedValue() as? [String]
+                else { return }
 
-      var context = FSEventStreamContext(
-        version: 0,
-        info: Unmanaged.passUnretained(wrapper).toOpaque(),
-        retain: Box.retain,
-        release: Box.release,
-        copyDescription: nil,
-      )
+                if count != eventPaths.count { return }
 
-      guard
-        let ref = withExtendedLifetime(wrapper, {
-          fsEventStreamClient.create(
-            allocator: nil,
-            callback: { _, info, count, paths, flags, ids in
-              guard
-                let info,
-                let eventPaths = Unmanaged<CFArray>
-                  .fromOpaque(paths)
-                  .takeUnretainedValue() as? [String]
-              else { return }
+                let wrapper = Unmanaged<Box>
+                  .fromOpaque(info)
+                  .takeUnretainedValue()
 
-              if count != eventPaths.count { return }
+                var events = [PathWatcherEvent]()
 
-              let wrapper = Unmanaged<Box>
-                .fromOpaque(info)
-                .takeUnretainedValue()
-
-              var events = [PathWatcherEvent]()
-
-              for i in 0 ..< count {
-                events.append(
-                  PathWatcherEvent(
-                    path: eventPaths[i],
-                    flag: PathWatcherEvent.Flag(rawValue: flags[i]),
-                    id: ids[i],
+                for i in 0 ..< count {
+                  events.append(
+                    PathWatcherEvent(
+                      path: eventPaths[i],
+                      flag: PathWatcherEvent.Flag(rawValue: flags[i]),
+                      id: ids[i],
+                    )
                   )
-                )
-              }
+                }
 
-              wrapper.eventHandler(events)
-            },
-            context: &context,
-            pathsToWatch: paths as CFArray,
-            sinceWhen: defaultSinceWhen,
-            latency: latency as CFTimeInterval,
-            flags: defaultFlags.union(.useCFTypes).rawValue,
-          )
-        })
-      else {
-        continuation.finish(throwing: PathWatcherError.streamCreationFailed)
+                wrapper.eventHandler(events)
+              },
+              context: &context,
+              pathsToWatch: paths as CFArray,
+              sinceWhen: defaultSinceWhen,
+              latency: latency as CFTimeInterval,
+              flags: defaultFlags.union(.useCFTypes).rawValue,
+            )
+          })
+        else {
+          continuation.finish(throwing: PathWatcherError.streamCreationFailed)
+          return stream
+        }
+
+        fsEventStreamClient.setDispatchQueue(streamRef: ref, queue: defaultQueue)
+
+        guard fsEventStreamClient.start(streamRef: ref) else {
+          fsEventStreamClient.setDispatchQueue(streamRef: ref, queue: nil)
+          fsEventStreamClient.invalidate(streamRef: ref)
+          fsEventStreamClient.release(streamRef: ref)
+          continuation.finish(throwing: PathWatcherError.streamStartFailed)
+          return stream
+        }
+
+        nonisolated(unsafe) let streamRef = ref
+        continuation.onTermination = { _ in
+          fsEventStreamClient.stop(streamRef: streamRef)
+          fsEventStreamClient.setDispatchQueue(streamRef: streamRef, queue: nil)
+          fsEventStreamClient.invalidate(streamRef: streamRef)
+          fsEventStreamClient.release(streamRef: streamRef)
+        }
+
         return stream
-      }
+      },
+    )
+  }
 
-      fsEventStreamClient.setDispatchQueue(streamRef: ref, queue: defaultQueue)
-
-      guard fsEventStreamClient.start(streamRef: ref) else {
-        fsEventStreamClient.setDispatchQueue(streamRef: ref, queue: nil)
-        fsEventStreamClient.invalidate(streamRef: ref)
-        fsEventStreamClient.release(streamRef: ref)
-        continuation.finish(throwing: PathWatcherError.streamStartFailed)
-        return stream
-      }
-
-      nonisolated(unsafe) let streamRef = ref
-      continuation.onTermination = { _ in
-        fsEventStreamClient.stop(streamRef: streamRef)
-        fsEventStreamClient.setDispatchQueue(streamRef: streamRef, queue: nil)
-        fsEventStreamClient.invalidate(streamRef: streamRef)
-        fsEventStreamClient.release(streamRef: streamRef)
-      }
-
-      return stream
-    },
-  )
-
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var pathWatcherClient: PathWatcherClient {
-    get { self[PathWatcherClient.self] }
-    set { self[PathWatcherClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: PathWatcherClient.liveValue)
+  public var pathWatcherClient = PathWatcherClient()
 }
 
 // MARK: - Box

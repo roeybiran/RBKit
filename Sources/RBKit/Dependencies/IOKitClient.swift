@@ -21,9 +21,7 @@ public struct IOKitClient: Sendable {
   ) -> Unmanaged<CFTypeRef>? = { _, _, _, _ in nil }
 }
 
-// MARK: DependencyKey
-
-extension IOKitClient: DependencyKey {
+extension IOKitClient {
   public static let liveValue = Self(
     serviceMatching: IOServiceMatching,
     serviceGetMatchingService: IOServiceGetMatchingService,
@@ -31,12 +29,9 @@ extension IOKitClient: DependencyKey {
     registryEntryCreateCFProperty: IORegistryEntryCreateCFProperty,
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var ioKitClient: IOKitClient {
-    get { self[IOKitClient.self] }
-    set { self[IOKitClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: IOKitClient.liveValue)
+  public var ioKitClient = IOKitClient()
 }

@@ -50,9 +50,7 @@ public struct NSRunningApplicationClient: Sendable {
   public var terminate: @Sendable (_ app: NSRunningApplication) -> Bool = { _ in false }
 }
 
-// MARK: DependencyKey
-
-extension NSRunningApplicationClient: DependencyKey {
+extension NSRunningApplicationClient {
   public static let liveValue = Self(
     initWithPID: NSRunningApplication.init(processIdentifier:),
     runningApplications: NSRunningApplication.runningApplications(withBundleIdentifier:),
@@ -83,12 +81,9 @@ extension NSRunningApplicationClient: DependencyKey {
     terminate: { $0.terminate() },
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var nsRunningApplicationClient: NSRunningApplicationClient {
-    get { self[NSRunningApplicationClient.self] }
-    set { self[NSRunningApplicationClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: NSRunningApplicationClient.liveValue)
+  public var nsRunningApplicationClient = NSRunningApplicationClient()
 }

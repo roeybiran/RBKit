@@ -41,36 +41,34 @@ extension HotKeyManagerClient {
   }
 }
 
-// MARK: DependencyKey
-
-extension HotKeyManagerClient: DependencyKey {
+extension HotKeyManagerClient {
 
   // MARK: Public
 
-  public static let liveValue = Self(
-    start: { manager.start() },
-    stop: { manager.stop() },
-    registerDefaults: { defaults in
-      manager.registerDefaults(defaults)
-    },
-    register: { hotKey, id in
-      manager.register(hotKey: hotKey, id: id)
-    },
-    unregister: { id in
-      manager.unregister(id: id)
-    },
-    setIsEnabled: { id, isEnabled in
-      manager.setIsEnabled(id: id, isEnabled)
-    },
-    presses: { id in
-      manager.presses(of: id)
-    },
-    status: { id in
-      manager.status(of: id)
-    },
-  )
-
-  public static let testValue = Self()
+  public static var liveValue: Self {
+    Self(
+      start: { manager.start() },
+      stop: { manager.stop() },
+      registerDefaults: { defaults in
+        manager.registerDefaults(defaults)
+      },
+      register: { hotKey, id in
+        manager.register(hotKey: hotKey, id: id)
+      },
+      unregister: { id in
+        manager.unregister(id: id)
+      },
+      setIsEnabled: { id, isEnabled in
+        manager.setIsEnabled(id: id, isEnabled)
+      },
+      presses: { id in
+        manager.presses(of: id)
+      },
+      status: { id in
+        manager.status(of: id)
+      },
+    )
+  }
 
   // MARK: Private
 
@@ -78,8 +76,6 @@ extension HotKeyManagerClient: DependencyKey {
 }
 
 extension DependencyValues {
-  public var hotKeyManagerClient: HotKeyManagerClient {
-    get { self[HotKeyManagerClient.self] }
-    set { self[HotKeyManagerClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: HotKeyManagerClient.liveValue)
+  public var hotKeyManagerClient = HotKeyManagerClient()
 }

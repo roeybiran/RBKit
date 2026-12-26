@@ -12,9 +12,7 @@ public struct AnalyticsServiceClient: Sendable {
   public var signal: @MainActor @Sendable (AnalyticsEvent) -> Void = { _ in }
 }
 
-// MARK: DependencyKey
-
-extension AnalyticsServiceClient: DependencyKey {
+extension AnalyticsServiceClient {
   public static let liveValue = Self(
     start: { appID in
       AnalyticsService(appID: appID).start()
@@ -30,12 +28,9 @@ extension AnalyticsServiceClient: DependencyKey {
     },
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var analyticsServiceClient: AnalyticsServiceClient {
-    get { self[AnalyticsServiceClient.self] }
-    set { self[AnalyticsServiceClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: AnalyticsServiceClient.liveValue)
+  public var analyticsServiceClient = AnalyticsServiceClient()
 }

@@ -19,9 +19,7 @@ public struct SparkleClient: Sendable {
   public var lastUpdateCheckDate: @MainActor @Sendable () -> Date?
 }
 
-// MARK: DependencyKey
-
-extension SparkleClient: DependencyKey {
+extension SparkleClient {
 
   // MARK: Public
 
@@ -36,16 +34,12 @@ extension SparkleClient: DependencyKey {
     lastUpdateCheckDate: { controller.lastUpdateCheckDate() },
   )
 
-  public static let testValue = Self()
-
   // MARK: Private
 
   @MainActor private static let controller = SparkleUpdateController()
 }
 
 extension DependencyValues {
-  public var sparkleClient: SparkleClient {
-    get { self[SparkleClient.self] }
-    set { self[SparkleClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: SparkleClient.liveValue)
+  public var sparkleClient = SparkleClient()
 }

@@ -10,18 +10,16 @@ public struct PreferredScreenClient: Sendable {
   public var preferredScreen: @MainActor @Sendable () -> Screen?
 }
 
-// MARK: DependencyKey
-
-extension PreferredScreenClient: DependencyKey {
+extension PreferredScreenClient {
 
   // MARK: Public
 
-  public static let liveValue = Self(
-    start: { manager.start() },
-    preferredScreen: { manager.getPreferredScreen() },
-  )
-
-  public static let testValue = Self()
+  public static var liveValue: Self {
+    Self(
+      start: { manager.start() },
+      preferredScreen: { manager.getPreferredScreen() },
+    )
+  }
 
   // MARK: Private
 
@@ -29,8 +27,6 @@ extension PreferredScreenClient: DependencyKey {
 }
 
 extension DependencyValues {
-  public var preferredScreenClient: PreferredScreenClient {
-    get { self[PreferredScreenClient.self] }
-    set { self[PreferredScreenClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: PreferredScreenClient.liveValue)
+  public var preferredScreenClient = PreferredScreenClient()
 }

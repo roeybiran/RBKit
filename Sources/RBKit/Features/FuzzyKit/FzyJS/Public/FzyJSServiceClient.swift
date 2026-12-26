@@ -9,9 +9,7 @@ public struct FzyJSServiceClient: Sendable {
   public var ranges: @Sendable @MainActor (_ filter: String, _ candidate: String) -> [Range<String.Index>] = { _, _ in [] }
 }
 
-// MARK: DependencyKey
-
-extension FzyJSServiceClient: DependencyKey {
+extension FzyJSServiceClient {
 
   // MARK: Public
 
@@ -24,8 +22,6 @@ extension FzyJSServiceClient: DependencyKey {
     },
   )
 
-  public static let testValue = Self()
-
   // MARK: Internal
 
   @MainActor static let fzyJSService = FzyJSService()
@@ -33,8 +29,6 @@ extension FzyJSServiceClient: DependencyKey {
 }
 
 extension DependencyValues {
-  public var fzyJSServiceClient: FzyJSServiceClient {
-    get { self[FzyJSServiceClient.self] }
-    set { self[FzyJSServiceClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: FzyJSServiceClient.liveValue)
+  public var fzyJSServiceClient = FzyJSServiceClient()
 }

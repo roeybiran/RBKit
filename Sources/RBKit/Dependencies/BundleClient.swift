@@ -14,9 +14,7 @@ public struct BundleClient: Sendable {
   public var object: @Sendable (_ inBundle: Bundle, _ forInfoDictionaryKey: String) -> Any?
 }
 
-// MARK: DependencyKey
-
-extension BundleClient: DependencyKey {
+extension BundleClient {
   public static let liveValue = Self(
     main: { .main },
     initWithURL: Bundle.init(url:),
@@ -25,12 +23,9 @@ extension BundleClient: DependencyKey {
     infoDictionary: { $0.infoDictionary },
     object: { $0.object(forInfoDictionaryKey: $1) },
   )
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var bundleClient: BundleClient {
-    get { self[BundleClient.self] }
-    set { self[BundleClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: BundleClient.liveValue)
+  public var bundleClient = BundleClient()
 }

@@ -69,9 +69,7 @@ public struct FileManagerClient: Sendable {
   public var copyItem: @Sendable (_ at: URL, _ to: URL) throws -> Void
 }
 
-// MARK: DependencyKey
-
-extension FileManagerClient: DependencyKey {
+extension FileManagerClient {
   public static let liveValue = Self(
     url: { try FileManager.default.url(for: $0, in: $1, appropriateFor: $2, create: $3) },
     urls: { FileManager.default.urls(for: $0, in: $1) },
@@ -85,12 +83,9 @@ extension FileManagerClient: DependencyKey {
     moveItem: { try FileManager.default.moveItem(at: $0, to: $1) },
     copyItem: { try FileManager.default.copyItem(at: $0, to: $1) },
   )
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var fileManagerClient: FileManagerClient {
-    get { self[FileManagerClient.self] }
-    set { self[FileManagerClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: FileManagerClient.liveValue)
+  public var fileManagerClient = FileManagerClient()
 }

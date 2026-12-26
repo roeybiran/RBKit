@@ -11,20 +11,15 @@ public struct DiskClient: Sendable {
     @Sendable (_ data: Data, _ destinationURL: URL, _ options: Data.WritingOptions) throws -> Void
 }
 
-// MARK: DependencyKey
-
-extension DiskClient: DependencyKey {
+extension DiskClient {
   public static let liveValue = Self(
     read: { try Data(contentsOf: $0) },
     write: { data, destinationURL, options in try data.write(to: destinationURL, options: options) },
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var diskClient: DiskClient {
-    get { self[DiskClient.self] }
-    set { self[DiskClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: DiskClient.liveValue)
+  public var diskClient = DiskClient()
 }

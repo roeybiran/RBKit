@@ -1,15 +1,7 @@
 import Dependencies
-
-// MARK: - CFMachPortClientKey
-
-public enum CFMachPortClientKey: DependencyKey {
-  public static let liveValue: any CFMachPortClientProtocol = CFMachPortClientLive()
-  public static let testValue: any CFMachPortClientProtocol = CFMachPortClientMock()
-}
+import DependenciesMacros
 
 extension DependencyValues {
-  public var cfMachPortClient: any CFMachPortClientProtocol {
-    get { self[CFMachPortClientKey.self] }
-    set { self[CFMachPortClientKey.self] = newValue }
-  }
+  @DependencyEntry("CFMachPortClientKey", liveValue: CFMachPortClientLive())
+  public var cfMachPortClient: any CFMachPortClientProtocol = CFMachPortClientMock()
 }

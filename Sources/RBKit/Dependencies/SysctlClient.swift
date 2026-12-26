@@ -28,12 +28,8 @@ struct SysctlClient: Sendable {
   }
 }
 
-// MARK: DependencyKey
-
-extension SysctlClient: DependencyKey {
+extension SysctlClient {
   static let liveValue = Self(run: sysctl)
-
-  static let testValue = Self()
 
   #if DEBUG
   static let nonZombie = SysctlClient(run: { _, _, _, _, _, _ in 0 })
@@ -41,8 +37,6 @@ extension SysctlClient: DependencyKey {
 }
 
 extension DependencyValues {
-  var sysctlClient: SysctlClient {
-    get { self[SysctlClient.self] }
-    set { self[SysctlClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: SysctlClient.liveValue)
+  var sysctlClient = SysctlClient()
 }

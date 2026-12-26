@@ -26,8 +26,6 @@ extension InputSourceServiceClient: nonisolated DependencyKey {
     restorePreviousSource: { service.restorePreviousSource() },
   )
 
-  public static let testValue = Self()
-
   // MARK: Internal
 
   @MainActor static let service = InputSourceService(textInputSourcesClient: TextInputSourcesClientLive())
@@ -35,8 +33,6 @@ extension InputSourceServiceClient: nonisolated DependencyKey {
 }
 
 extension DependencyValues {
-  public var inputSourceServiceClient: InputSourceServiceClient {
-    get { self[InputSourceServiceClient.self] }
-    set { self[InputSourceServiceClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: InputSourceServiceClient.liveValue)
+  public var inputSourceServiceClient = InputSourceServiceClient()
 }

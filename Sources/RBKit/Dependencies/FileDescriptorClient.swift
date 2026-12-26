@@ -15,9 +15,7 @@ public struct FileDescriptorClient: Sendable {
   public var close: @Sendable (_ fileDescriptor: FileDescriptor) throws -> Void
 }
 
-// MARK: DependencyKey
-
-extension FileDescriptorClient: DependencyKey {
+extension FileDescriptorClient {
   public static let liveValue = Self(
     open: { path, mode, options in
       try FileDescriptor.open(path, mode, options: options)
@@ -27,12 +25,9 @@ extension FileDescriptorClient: DependencyKey {
     },
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var fileDescriptorClient: FileDescriptorClient {
-    get { self[FileDescriptorClient.self] }
-    set { self[FileDescriptorClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: FileDescriptorClient.liveValue)
+  public var fileDescriptorClient = FileDescriptorClient()
 }

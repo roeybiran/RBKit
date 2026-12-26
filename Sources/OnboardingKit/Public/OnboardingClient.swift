@@ -10,9 +10,7 @@ nonisolated public struct OnboardingClient: Sendable {
   public var setIsOnboarded: @Sendable () -> Void
 }
 
-// MARK: DependencyKey
-
-nonisolated extension OnboardingClient: DependencyKey {
+nonisolated extension OnboardingClient {
   public static let liveValue: Self = {
     @Dependency(\.userDefaultsClient) var userDefaultsClient
     return Self(
@@ -21,12 +19,9 @@ nonisolated extension OnboardingClient: DependencyKey {
     )
   }()
 
-  public static let testValue = Self()
 }
 
 nonisolated extension DependencyValues {
-  public var onboardingClient: OnboardingClient {
-    get { self[OnboardingClient.self] }
-    set { self[OnboardingClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: OnboardingClient.liveValue)
+  public var onboardingClient = OnboardingClient()
 }

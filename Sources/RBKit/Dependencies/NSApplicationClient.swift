@@ -49,9 +49,7 @@ public struct NSApplicationClient: Sendable {
   }
 }
 
-// MARK: DependencyKey
-
-extension NSApplicationClient: DependencyKey {
+extension NSApplicationClient {
   public static let liveValue = Self(
     terminate: { NSApplication.shared.terminate($0) },
     activate: { NSApplication.shared.activate() },
@@ -78,14 +76,11 @@ extension NSApplicationClient: DependencyKey {
     },
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var nsApplicationClient: NSApplicationClient {
-    get { self[NSApplicationClient.self] }
-    set { self[NSApplicationClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: NSApplicationClient.liveValue)
+  public var nsApplicationClient = NSApplicationClient()
 }
 
 // MARK: - NSApplicationAppearanceObservation

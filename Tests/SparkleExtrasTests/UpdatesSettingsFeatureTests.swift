@@ -241,7 +241,7 @@ struct UpdatesSettingsFeatureTests {
   @Test
   func `formatVersion handles short, build, equal, and missing Info.plist keys`() {
     func makeClient(short: String?, build: String?) -> BundleClient {
-      var client = BundleClient.testValue
+      var client = BundleClient()
       client.main = { Bundle() }
       client.object = { _, key in
         if key == "CFBundleShortVersionString" { return short }

@@ -9,19 +9,14 @@ public struct DataClient: Sendable {
   public var contentsOfURL: @Sendable (_ url: URL) throws -> Data
 }
 
-// MARK: DependencyKey
-
-extension DataClient: DependencyKey {
+extension DataClient {
   public static let liveValue = Self(
     contentsOfURL: { try Data(contentsOf: $0) }
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var dataClient: DataClient {
-    get { self[DataClient.self] }
-    set { self[DataClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: DataClient.liveValue)
+  public var dataClient = DataClient()
 }

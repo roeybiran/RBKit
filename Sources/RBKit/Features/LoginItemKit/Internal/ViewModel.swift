@@ -23,7 +23,7 @@ final class ViewModel {
   }
 
   var state = State()
-  @ObservationIgnored var dependencies = Dependencies.live
+  @ObservationIgnored var dependencies = LoginItemDependencies.live
 
   func send(_ action: Action) {
     switch action {

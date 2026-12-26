@@ -12,9 +12,7 @@ public struct NSPasteboardClient: Sendable {
   public var writeObjects: @Sendable (_ objects: [any NSPasteboardWriting]) -> Bool = { _ in false }
 }
 
-// MARK: DependencyKey
-
-extension NSPasteboardClient: DependencyKey {
+extension NSPasteboardClient {
   public static let liveValue = Self(
     clearContents: { NSPasteboard.general.clearContents() },
     pasteboardItems: { NSPasteboard.general.pasteboardItems },
@@ -22,12 +20,9 @@ extension NSPasteboardClient: DependencyKey {
     writeObjects: { NSPasteboard.general.writeObjects($0) },
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var nsPasteboardClient: NSPasteboardClient {
-    get { self[NSPasteboardClient.self] }
-    set { self[NSPasteboardClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: NSPasteboardClient.liveValue)
+  public var nsPasteboardClient = NSPasteboardClient()
 }

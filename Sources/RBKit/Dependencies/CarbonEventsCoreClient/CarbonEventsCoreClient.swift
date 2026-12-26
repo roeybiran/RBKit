@@ -37,9 +37,7 @@ public struct CarbonEventsCoreClient: Sendable {
   public var getEventKind: @Sendable (_ eventRef: EventRef) -> UInt32 = { _ in 0 }
 }
 
-// MARK: DependencyKey
-
-extension CarbonEventsCoreClient: DependencyKey {
+extension CarbonEventsCoreClient {
   public static let liveValue = Self(
     installEventHandler: { target, numEventTypes, eventTypes, box in
       var eventHandlerRef: EventHandlerRef?
@@ -82,12 +80,9 @@ extension CarbonEventsCoreClient: DependencyKey {
     getEventKind: GetEventKind,
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var carbonEventsCoreClient: CarbonEventsCoreClient {
-    get { self[CarbonEventsCoreClient.self] }
-    set { self[CarbonEventsCoreClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: CarbonEventsCoreClient.liveValue)
+  public var carbonEventsCoreClient = CarbonEventsCoreClient()
 }

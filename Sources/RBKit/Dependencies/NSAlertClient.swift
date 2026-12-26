@@ -9,19 +9,14 @@ public struct NSAlertClient: Sendable {
   public var runModal: @Sendable @MainActor (_ alert: NSAlert) -> NSApplication.ModalResponse = { _ in .OK }
 }
 
-// MARK: DependencyKey
-
-extension NSAlertClient: DependencyKey {
+extension NSAlertClient {
   public static let liveValue = Self(
     runModal: { $0.runModal() }
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var nsAlertClient: NSAlertClient {
-    get { self[NSAlertClient.self] }
-    set { self[NSAlertClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: NSAlertClient.liveValue)
+  public var nsAlertClient = NSAlertClient()
 }

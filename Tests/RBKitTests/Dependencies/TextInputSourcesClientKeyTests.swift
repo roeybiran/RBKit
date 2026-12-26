@@ -5,8 +5,8 @@ import Testing
 struct TextInputSourcesClientKeyTests {
   @Test
   func `TextInputSourcesClientKey values should expose live and test implementations`() {
-    #expect(TextInputSourcesClientKey.liveValue is TextInputSourcesClientLive)
-    #expect(TextInputSourcesClientKey.testValue is TextInputSourcesClientMock)
+    #expect(DependencyValues.TextInputSourcesClientKey.liveValue is TextInputSourcesClientLive)
+    #expect(DependencyValues.TextInputSourcesClientKey.testValue is TextInputSourcesClientMock)
   }
 
   @Test

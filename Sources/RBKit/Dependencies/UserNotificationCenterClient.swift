@@ -11,9 +11,7 @@ public struct UserNotificationCenterClient: Sendable {
   public var add: @MainActor @Sendable (_ request: UNNotificationRequest) async throws -> Void
 }
 
-// MARK: DependencyKey
-
-extension UserNotificationCenterClient: DependencyKey {
+extension UserNotificationCenterClient {
   public static let liveValue = Self(
     requestAuthorization: {
       try await UNUserNotificationCenter.current().requestAuthorization(options: $0)
@@ -23,12 +21,9 @@ extension UserNotificationCenterClient: DependencyKey {
     },
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var userNotificationsClient: UserNotificationCenterClient {
-    get { self[UserNotificationCenterClient.self] }
-    set { self[UserNotificationCenterClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: UserNotificationCenterClient.liveValue)
+  public var userNotificationsClient = UserNotificationCenterClient()
 }

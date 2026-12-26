@@ -14,9 +14,7 @@ public struct ScreenCaptureClient: Sendable {
     -> CGImage
 }
 
-// MARK: DependencyKey
-
-extension ScreenCaptureClient: DependencyKey {
+extension ScreenCaptureClient {
   public static let liveValue = Self(
     excludingDesktopWindows: { excludingDesktopWindows, onScreenWindowsOnly in
       try await SCShareableContent.excludingDesktopWindows(excludingDesktopWindows, onScreenWindowsOnly: onScreenWindowsOnly)
@@ -26,12 +24,9 @@ extension ScreenCaptureClient: DependencyKey {
     },
   )
 
-  public static let testValue = Self()
 }
 
 extension DependencyValues {
-  public var screenCaptureClient: ScreenCaptureClient {
-    get { self[ScreenCaptureClient.self] }
-    set { self[ScreenCaptureClient.self] = newValue }
-  }
+  @DependencyEntry(liveValue: ScreenCaptureClient.liveValue)
+  public var screenCaptureClient = ScreenCaptureClient()
 }

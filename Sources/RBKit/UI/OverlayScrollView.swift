@@ -6,12 +6,12 @@ open class OverlayScrollView: NSScrollView {
 
   public override init(frame frameRect: NSRect) {
     super.init(frame: frameRect)
-    super.scrollerStyle = .overlay
+    configureOverlayScrollerStyle()
   }
 
   public required init?(coder: NSCoder) {
     super.init(coder: coder)
-    super.scrollerStyle = .overlay
+    configureOverlayScrollerStyle()
   }
 
   deinit {
@@ -20,37 +20,75 @@ open class OverlayScrollView: NSScrollView {
 
   // MARK: Open
 
-  open override var scrollerStyle: NSScroller.Style {
+  nonisolated open override var scrollerStyle: NSScroller.Style {
     get { .overlay }
-    set { super.scrollerStyle = .overlay }
-  }
-
-  open override var documentView: NSView? {
-    didSet {
-      if let oldTable = oldValue as? NSTableView {
-        NotificationCenter.default.removeObserver(
-          self,
-          name: Self.selectionNotificationName(for: oldTable),
-          object: oldTable,
-        )
-      }
-      if let tableView = documentView as? NSTableView {
-        NotificationCenter.default.addObserver(
-          self,
-          selector: #selector(handleTableSelectionDidChange(_:)),
-          name: Self.selectionNotificationName(for: tableView),
-          object: tableView,
-        )
+    set {
+      MainActor.assumeIsolated {
+        super.scrollerStyle = .overlay
       }
     }
   }
 
+  open override func viewDidMoveToWindow() {
+    super.viewDidMoveToWindow()
+    syncTableSelectionObserver()
+  }
+
+  open override func layout() {
+    super.layout()
+    syncTableSelectionObserver()
+  }
+
+  open override func reflectScrolledClipView(_ cView: NSClipView) {
+    super.reflectScrolledClipView(cView)
+    syncTableSelectionObserver()
+  }
+
   // MARK: Private
+
+  private weak var observedTableView: NSTableView?
 
   private static func selectionNotificationName(for tableView: NSTableView) -> Notification.Name {
     tableView is NSOutlineView
       ? NSOutlineView.selectionDidChangeNotification
       : NSTableView.selectionDidChangeNotification
+  }
+
+  private func configureOverlayScrollerStyle() {
+    scrollerStyle = .overlay
+    NotificationCenter.default.addObserver(
+      self,
+      selector: #selector(handlePreferredScrollerStyleDidChange(_:)),
+      name: NSScroller.preferredScrollerStyleDidChangeNotification,
+      object: nil,
+    )
+  }
+
+  @objc
+  private func handlePreferredScrollerStyleDidChange(_: Notification) {
+    scrollerStyle = .overlay
+  }
+
+  private func syncTableSelectionObserver() {
+    let currentTableView = documentView as? NSTableView
+    guard currentTableView !== observedTableView else { return }
+
+    if let oldTable = observedTableView {
+      NotificationCenter.default.removeObserver(
+        self,
+        name: Self.selectionNotificationName(for: oldTable),
+        object: oldTable,
+      )
+    }
+    observedTableView = currentTableView
+    if let tableView = currentTableView {
+      NotificationCenter.default.addObserver(
+        self,
+        selector: #selector(handleTableSelectionDidChange(_:)),
+        name: Self.selectionNotificationName(for: tableView),
+        object: tableView,
+      )
+    }
   }
 
   /// `NSTableView.scrollRowToVisible(_:)` (including `NSOutlineView`) only ensures the selected

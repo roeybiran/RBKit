@@ -24,12 +24,6 @@ open class FadingOverlayScrollView: OverlayScrollView {
 
   // MARK: Open
 
-  open override var documentView: NSView? {
-    didSet {
-      updateFadeMask()
-    }
-  }
-
   open override func reflectScrolledClipView(_ cView: NSClipView) {
     super.reflectScrolledClipView(cView)
     if cView === contentView {

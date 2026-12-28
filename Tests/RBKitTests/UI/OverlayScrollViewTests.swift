@@ -16,6 +16,33 @@ struct OverlayScrollViewTests {
   }
 
   @Test
+  func `scrollerStyle and documentView getters are safe from background scroll queue`() async {
+    let overlayScrollView = OverlayScrollView(frame: NSRect(x: 0, y: 0, width: 200, height: 100))
+    overlayScrollView.documentView = NSView(frame: NSRect(x: 0, y: 0, width: 200, height: 400))
+
+    let fadingScrollView = FadingOverlayScrollView(frame: NSRect(x: 0, y: 0, width: 200, height: 100))
+    fadingScrollView.documentView = NSView(frame: NSRect(x: 0, y: 0, width: 200, height: 400))
+
+    nonisolated(unsafe) let views: [NSScrollView] = [overlayScrollView, fadingScrollView]
+
+    let results: [(NSScroller.Style, Bool)] = await withCheckedContinuation { continuation in
+      DispatchQueue.global(qos: .userInitiated).async {
+        let collected = views.map { scrollView -> (NSScroller.Style, Bool) in
+          let style = scrollView.scrollerStyle
+          let hasDocumentView = scrollView.value(forKey: "documentView") != nil
+          return (style, hasDocumentView)
+        }
+        continuation.resume(returning: collected)
+      }
+    }
+
+    for (style, hasDocumentView) in results {
+      #expect(style == .overlay)
+      #expect(hasDocumentView)
+    }
+  }
+
+  @Test
   func `selecting first row in section reveals leading header when scrolled off-screen or slightly obscured`() {
     let (scrollView, tableView, delegate) = makeTableSetup(nonSelectableRows: [0, 6])
     _ = delegate

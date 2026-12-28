@@ -21,9 +21,9 @@ struct UpdatesSettingsFeature {
     case retry
   }
 
-  struct DetailLink: Equatable {
-    let title: String
-    let url: URL
+  enum DetailAccessory: Equatable {
+    case popover(title: String?, html: String, url: URL?)
+    case link(title: String, url: URL)
   }
 
   @ObservableState
@@ -31,6 +31,7 @@ struct UpdatesSettingsFeature {
     var updateState = UpdateState.idle
     var lastUpdateCheckDate: Date?
     var currentVersion = "Unknown"
+    var isReleaseNotesPresented = false
     @Presents var alert: AlertState<Action.Alert>?
 
     var statusText: String {
@@ -146,14 +147,21 @@ struct UpdatesSettingsFeature {
       primaryAction == .downloadAndInstall || primaryAction == .installAndRelaunch
     }
 
-    var detailLink: DetailLink? {
+    var detailAccessory: DetailAccessory? {
+      if let info = updateState.updateInfo, let html = info.releaseNotes {
+        return .popover(
+          title: info.version.isEmpty ? nil : "Version \(info.version)",
+          html: html,
+          url: info.releaseNotesURL ?? info.infoURL,
+        )
+      }
       switch updateState {
       case .informationOnly(let info):
-        (info.infoURL ?? info.releaseNotesURL).map { DetailLink(title: "Learn More", url: $0) }
+        return (info.infoURL ?? info.releaseNotesURL).map { .link(title: "Learn More", url: $0) }
       case .available(let info), .readyToInstall(let info):
-        info.releaseNotesURL.map { DetailLink(title: "Release Notes", url: $0) }
+        return (info.releaseNotesURL ?? info.infoURL).map { .link(title: "Release Notes", url: $0) }
       default:
-        nil
+        return nil
       }
     }
 
@@ -179,6 +187,7 @@ struct UpdatesSettingsFeature {
     case task
     case updateStateChanged(UpdateState, lastUpdateCheckDate: Date?)
     case primaryButtonTapped
+    case releaseNotesPopoverChanged(Bool)
     case alert(PresentationAction<Alert>)
 
     @CasePathable
@@ -203,6 +212,12 @@ struct UpdatesSettingsFeature {
       case .updateStateChanged(let updateState, let lastUpdateCheckDate):
         state.updateState = updateState
         state.lastUpdateCheckDate = lastUpdateCheckDate
+        switch state.detailAccessory {
+        case .popover:
+          break
+        case .link, nil:
+          state.isReleaseNotesPresented = false
+        }
         if case .error(let message) = updateState {
           state.alert = AlertState {
             TextState("Update Error")
@@ -235,6 +250,10 @@ struct UpdatesSettingsFeature {
             }
           }
         }
+
+      case .releaseNotesPopoverChanged(let isPresented):
+        state.isReleaseNotesPresented = isPresented
+        return .none
 
       case .alert(.presented(.retry)):
         return .run { _ in

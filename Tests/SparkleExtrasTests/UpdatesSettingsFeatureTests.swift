@@ -64,7 +64,7 @@ struct UpdatesSettingsFeatureTests {
     #expect(store.state.primaryAction == .downloadAndInstall)
     #expect(store.state.primaryButtonTitle == "Download & Install")
     #expect(store.state.isPrimaryButtonProminent)
-    #expect(store.state.detailLink == UpdatesSettingsFeature.DetailLink(title: "Release Notes", url: releaseNotesURL))
+    #expect(store.state.detailAccessory == .link(title: "Release Notes", url: releaseNotesURL))
 
     let manualDownloading = UpdateState.downloading(
       info: info,
@@ -131,7 +131,7 @@ struct UpdatesSettingsFeatureTests {
     await store.receive(.updateStateChanged(.informationOnly(info), lastUpdateCheckDate: nil)) {
       $0.updateState = .informationOnly(info)
     }
-    #expect(store.state.detailLink == UpdatesSettingsFeature.DetailLink(title: "Learn More", url: infoURL))
+    #expect(store.state.detailAccessory == .link(title: "Learn More", url: infoURL))
     #expect(store.state.primaryAction == .check)
 
     stream.continuation.yield(.error("Server unreachable"))
@@ -222,7 +222,7 @@ struct UpdatesSettingsFeatureTests {
     let date = Date(timeIntervalSince1970: 1_700_000_000)
     let idleWithDate = UpdatesSettingsFeature.State(updateState: .idle, lastUpdateCheckDate: date)
     #expect(idleWithDate.statusText.hasPrefix("Last checked "))
-    #expect(idleWithDate.detailLink == nil)
+    #expect(idleWithDate.detailAccessory == nil)
 
     let checking = UpdatesSettingsFeature.State(updateState: .checking)
     #expect(checking.primaryButtonTitle == "Cancel")
@@ -235,7 +235,7 @@ struct UpdatesSettingsFeatureTests {
       updateState: .informationOnly(UpdateInfo(version: "3.0.0", isInformationOnly: true))
     )
     #expect(infoOnly.statusText == "Version 3.0.0 is available")
-    #expect(infoOnly.detailLink == nil)
+    #expect(infoOnly.detailAccessory == nil)
   }
 
   @Test
@@ -256,5 +256,38 @@ struct UpdatesSettingsFeatureTests {
     #expect(UpdatesSettingsFeature.State.formatVersion(bundleClient: makeClient(short: "1.2.3", build: nil)) == "1.2.3")
     #expect(UpdatesSettingsFeature.State.formatVersion(bundleClient: makeClient(short: nil, build: "45")) == "45")
     #expect(UpdatesSettingsFeature.State.formatVersion(bundleClient: makeClient(short: nil, build: nil)) == "Unknown")
+  }
+
+  @Test
+  func `release notes popover opens when notes exist, closes on state reset, and falls back to infoURL`() async throws {
+    let infoURL = try #require(URL(string: "https://example.com/changelog"))
+    let infoWithNotes = UpdateInfo(
+      version: "2.2.0",
+      releaseNotes: "<p>Fixed bug</p>",
+      infoURL: infoURL,
+    )
+    let infoURLOnly = UpdateInfo(
+      version: "2.2.0",
+      infoURL: infoURL,
+    )
+
+    let store = TestStore(initialState: UpdatesSettingsFeature.State(updateState: .available(infoWithNotes))) {
+      UpdatesSettingsFeature()
+    }
+
+    #expect(
+      store.state.detailAccessory
+        == .popover(title: "Version 2.2.0", html: "<p>Fixed bug</p>", url: infoURL)
+    )
+
+    await store.send(.releaseNotesPopoverChanged(true)) {
+      $0.isReleaseNotesPresented = true
+    }
+
+    await store.send(.updateStateChanged(.available(infoURLOnly), lastUpdateCheckDate: nil)) {
+      $0.updateState = .available(infoURLOnly)
+      $0.isReleaseNotesPresented = false
+    }
+    #expect(store.state.detailAccessory == .link(title: "Release Notes", url: infoURL))
   }
 }

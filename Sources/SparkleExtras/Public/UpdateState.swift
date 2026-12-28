@@ -9,6 +9,7 @@ public struct UpdateInfo: Sendable, Equatable {
 
   public init(
     version: String,
+    releaseNotes: String? = nil,
     releaseNotesURL: URL? = nil,
     infoURL: URL? = nil,
     isCritical: Bool = false,
@@ -16,6 +17,7 @@ public struct UpdateInfo: Sendable, Equatable {
     publishedDate: Date? = nil,
   ) {
     self.version = version
+    self.releaseNotes = releaseNotes
     self.releaseNotesURL = releaseNotesURL
     self.infoURL = infoURL
     self.isCritical = isCritical
@@ -24,8 +26,10 @@ public struct UpdateInfo: Sendable, Equatable {
   }
 
   init(_ item: SUAppcastItem) {
+    let notes = item.itemDescription.flatMap { $0.isEmpty ? nil : $0 }
     self.init(
       version: item.displayVersionString,
+      releaseNotes: notes,
       releaseNotesURL: item.releaseNotesURL,
       infoURL: item.infoURL,
       isCritical: item.isCriticalUpdate,
@@ -37,6 +41,7 @@ public struct UpdateInfo: Sendable, Equatable {
   // MARK: Public
 
   public let version: String
+  public var releaseNotes: String?
   public let releaseNotesURL: URL?
   public let infoURL: URL?
   public let isCritical: Bool
@@ -87,13 +92,44 @@ public enum UpdateState: Sendable, Equatable {
   }
 
   public var updateInfo: UpdateInfo? {
-    switch self {
-    case .available(let info), .readyToInstall(let info), .informationOnly(let info):
-      info
-    case .downloading(let info, _, _, _), .extracting(let info, _), .installing(let info):
-      info
-    case .idle, .checking, .upToDate, .error:
-      nil
+    get {
+      switch self {
+      case .available(let info), .readyToInstall(let info), .informationOnly(let info):
+        info
+      case .downloading(let info, _, _, _), .extracting(let info, _), .installing(let info):
+        info
+      case .idle, .checking, .upToDate, .error:
+        nil
+      }
+    }
+    set {
+      switch self {
+      case .available:
+        if let newValue { self = .available(newValue) }
+
+      case .downloading(_, let receivedBytes, let expectedBytes, let isCancellable):
+        self = .downloading(
+          info: newValue,
+          receivedBytes: receivedBytes,
+          expectedBytes: expectedBytes,
+          isCancellable: isCancellable,
+        )
+
+      case .extracting(_, let progress):
+        self = .extracting(info: newValue, progress: progress)
+
+      case .readyToInstall:
+        if let newValue { self = .readyToInstall(newValue) }
+
+      case .installing:
+        self = .installing(newValue)
+
+      case .informationOnly:
+        if let newValue { self = .informationOnly(newValue) }
+
+      case .idle, .checking, .upToDate, .error:
+        break
+      }
     }
   }
 }

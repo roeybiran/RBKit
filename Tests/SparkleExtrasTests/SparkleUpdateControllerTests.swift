@@ -407,6 +407,19 @@ struct SparkleUpdateControllerTests {
     sut.updater(dummyUpdater, didFinishUpdateCycleFor: .updatesInBackground, error: nil)
     #expect(sut.state.readyUpdate != nil)
   }
+
+  @Test
+  func `showUpdateReleaseNotes updates current state`() {
+    let updater = MockSparkleUpdater()
+    let sut = SparkleUpdateController(updater: updater)
+    let info = UpdateInfo(version: "2.3.0")
+
+    sut.handleUpdateFound(info: info, stage: .notDownloaded, reply: { _ in })
+    #expect(sut.state == .available(info))
+
+    sut.showUpdateReleaseNotes(with: StubDownloadData(data: Data("<p>Bug fixes</p>".utf8)))
+    #expect(sut.state == .available(UpdateInfo(version: "2.3.0", releaseNotes: "<p>Bug fixes</p>")))
+  }
 }
 
 // MARK: - MockSparkleUpdater
@@ -432,6 +445,32 @@ private final class MockSparkleUpdater: SparkleUpdaterProtocol {
   func checkForUpdates() {
     checkForUpdatesCallCount += 1
   }
+}
+
+// MARK: - StubDownloadData
+
+private final class StubDownloadData: SPUDownloadData {
+
+  // MARK: Lifecycle
+
+  init(data: Data) {
+    _data = data
+    super.init()
+  }
+
+  required init?(coder _: NSCoder) {
+    nil
+  }
+
+  // MARK: Internal
+
+  override var data: Data {
+    _data
+  }
+
+  // MARK: Private
+
+  private let _data: Data
 }
 
 // MARK: - TestError

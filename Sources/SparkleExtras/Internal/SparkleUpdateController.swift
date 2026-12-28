@@ -218,8 +218,11 @@ extension SparkleUpdateController: SPUUserDriver {
     state = .available(info)
   }
 
-  func showUpdateReleaseNotes(with _: SPUDownloadData) {
+  func showUpdateReleaseNotes(with downloadData: SPUDownloadData) {
     log.verbose("SPUUserDriver.showUpdateReleaseNotes(with:)")
+    guard let html = String(data: downloadData.data, encoding: .utf8), !html.isEmpty else { return }
+    currentInfo?.releaseNotes = html
+    state.updateInfo?.releaseNotes = html
   }
 
   func showUpdateReleaseNotesFailedToDownloadWithError(_ error: any Error) {

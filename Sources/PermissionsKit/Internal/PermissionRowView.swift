@@ -44,6 +44,11 @@ struct PermissionRowView: View {
             Image(systemName: "checkmark")
             Text("Granted")
 
+          case .partiallyGranted:
+            Image(systemName: "exclamationmark.triangle")
+              .foregroundStyle(.orange)
+            Text("Limited")
+
           case .inProgress:
             ProgressView().controlSize(.mini)
             Text("Requested…")

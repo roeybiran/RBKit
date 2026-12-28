@@ -325,7 +325,40 @@ extension AXClientProtocol {
   }
 
   @discardableResult
-  public func isProcessTrusted(usePrompt: Bool) -> Bool {
+  public func isProcessTrusted(target: AXTrustTarget = .allApplications, usePrompt: Bool) -> Bool {
+    if #available(macOS 27.3, *) {
+      switch target {
+      case .allApplications:
+        let targetKey = kAXTrustedCheckOptionTargetBundleIdentifier as NSString
+        let targetValue = kAXTrustedCheckTargetAllApplications
+        let preflight = isProcessTrustedWithOptions([targetKey: targetValue] as CFDictionary)
+        if usePrompt, !preflight {
+          let promptOptions: [NSString: Any] = [
+            targetKey: targetValue,
+            kAXTrustedCheckOptionPrompt.takeUnretainedValue() as NSString: kCFBooleanTrue as Any,
+          ]
+          return isProcessTrustedWithOptions(promptOptions as CFDictionary)
+        }
+        return preflight
+
+      case .applications(let bundleIdentifiers):
+        let targetKey = kAXTrustedCheckOptionTargetBundleIdentifier as NSString
+        let targetValue = bundleIdentifiers as CFArray
+        let preflight = isProcessTrustedWithOptions([targetKey: targetValue] as CFDictionary)
+        if usePrompt, !preflight {
+          let promptOptions: [NSString: Any] = [
+            targetKey: targetValue,
+            kAXTrustedCheckOptionPrompt.takeUnretainedValue() as NSString: kCFBooleanTrue as Any,
+          ]
+          return isProcessTrustedWithOptions(promptOptions as CFDictionary)
+        }
+        return preflight
+
+      case .any:
+        break
+      }
+    }
+
     let preflight = isProcessTrusted()
     if usePrompt, !preflight {
       let opts = [kAXTrustedCheckOptionPrompt.takeUnretainedValue(): kCFBooleanTrue] as CFDictionary

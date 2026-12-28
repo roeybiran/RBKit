@@ -11,9 +11,7 @@ public struct StringClient: Sendable {
 
 extension StringClient {
   public static let liveValue = Self(
-    contentsOf: { url, encoding in
-      try String(contentsOf: url, encoding: encoding)
-    }
+    contentsOf: String.init(contentsOf:encoding:)
   )
 
 }

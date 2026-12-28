@@ -32,6 +32,9 @@ public struct PermissionsView: View {
       }
       .listStyle(.plain)
     }
+    .onAppear {
+      store.send(.onAppear)
+    }
     .onChange(of: appearsActive) {
       store.send(.appearsActiveChange(appearsActive))
     }

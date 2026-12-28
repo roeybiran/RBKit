@@ -16,12 +16,8 @@ public struct ScreenCaptureClient: Sendable {
 
 extension ScreenCaptureClient {
   public static let liveValue = Self(
-    excludingDesktopWindows: { excludingDesktopWindows, onScreenWindowsOnly in
-      try await SCShareableContent.excludingDesktopWindows(excludingDesktopWindows, onScreenWindowsOnly: onScreenWindowsOnly)
-    },
-    captureImage: { contentFilter, configuration in
-      try await SCScreenshotManager.captureImage(contentFilter: contentFilter, configuration: configuration)
-    },
+    excludingDesktopWindows: SCShareableContent.excludingDesktopWindows(_:onScreenWindowsOnly:),
+    captureImage: SCScreenshotManager.captureImage(contentFilter:configuration:),
   )
 
 }

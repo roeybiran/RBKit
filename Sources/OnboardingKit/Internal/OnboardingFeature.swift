@@ -1,7 +1,6 @@
 import AppKit
 import ComposableArchitecture
 import Foundation
-import PermissionKit
 import PermissionsKit
 import RBKit
 

@@ -1,5 +1,4 @@
 import ComposableArchitecture
-@_exported import PermissionKit
 import PermissionsKit
 import RBAnalytics
 import RBKit

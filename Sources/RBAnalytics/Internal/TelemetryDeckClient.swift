@@ -12,12 +12,8 @@ struct TelemetryDeckClient: Sendable {
 
 extension TelemetryDeckClient {
   static let liveValue = Self(
-    terminate: {
-      TelemetryDeck.terminate()
-    },
-    initialize: { config in
-      TelemetryDeck.initialize(config: config)
-    },
+    terminate: TelemetryDeck.terminate,
+    initialize: TelemetryDeck.initialize(config:),
     signal: {
       TelemetryDeck.signal($0)
     },

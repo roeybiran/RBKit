@@ -28,6 +28,7 @@ struct AnalyticsCheckboxViewModelTests {
             analyticsDisabled = value
             setBoolCalled()
           }
+          $0.telemetryDeckClient.terminate = { }
           $0.telemetryDeckClient.initialize = { config in
             #expect(config.analyticsDisabled)
             analyticsInitialized()

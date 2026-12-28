@@ -20,7 +20,7 @@ func migrateAnalytics() {
     analyticsServiceClient.getIsEnabled()
 
   if shouldDisableAnalyticsForExistingCustomer {
-    analyticsServiceClient.setIsEnabled(false)
+    analyticsServiceClient.setIsEnabled(isEnabled: false)
   }
   userDefaultsClient.setBool(
     value: true,

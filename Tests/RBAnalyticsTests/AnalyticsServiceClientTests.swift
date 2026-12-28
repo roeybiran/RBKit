@@ -9,12 +9,13 @@ struct AnalyticsServiceClientTests {
     await confirmation { initialized in
       withDependencies {
         $0.userDefaultsClient.bool = { _ in false }
+        $0.telemetryDeckClient.terminate = { }
         $0.telemetryDeckClient.initialize = { config in
           #expect(!config.analyticsDisabled)
           initialized()
         }
       } operation: {
-        AnalyticsServiceClient.liveValue.start("telemetry-app")
+        AnalyticsServiceClient.liveValue.start(appID: "telemetry-app")
       }
     }
   }
@@ -38,7 +39,7 @@ struct AnalyticsServiceClientTests {
           setBoolCalled()
         }
       } operation: {
-        AnalyticsServiceClient.liveValue.setIsEnabled(false)
+        AnalyticsServiceClient.liveValue.setIsEnabled(isEnabled: false)
       }
     }
   }
@@ -53,7 +54,7 @@ struct AnalyticsServiceClientTests {
           setBoolCalled()
         }
       } operation: {
-        AnalyticsServiceClient.liveValue.setIsEnabled(true)
+        AnalyticsServiceClient.liveValue.setIsEnabled(isEnabled: true)
       }
     }
   }
@@ -67,7 +68,7 @@ struct AnalyticsServiceClientTests {
           signaled()
         }
       } operation: {
-        AnalyticsServiceClient.liveValue.signal(.custom("customEvent"))
+        AnalyticsServiceClient.liveValue.signal(event: .custom("customEvent"))
       }
     }
   }

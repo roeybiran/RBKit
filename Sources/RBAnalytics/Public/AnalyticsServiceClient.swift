@@ -8,8 +8,8 @@ import RBKit
 public struct AnalyticsServiceClient: Sendable {
   public var start: @MainActor @Sendable (_ appID: String) -> Void = { _ in }
   public var getIsEnabled: @MainActor @Sendable () -> Bool = { false }
-  public var setIsEnabled: @MainActor @Sendable (Bool) -> Void = { _ in }
-  public var signal: @MainActor @Sendable (AnalyticsEvent) -> Void = { _ in }
+  public var setIsEnabled: @MainActor @Sendable (_ isEnabled: Bool) -> Void = { _ in }
+  public var signal: @MainActor @Sendable (_ event: AnalyticsEvent) -> Void = { _ in }
 }
 
 extension AnalyticsServiceClient {

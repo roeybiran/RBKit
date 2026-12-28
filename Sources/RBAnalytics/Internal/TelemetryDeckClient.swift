@@ -4,9 +4,10 @@ import TelemetryDeck
 
 // MARK: - TelemetryDeckClient
 
+@DependencyClient
 struct TelemetryDeckClient: Sendable {
   var terminate: @MainActor @Sendable () -> Void = { }
-  var initialize: @MainActor @Sendable (TelemetryDeck.Config) -> Void = { _ in }
+  var initialize: @MainActor @Sendable (_ config: TelemetryDeck.Config) -> Void = { _ in }
   var signal: @MainActor @Sendable (
     _ eventName: String,
     _ parameters: [String: String],

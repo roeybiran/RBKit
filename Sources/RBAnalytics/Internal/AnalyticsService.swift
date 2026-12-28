@@ -28,15 +28,15 @@ final class AnalyticsService {
     let config = TelemetryDeck.Config(appID: appID)
     config.analyticsDisabled = !isEnabled
     telemetryDeckClient.terminate()
-    telemetryDeckClient.initialize(config)
+    telemetryDeckClient.initialize(config: config)
   }
 
   func signal(_ event: AnalyticsEvent) {
     switch event {
     case .appActivated:
-      telemetryDeckClient.signal("appActivated", [:], nil, nil)
+      telemetryDeckClient.signal(eventName: "appActivated", parameters: [:], floatValue: nil, customUserID: nil)
     case .custom(let name):
-      telemetryDeckClient.signal(name, [:], nil, nil)
+      telemetryDeckClient.signal(eventName: name, parameters: [:], floatValue: nil, customUserID: nil)
     }
   }
 

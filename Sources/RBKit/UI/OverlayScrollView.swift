@@ -23,6 +23,11 @@ open class OverlayScrollView: NSScrollView {
 
   // MARK: Private
 
+  /// `NSTableView.scrollRowToVisible(_:)` (including `NSOutlineView`) calls `NSClipView.scroll(to:)`
+  /// with only the target row's rect, which leaves non-selectable section headers above it—and the
+  /// top `.inset` padding on the first section—clipped off the top when navigating upward.
+  /// Intercepting programmatic upward scrolls here reveals leading non-selectable headers for both
+  /// `NSTableView` and `NSOutlineView` without requiring per-app workarounds or custom subclasses.
   private final class ClipView: NSClipView {
 
     // MARK: Internal

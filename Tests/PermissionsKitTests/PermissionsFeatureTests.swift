@@ -9,18 +9,18 @@ import Testing
 struct PermissionsFeatureTests {
   @Test(arguments: [(false, Permission.Status.denied), (true, Permission.Status.granted)])
   func `onAppear, with accessibility permission, should check status`(tuple: (Bool, Permission.Status)) async {
-    nonisolated(unsafe) var isProcessTrustedCalls = 0
+    nonisolated(unsafe) var trustChecks = 0
     let p = Permission(kind: .accessibility, reason: "foo")
     let store = TestStore(initialState: PermissionsFeature.State(permissions: [p])) {
       PermissionsFeature()
     } withDependencies: { d in
       let mockClient = AXClientMock()
       mockClient._isProcessTrusted = {
-        isProcessTrustedCalls += 1
-        return tuple.0
+        false
       }
       mockClient._isProcessTrustedWithOptions = { _ in
-        tuple.0
+        trustChecks += 1
+        return tuple.0
       }
       d.axClient = mockClient
     }
@@ -30,7 +30,27 @@ struct PermissionsFeatureTests {
     }
 
     #expect(store.state.allGranted() == tuple.0)
-    #expect(isProcessTrustedCalls == 1)
+    #expect(trustChecks == 1)
+  }
+
+  @Test
+  func `onAppear, with accessibility permission partially granted on macOS 27.3, should set partiallyGranted`() async {
+    guard #available(macOS 27.3, *) else { return }
+    let p = Permission(kind: .accessibility, reason: "foo")
+    let store = TestStore(initialState: PermissionsFeature.State(permissions: [p])) {
+      PermissionsFeature()
+    } withDependencies: { d in
+      let mockClient = AXClientMock()
+      mockClient._isProcessTrusted = { true }
+      mockClient._isProcessTrustedWithOptions = { _ in false }
+      d.axClient = mockClient
+    }
+
+    await store.send(.onAppear) {
+      $0.permissions[id: p.id]?.permission.status = .partiallyGranted
+    }
+
+    #expect(!store.state.allGranted())
   }
 
   @Test(arguments: [(false, Permission.Status.denied), (true, Permission.Status.granted)])
@@ -56,20 +76,14 @@ struct PermissionsFeatureTests {
 
   @Test(arguments: [(false, Permission.Status.denied), (true, Permission.Status.granted)])
   func `onAppear, with full disk access permission, should check status`(tuple: (Bool, Permission.Status)) async {
-    nonisolated(unsafe) var homeDirectoryForCurrentUserCalls = 0
     nonisolated(unsafe) var contentsOfDirectoryCalls = 0
-    let homeDirectory = URL(fileURLWithPath: "/Users/test")
     let p = Permission(kind: .fullDiskAccess, reason: "foo")
     let store = TestStore(initialState: PermissionsFeature.State(permissions: [p])) {
       PermissionsFeature()
     } withDependencies: { d in
-      d.fileManagerClient.homeDirectoryForCurrentUser = {
-        homeDirectoryForCurrentUserCalls += 1
-        return homeDirectory
-      }
       d.fileManagerClient.contentsOfDirectory = { url, _, _ in
         contentsOfDirectoryCalls += 1
-        #expect(url == homeDirectory.appendingPathComponent("Library/Application Support/com.apple.TCC"))
+        #expect(url == URL(fileURLWithPath: "/Library/Application Support/com.apple.TCC"))
         if tuple.0 {
           return []
         } else {
@@ -83,7 +97,6 @@ struct PermissionsFeatureTests {
     }
 
     #expect(store.state.allGranted() == tuple.0)
-    #expect(homeDirectoryForCurrentUserCalls == 1)
     #expect(contentsOfDirectoryCalls == 1)
   }
 
@@ -119,10 +132,13 @@ struct PermissionsFeatureTests {
   }
 
   @Test
-  func `authorizeButtonClicked, with accessibility permission, should poll until authorized`() async {
+  func `authorizeButtonClicked, accessibility, should show guide, open settings, and poll`() async {
     let pollAttempts = 2
-    nonisolated(unsafe) var isProcessTrustedCalls = 0
     nonisolated(unsafe) var isProcessTrustedWithOptionsCalls = 0
+    nonisolated(unsafe) var openedURLs = [URL]()
+    nonisolated(unsafe) var showGuideCalls = 0
+    nonisolated(unsafe) var dismissGuideCalls = 0
+    nonisolated(unsafe) var activateCalls = 0
 
     let p = Permission(kind: .accessibility, reason: "foo")
     let store = TestStore(initialState: PermissionsFeature.State(permissions: [p])) {
@@ -130,15 +146,26 @@ struct PermissionsFeatureTests {
     } withDependencies: { d in
       d.continuousClock = ImmediateClock()
       let mockClient = AXClientMock()
-      mockClient._isProcessTrusted = {
-        isProcessTrustedCalls += 1
-        return isProcessTrustedCalls >= pollAttempts
-      }
+      mockClient._isProcessTrusted = { false }
       mockClient._isProcessTrustedWithOptions = { _ in
         isProcessTrustedWithOptionsCalls += 1
-        return false
+        return isProcessTrustedWithOptionsCalls >= pollAttempts
       }
       d.axClient = mockClient
+      d.nsWorkspaceClient.open = { url in
+        openedURLs.append(url)
+        return true
+      }
+      d.permissionGuideClient.configure = { _, _, _ in
+        showGuideCalls += 1
+        return CGSize(width: 340, height: 240)
+      }
+      d.permissionGuideClient.hide = {
+        dismissGuideCalls += 1
+      }
+      d.nsApplicationClient.activateIgnoringOtherApps = { _ in
+        activateCalls += 1
+      }
     }
 
     await store.send(.authorizeButtonClicked(p.id)) {
@@ -151,15 +178,23 @@ struct PermissionsFeatureTests {
 
     await store.finish()
 
-    #expect(isProcessTrustedCalls == 3)
-    #expect(isProcessTrustedWithOptionsCalls == 1)
+    #expect(isProcessTrustedWithOptionsCalls == 3)
+    #expect(showGuideCalls == 1)
+    #expect(dismissGuideCalls >= 1)
+    #expect(activateCalls == 1)
+    #expect(openedURLs.map(\.absoluteString) == [
+      "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility"
+    ])
   }
 
   @Test
-  func `authorizeButtonClicked, with recording permission, should poll until authorized`() async {
+  func `authorizeButtonClicked, with recording permission, should show guide and poll until authorized`() async {
     let pollAttempts = 2
     nonisolated(unsafe) var preflightScreenCaptureAccessCalls = 0
     nonisolated(unsafe) var requestScreenCaptureAccessCalls = 0
+    nonisolated(unsafe) var showGuideCalls = 0
+    nonisolated(unsafe) var dismissGuideCalls = 0
+    nonisolated(unsafe) var activateCalls = 0
 
     let p = Permission(kind: .recording, reason: "foo")
     let store = TestStore(initialState: PermissionsFeature.State(permissions: [p])) {
@@ -173,6 +208,16 @@ struct PermissionsFeatureTests {
       d.cgWindowClient.requestScreenCaptureAccess = { @Sendable in
         requestScreenCaptureAccessCalls += 1
         return true
+      }
+      d.permissionGuideClient.configure = { _, _, _ in
+        showGuideCalls += 1
+        return CGSize(width: 340, height: 240)
+      }
+      d.permissionGuideClient.hide = {
+        dismissGuideCalls += 1
+      }
+      d.nsApplicationClient.activateIgnoringOtherApps = { _ in
+        activateCalls += 1
       }
     }
 
@@ -188,26 +233,28 @@ struct PermissionsFeatureTests {
 
     #expect(preflightScreenCaptureAccessCalls == 3)
     #expect(requestScreenCaptureAccessCalls == 1)
+    #expect(showGuideCalls == 1)
+    #expect(dismissGuideCalls >= 1)
+    #expect(activateCalls == 1)
   }
 
   @Test
-  func `authorizeButtonClicked, with full disk access permission, should open settings and poll until authorized`() async {
+  func `authorizeButtonClicked, full disk access, should open settings, show guide, and poll`() async {
     let pollAttempts = 2
     nonisolated(unsafe) var contentsOfDirectoryCalls = 0
     nonisolated(unsafe) var openedURLs = [URL]()
-    let homeDirectory = URL(fileURLWithPath: "/Users/test")
+    nonisolated(unsafe) var showGuideCalls = 0
+    nonisolated(unsafe) var dismissGuideCalls = 0
+    nonisolated(unsafe) var activateCalls = 0
 
     let p = Permission(kind: .fullDiskAccess, reason: "foo")
     let store = TestStore(initialState: PermissionsFeature.State(permissions: [p])) {
       PermissionsFeature()
     } withDependencies: { d in
       d.continuousClock = ImmediateClock()
-      d.fileManagerClient.homeDirectoryForCurrentUser = {
-        homeDirectory
-      }
       d.fileManagerClient.contentsOfDirectory = { url, _, _ in
         contentsOfDirectoryCalls += 1
-        #expect(url == homeDirectory.appendingPathComponent("Library/Application Support/com.apple.TCC"))
+        #expect(url == URL(fileURLWithPath: "/Library/Application Support/com.apple.TCC"))
         if contentsOfDirectoryCalls >= pollAttempts {
           return []
         } else {
@@ -217,6 +264,16 @@ struct PermissionsFeatureTests {
       d.nsWorkspaceClient.open = { url in
         openedURLs.append(url)
         return true
+      }
+      d.permissionGuideClient.configure = { _, _, _ in
+        showGuideCalls += 1
+        return CGSize(width: 340, height: 240)
+      }
+      d.permissionGuideClient.hide = {
+        dismissGuideCalls += 1
+      }
+      d.nsApplicationClient.activateIgnoringOtherApps = { _ in
+        activateCalls += 1
       }
     }
 
@@ -231,13 +288,17 @@ struct PermissionsFeatureTests {
     await store.finish()
 
     #expect(contentsOfDirectoryCalls == 3)
+    #expect(showGuideCalls == 1)
+    #expect(dismissGuideCalls >= 1)
+    #expect(activateCalls == 1)
     #expect(openedURLs.map(\.absoluteString) == [
-      "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"
+      "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles"
     ])
   }
 
   @Test
   func `authorizeButtonClicked, with accessibility permission, should poll until the app becomes active again`() async {
+    nonisolated(unsafe) var dismissGuideCalls = 0
     let p = Permission(kind: .accessibility, reason: "foo")
     let store = TestStore(initialState: PermissionsFeature.State(permissions: [p])) {
       PermissionsFeature()
@@ -251,6 +312,9 @@ struct PermissionsFeatureTests {
         false
       }
       d.axClient = mockClient
+      d.nsWorkspaceClient.open = { _ in true }
+      d.permissionGuideClient.configure = { _, _, _ in CGSize(width: 340, height: 240) }
+      d.permissionGuideClient.hide = { dismissGuideCalls += 1 }
     }
 
     await store.send(.authorizeButtonClicked(p.id)) {
@@ -262,10 +326,13 @@ struct PermissionsFeatureTests {
     }
 
     await store.finish()
+
+    #expect(dismissGuideCalls >= 1)
   }
 
   @Test
   func `authorizeButtonClicked, with recording permission, should poll until the app becomes active again`() async {
+    nonisolated(unsafe) var dismissGuideCalls = 0
     let p = Permission(kind: .recording, reason: "foo")
     let store = TestStore(initialState: PermissionsFeature.State(permissions: [p])) {
       PermissionsFeature()
@@ -273,6 +340,9 @@ struct PermissionsFeatureTests {
       d.continuousClock = ImmediateClock()
       d.cgWindowClient.preflightScreenCaptureAccess = { @Sendable in false }
       d.cgWindowClient.requestScreenCaptureAccess = { @Sendable in false }
+      d.nsWorkspaceClient.open = { _ in true }
+      d.permissionGuideClient.configure = { _, _, _ in CGSize(width: 340, height: 240) }
+      d.permissionGuideClient.hide = { dismissGuideCalls += 1 }
     }
 
     await store.send(.authorizeButtonClicked(p.id)) {
@@ -284,6 +354,8 @@ struct PermissionsFeatureTests {
     }
 
     await store.finish()
+
+    #expect(dismissGuideCalls >= 1)
   }
 
   @Test
@@ -394,10 +466,8 @@ struct PermissionsFeatureTests {
       d.axClient = mockClient
     }
 
-    // Initially denied
     #expect(!store.state.allGranted())
 
-    // Grant the required permission
     await store.send(.onAppear) {
       $0.permissions[id: requiredPermission.id]?.permission.status = .granted
     }

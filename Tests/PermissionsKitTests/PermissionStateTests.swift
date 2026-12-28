@@ -47,6 +47,15 @@ struct PermissionStateTests {
   }
 
   @Test
+  func `is auth button disabled when partially granted should be false`() {
+    let state = PermissionRowState(
+      permission: Permission(kind: .accessibility, reason: "foo", status: .partiallyGranted)
+    )
+
+    #expect(!state.isAuthButtonDisabled)
+  }
+
+  @Test
   func `is auth button disabled when no status should be false`() {
     let state = PermissionRowState(
       permission: Permission(kind: .accessibility, reason: "foo", status: nil)

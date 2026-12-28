@@ -61,7 +61,11 @@ struct PermissionTests {
   @Test
   func `accessibility title should be correct`() {
     let permission = Permission.accessibility(reason: "test")
-    #expect(permission.title == "Accessibility")
+    if #available(macOS 27.3, *) {
+      #expect(permission.title == "System & App Protection Override")
+    } else {
+      #expect(permission.title == "Accessibility")
+    }
   }
 
   @Test
@@ -128,5 +132,27 @@ struct PermissionTests {
   func `full disk access settings anchor should be correct`() {
     let permission = Permission.fullDiskAccess(reason: "test")
     #expect(permission.settingsAnchor == "Privacy_AllFiles")
+  }
+
+  @Test
+  func `settingsURL should use PrivacySecurity extension`() {
+    #expect(
+      Permission.accessibility(reason: "test").settingsURL?.absoluteString
+        == "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility"
+    )
+    #expect(
+      Permission.recording(reason: "test").settingsURL?.absoluteString
+        == "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_ScreenCapture"
+    )
+    #expect(
+      Permission.fullDiskAccess(reason: "test").settingsURL?.absoluteString
+        == "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_AllFiles"
+    )
+  }
+
+  @Test
+  func `accessibility permission should support custom target`() {
+    let permission = Permission.accessibility(reason: "test", target: .applications(["com.apple.finder"]))
+    #expect(permission.target == .applications(["com.apple.finder"]))
   }
 }

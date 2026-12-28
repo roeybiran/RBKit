@@ -1,4 +1,4 @@
-import ApplicationServices
+@preconcurrency import ApplicationServices
 import Foundation
 import Testing
 @testable import RBKit
@@ -8,72 +8,115 @@ struct `AXClientExtensions Tests` {
 
   @Test
   func `isProcessTrusted, with usePrompt == true, preflight == true, should return preflight value without prompt`() {
-    nonisolated(unsafe) var didCall = false
+    nonisolated(unsafe) var calls = 0
     let sut = AXClientMock()
     sut._isProcessTrusted = {
-      didCall = true
+      calls += 1
       return true
     }
-    sut._isProcessTrustedWithOptions = { _ in
-      #expect(Bool(false), "Should not call isProcessTrustedWithOptions when preflight is true")
-      return false
+    sut._isProcessTrustedWithOptions = { options in
+      calls += 1
+      let dict = options as? [String: Any]
+      #expect(dict?[kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String] == nil)
+      return true
     }
 
     let result = sut.isProcessTrusted(usePrompt: true)
     #expect(result == true)
-    #expect(didCall == true)
+    #expect(calls == 1)
   }
 
   @Test
   func `isProcessTrusted, with usePrompt == true, preflight == false, should call prompt and return result`() {
-    nonisolated(unsafe) var didCall = false
+    nonisolated(unsafe) var promptCalls = 0
     let sut = AXClientMock()
     sut._isProcessTrusted = { false }
     sut._isProcessTrustedWithOptions = { options in
-      #expect(options != nil)
-      didCall = true
-      return true
+      let dict = options as? [String: Any]
+      if dict?[kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String] != nil {
+        promptCalls += 1
+        return true
+      }
+      return false
     }
 
     let result = sut.isProcessTrusted(usePrompt: true)
     #expect(result == true)
-    #expect(didCall == true)
+    #expect(promptCalls == 1)
   }
 
   @Test
   func `isProcessTrusted, with usePrompt == false, preflight == true, should return preflight only`() {
-    nonisolated(unsafe) var didCall = false
+    nonisolated(unsafe) var calls = 0
     let sut = AXClientMock()
     sut._isProcessTrusted = {
-      didCall = true
+      calls += 1
       return true
     }
-    sut._isProcessTrustedWithOptions = { _ in
-      #expect(Bool(false), "Should not call isProcessTrustedWithOptions when usePrompt is false")
-      return false
+    sut._isProcessTrustedWithOptions = { options in
+      calls += 1
+      let dict = options as? [String: Any]
+      #expect(dict?[kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String] == nil)
+      return true
     }
 
     let result = sut.isProcessTrusted(usePrompt: false)
     #expect(result == true)
-    #expect(didCall == true)
+    #expect(calls == 1)
   }
 
   @Test
   func `isProcessTrusted, with usePrompt == false, preflight == false, should return preflight only`() {
-    nonisolated(unsafe) var didCall = false
+    nonisolated(unsafe) var calls = 0
     let sut = AXClientMock()
     sut._isProcessTrusted = {
-      didCall = true
+      calls += 1
       return false
     }
-    sut._isProcessTrustedWithOptions = { _ in
-      #expect(Bool(false), "Should not call isProcessTrustedWithOptions when usePrompt is false")
+    sut._isProcessTrustedWithOptions = { options in
+      calls += 1
+      let dict = options as? [String: Any]
+      #expect(dict?[kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String] == nil)
       return false
     }
 
     let result = sut.isProcessTrusted(usePrompt: false)
     #expect(result == false)
+    #expect(calls == 1)
+  }
+
+  @Test
+  func `isProcessTrusted, with target == .any, should use AXIsProcessTrusted`() {
+    nonisolated(unsafe) var didCall = false
+    let sut = AXClientMock()
+    sut._isProcessTrusted = {
+      didCall = true
+      return true
+    }
+    sut._isProcessTrustedWithOptions = { _ in
+      #expect(Bool(false), "Should not call isProcessTrustedWithOptions for .any when preflight is true")
+      return false
+    }
+
+    let result = sut.isProcessTrusted(target: .any, usePrompt: false)
+    #expect(result == true)
     #expect(didCall == true)
+  }
+
+  @Test
+  func `isProcessTrusted, with target == .applications, should pass target bundle identifiers`() {
+    guard #available(macOS 27.3, *) else { return }
+    nonisolated(unsafe) var receivedTargets: [String]?
+    let sut = AXClientMock()
+    sut._isProcessTrustedWithOptions = { options in
+      let dict = options as? [String: Any]
+      receivedTargets = dict?[kAXTrustedCheckOptionTargetBundleIdentifier as String] as? [String]
+      return true
+    }
+
+    let result = sut.isProcessTrusted(target: .applications(["com.apple.finder"]), usePrompt: false)
+    #expect(result == true)
+    #expect(receivedTargets == ["com.apple.finder"])
   }
 
   @Test

@@ -8,11 +8,12 @@ struct OverlayScrollViewTests {
   // MARK: Internal
 
   @Test
-  func `scrolling up to first selectable row scrolls to top and reveals section headers`() {
+  func `selecting first row in section scrolls up to reveal leading header even when row is visible`() {
     let scrollView = FadingOverlayScrollView(frame: NSRect(x: 0, y: 0, width: 200, height: 100))
     let tableView = NSTableView(frame: NSRect(x: 0, y: 0, width: 200, height: 500))
     tableView.headerView = nil
     tableView.style = .inset
+    tableView.floatsGroupRows = false
     tableView.rowHeight = 26
     tableView.intercellSpacing = NSSize(width: 0, height: 1)
     tableView.addTableColumn(NSTableColumn(identifier: NSUserInterfaceItemIdentifier("col")))
@@ -24,13 +25,18 @@ struct OverlayScrollViewTests {
     tableView.reloadData()
     tableView.layoutSubtreeIfNeeded()
 
+    tableView.selectRowIndexes([15], byExtendingSelection: false)
     tableView.scrollRowToVisible(15)
     #expect(scrollView.contentView.bounds.origin.y > 0)
 
+    tableView.selectRowIndexes([7], byExtendingSelection: false)
     tableView.scrollRowToVisible(7)
     let expectedSectionOrigin = tableView.rect(ofRow: 6).minY - scrollView.contentView.contentInsets.top
     #expect(scrollView.contentView.bounds.origin.y == expectedSectionOrigin)
 
+    scrollView.contentView.scroll(to: NSPoint(x: 0, y: 20))
+    tableView.selectRowIndexes([2], byExtendingSelection: false)
+    tableView.selectRowIndexes([1], byExtendingSelection: false)
     tableView.scrollRowToVisible(1)
     #expect(scrollView.contentView.bounds.origin.y == -scrollView.contentView.contentInsets.top)
   }

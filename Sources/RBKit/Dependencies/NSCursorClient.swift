@@ -12,8 +12,8 @@ public struct NSCursorClient: Sendable {
 
 extension NSCursorClient {
   public static let liveValue = Self(
-    hide: { NSCursor.hide() },
-    unhide: { NSCursor.unhide() },
+    hide: NSCursor.hide,
+    unhide: NSCursor.unhide,
   )
 }
 

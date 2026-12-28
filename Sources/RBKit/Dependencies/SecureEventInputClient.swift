@@ -6,28 +6,35 @@ import DependenciesMacros
 
 @DependencyClient
 public struct SecureEventInputClient: Sendable {
-  // https://developer.apple.com/library/archive/technotes/tn2150/_index.html
-  // https://alexwlchan.net/2021/secure-input/
-  public var events: @Sendable (_ interval: TimeInterval) -> AsyncStream<Bool> = { _ in AsyncStream { $0.finish() } }
   public var isEnabled: @Sendable () -> Bool = { false }
 }
 
 extension SecureEventInputClient {
-
   public static let liveValue = Self(
-    events: { interval in
-      AsyncStream { continuation in
-        Task {
-          while !Task.isCancelled {
-            try? await Task.sleep(for: .seconds(interval))
-            continuation.yield(IsSecureEventInputEnabled())
-          }
-        }
-      }
-    },
-    isEnabled: { IsSecureEventInputEnabled() },
+    isEnabled: IsSecureEventInputEnabled
   )
 
+  public func events(interval: TimeInterval) -> AsyncStream<Bool> {
+    let isEnabled = isEnabled
+    @Dependency(\.continuousClock) var clock
+    let continuousClock = clock
+    return AsyncStream { continuation in
+      let task = Task {
+        while !Task.isCancelled {
+          do {
+            try await continuousClock.sleep(for: .seconds(interval))
+          } catch {
+            break
+          }
+          continuation.yield(isEnabled())
+        }
+        continuation.finish()
+      }
+      continuation.onTermination = { _ in
+        task.cancel()
+      }
+    }
+  }
 }
 
 extension DependencyValues {

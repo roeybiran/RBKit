@@ -77,7 +77,7 @@ extension CrashReporterClient {
 }
 
 extension CrashReporterClient {
-  public static let liveValue = Self(mostRecent: { mostRecent() })
+  public static let liveValue = Self(mostRecent: mostRecent)
 }
 
 extension DependencyValues {

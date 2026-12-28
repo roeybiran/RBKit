@@ -12,15 +12,19 @@ public struct NSEventClient: Sendable {
   public var keyRepeatInterval: @MainActor @Sendable () -> TimeInterval = { .zero }
   public var mouseLocation: @MainActor @Sendable () -> NSPoint = { .zero }
   public var pressedMouseButtons: @MainActor @Sendable () -> Int = { 0 }
-  public var globalEvents: @MainActor @Sendable (_ mask: NSEvent.EventTypeMask) -> AsyncStream<NSEventValue> = {
-    _ in AsyncStream { $0.finish() }
-  }
+
+  public var addGlobalMonitor:
+    @MainActor @Sendable (
+      _ mask: NSEvent.EventTypeMask,
+      _ handler: @escaping @MainActor @Sendable (NSEventValue) -> Void,
+    ) -> EventMonitorID = { _, _ in EventMonitorID() }
 
   public var addLocalMonitor:
     @MainActor @Sendable (
       _ mask: NSEvent.EventTypeMask,
       _ handler: @escaping @MainActor @Sendable (NSEvent) -> NSEvent?,
     ) -> EventMonitorID = { _, _ in EventMonitorID() }
+
   public var removeMonitor:
     @MainActor @Sendable (_ id: EventMonitorID) -> Void = { _ in }
 }
@@ -34,21 +38,13 @@ extension NSEventClient {
     keyRepeatInterval: { NSEvent.keyRepeatInterval },
     mouseLocation: { NSEvent.mouseLocation },
     pressedMouseButtons: { NSEvent.pressedMouseButtons },
-    globalEvents: { mask in
-      let (stream, continuation) = AsyncStream.makeStream(of: NSEventValue.self)
-      nonisolated(unsafe) let monitor =
-        NSEvent
-          .addGlobalMonitorForEvents(
-            matching: mask,
-            handler: { nsEvent in
-              continuation.yield(NSEventValue(nsEvent: nsEvent))
-            },
-          )
-      continuation.onTermination = { _ in
-        guard let monitor else { return }
-        NSEvent.removeMonitor(monitor)
+    addGlobalMonitor: { mask, handler in
+      let id = EventMonitorID()
+      let monitor = NSEvent.addGlobalMonitorForEvents(matching: mask) { event in
+        handler(NSEventValue(nsEvent: event))
       }
-      return stream
+      monitors[id] = monitor
+      return id
     },
     addLocalMonitor: { mask, handler in
       let id = EventMonitorID()
@@ -66,6 +62,21 @@ extension NSEventClient {
       NSEvent.removeMonitor(monitor)
     },
   )
+
+  @MainActor
+  public func globalEvents(mask: NSEvent.EventTypeMask) -> AsyncStream<NSEventValue> {
+    let (stream, continuation) = AsyncStream.makeStream(of: NSEventValue.self)
+    let id = addGlobalMonitor(mask: mask) { event in
+      continuation.yield(event)
+    }
+    let removeMonitor = removeMonitor
+    continuation.onTermination = { _ in
+      Task { @MainActor in
+        removeMonitor(id)
+      }
+    }
+    return stream
+  }
 
   // MARK: Private
 

@@ -11,7 +11,7 @@ public struct SoundClient: Sendable {
 
 extension SoundClient {
   public static let liveValue = Self(
-    beep: { NSSound.beep() }
+    beep: NSSound.beep
   )
 }
 

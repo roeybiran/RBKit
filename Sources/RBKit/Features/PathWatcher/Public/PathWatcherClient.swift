@@ -3,6 +3,8 @@ import DependenciesMacros
 import Foundation
 import System
 
+private let DEFAULT_QUEUE_LABEL = "com.roeybiran.FSEventKit.queue"
+
 // MARK: - PathWatcherClient
 
 @DependencyClient
@@ -65,7 +67,7 @@ extension PathWatcherClient {
       watchPathsRecursively: { paths, latency, queue, sinceWhen, flags in
         @Dependency(\.fsEventStreamClient) var fsEventStreamClient
 
-        let defaultQueue = queue ?? DispatchQueue(label: "com.roeybiran.FSEventKit.queue", qos: .background)
+        let defaultQueue = queue ?? DispatchQueue(label: DEFAULT_QUEUE_LABEL, qos: .background)
         let defaultSinceWhen = sinceWhen ?? .now
         let defaultFlags = flags ?? .none
 

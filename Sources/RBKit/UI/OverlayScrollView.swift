@@ -65,39 +65,83 @@ open class OverlayScrollView: NSScrollView {
       let tableView = notification.object as? NSTableView,
       tableView === documentView,
       !isPointerSelectionEvent(NSApp?.currentEvent),
-      tableView.selectedRowIndexes.count == 1
+      tableView.numberOfSelectedRows == 1
     else {
       return
     }
 
+    let bounds = contentView.bounds
     let row = tableView.selectedRow
-    guard row > 0, row < tableView.numberOfRows, contentView.bounds.height > 0 else { return }
+    guard row > 0, row < tableView.numberOfRows, bounds.height > 0 else { return }
+
+    let topInset = contentView.contentInsets.top
+    guard bounds.origin.y > -topInset else { return }
+
+    let bottomInset = contentView.contentInsets.bottom
+    let rowRect = tableView.rect(ofRow: row)
+    let minOriginYForSelectedRow = rowRect.maxY - (bounds.height - bottomInset)
+    guard minOriginYForSelectedRow < bounds.origin.y else { return }
+
+    let floatsGroupRows = tableView.floatsGroupRows
+    let outlineView = tableView as? NSOutlineView
+    let outlineDelegate = outlineView?.delegate
+    let tableDelegate = outlineView == nil ? tableView.delegate : nil
 
     var leadingRow = row
-    while
-      leadingRow > 0,
-      !isSelectableRow(leadingRow - 1, in: tableView),
-      !isFloatingGroupRow(leadingRow - 1, in: tableView)
-    {
-      leadingRow -= 1
+    var headerTopY = rowRect.minY - topInset
+    while leadingRow > 0, headerTopY > minOriginYForSelectedRow {
+      let candidate = leadingRow - 1
+      if let outlineView {
+        guard let item = outlineView.item(atRow: candidate) else {
+          leadingRow = candidate
+          headerTopY = leadingRow == 0
+            ? -topInset
+            : tableView.rect(ofRow: leadingRow).minY - topInset
+          continue
+        }
+        if floatsGroupRows, outlineDelegate?.outlineView?(outlineView, isGroupItem: item) == true {
+          break
+        }
+        if
+          let proposed = outlineDelegate?.outlineView?(
+            outlineView,
+            selectionIndexesForProposedSelection: IndexSet(integer: candidate),
+          )
+        {
+          if proposed.contains(candidate) { break }
+        } else if outlineDelegate?.outlineView?(outlineView, shouldSelectItem: item) ?? true {
+          break
+        }
+      } else {
+        if floatsGroupRows, tableDelegate?.tableView?(tableView, isGroupRow: candidate) == true {
+          break
+        }
+        if
+          let proposed = tableDelegate?.tableView?(
+            tableView,
+            selectionIndexesForProposedSelection: IndexSet(integer: candidate),
+          )
+        {
+          if proposed.contains(candidate) { break }
+        } else if tableDelegate?.tableView?(tableView, shouldSelectRow: candidate) ?? true {
+          break
+        }
+      }
+
+      leadingRow = candidate
+      headerTopY = leadingRow == 0
+        ? -topInset
+        : tableView.rect(ofRow: leadingRow).minY - topInset
     }
     guard leadingRow < row else { return }
 
-    let topInset = contentView.contentInsets.top
-    let bottomInset = contentView.contentInsets.bottom
-    let headerTopY = leadingRow == 0
-      ? -topInset
-      : tableView.rect(ofRow: leadingRow).minY - topInset
-    let rowRect = tableView.rect(ofRow: row)
-    let minOriginYForSelectedRow = rowRect.maxY - (contentView.bounds.height - bottomInset)
     let targetY = max(headerTopY, minOriginYForSelectedRow)
-
     let proposedBounds = NSRect(
-      origin: NSPoint(x: contentView.bounds.origin.x, y: targetY),
-      size: contentView.bounds.size,
+      origin: NSPoint(x: bounds.origin.x, y: targetY),
+      size: bounds.size,
     )
     let constrainedOrigin = contentView.constrainBoundsRect(proposedBounds).origin
-    guard contentView.bounds.origin.y > constrainedOrigin.y else { return }
+    guard bounds.origin.y > constrainedOrigin.y else { return }
 
     contentView.scroll(to: constrainedOrigin)
     reflectScrolledClipView(contentView)
@@ -106,45 +150,5 @@ open class OverlayScrollView: NSScrollView {
   private func isPointerSelectionEvent(_ event: NSEvent?) -> Bool {
     guard let type = event?.type else { return false }
     return type == .leftMouseDown || type == .leftMouseDragged
-  }
-
-  private func isSelectableRow(_ row: Int, in tableView: NSTableView) -> Bool {
-    if let outlineView = tableView as? NSOutlineView {
-      guard let item = outlineView.item(atRow: row) else { return false }
-      if
-        let proposed = outlineView.delegate?.outlineView?(
-          outlineView,
-          selectionIndexesForProposedSelection: IndexSet(integer: row),
-        )
-      {
-        return proposed.contains(row)
-      }
-      if let shouldSelect = outlineView.delegate?.outlineView?(outlineView, shouldSelectItem: item) {
-        return shouldSelect
-      }
-      return true
-    }
-
-    if
-      let proposed = tableView.delegate?.tableView?(
-        tableView,
-        selectionIndexesForProposedSelection: IndexSet(integer: row),
-      )
-    {
-      return proposed.contains(row)
-    }
-    if let shouldSelect = tableView.delegate?.tableView?(tableView, shouldSelectRow: row) {
-      return shouldSelect
-    }
-    return true
-  }
-
-  private func isFloatingGroupRow(_ row: Int, in tableView: NSTableView) -> Bool {
-    guard tableView.floatsGroupRows else { return false }
-    if let outlineView = tableView as? NSOutlineView {
-      guard let item = outlineView.item(atRow: row) else { return false }
-      return outlineView.delegate?.outlineView?(outlineView, isGroupItem: item) ?? false
-    }
-    return tableView.delegate?.tableView?(tableView, isGroupRow: row) ?? false
   }
 }

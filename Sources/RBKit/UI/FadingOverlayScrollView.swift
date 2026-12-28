@@ -1,7 +1,5 @@
 import AppKit
 
-// MARK: - FadingOverlayScrollView
-
 open class FadingOverlayScrollView: OverlayScrollView {
 
   // MARK: Lifecycle
@@ -11,14 +9,12 @@ open class FadingOverlayScrollView: OverlayScrollView {
     wantsLayer = true
     fadeMaskLayer.startPoint = CGPoint(x: 0.5, y: 0)
     fadeMaskLayer.endPoint = CGPoint(x: 0.5, y: 1)
-
-    contentView.postsBoundsChangedNotifications = true
-    NotificationCenter.default.addObserver(
-      self,
-      selector: #selector(handleScrollOrFrameChange),
-      name: NSView.boundsDidChangeNotification,
-      object: contentView,
-    )
+    fadeMaskLayer.actions = [
+      "bounds": NSNull(),
+      "position": NSNull(),
+      "colors": NSNull(),
+      "locations": NSNull(),
+    ]
   }
 
   @available(*, unavailable)
@@ -26,59 +22,65 @@ open class FadingOverlayScrollView: OverlayScrollView {
     fatalError("init(coder:) has not been implemented")
   }
 
-  deinit {
-    NotificationCenter.default.removeObserver(self)
+  // MARK: Open
+
+  open override var documentView: NSView? {
+    didSet {
+      updateFadeMask()
+    }
+  }
+
+  open override func reflectScrolledClipView(_ cView: NSClipView) {
+    super.reflectScrolledClipView(cView)
+    if cView === contentView {
+      updateFadeMask()
+    }
+  }
+
+  open override func layout() {
+    super.layout()
+    updateFadeMask()
   }
 
   // MARK: Public
 
   public var fadeHeight = DEFAULT_FADE_HEIGHT {
     didSet {
+      guard fadeHeight != oldValue else { return }
       updateFadeMask()
     }
-  }
-
-  public override var documentView: NSView? {
-    didSet {
-      if let oldValue {
-        NotificationCenter.default.removeObserver(self, name: NSView.frameDidChangeNotification, object: oldValue)
-      }
-      if let documentView {
-        documentView.postsFrameChangedNotifications = true
-        NotificationCenter.default.addObserver(
-          self,
-          selector: #selector(handleScrollOrFrameChange),
-          name: NSView.frameDidChangeNotification,
-          object: documentView,
-        )
-      }
-      updateFadeMask()
-    }
-  }
-
-  public override func layout() {
-    super.layout()
-    updateFadeMask()
   }
 
   // MARK: Private
 
-  private struct FadeMaskState: Equatable {
-    let bounds: CGRect
-    let topProgress: CGFloat
-    let bottomProgress: CGFloat
-  }
-
   private static let DEFAULT_FADE_HEIGHT: CGFloat = 32
-  private static let FADE_VISIBILITY_THRESHOLD: CGFloat = 0.001
   private static let MAX_FADE_FRACTION: CGFloat = 0.5
+  private static let OPAQUE_MASK_COLOR = CGColor(gray: 0, alpha: 1)
+  private static let CLEAR_MASK_COLOR = CGColor(gray: 0, alpha: 0)
 
   private let fadeMaskLayer = CAGradientLayer()
-  private var lastFadeMaskState: FadeMaskState?
+  private var lastBounds = CGRect.zero
+  private var lastFadeFraction: CGFloat = -1
+  private var lastTopAlphaByte: UInt8 = 255
+  private var lastBottomAlphaByte: UInt8 = 255
 
-  @objc
-  private func handleScrollOrFrameChange(_: Notification) {
-    updateFadeMask()
+  private static func maskColor(alphaByte: UInt8) -> CGColor {
+    switch alphaByte {
+    case 0:
+      CLEAR_MASK_COLOR
+    case 255:
+      OPAQUE_MASK_COLOR
+    default:
+      CGColor(gray: 0, alpha: CGFloat(alphaByte) / 255)
+    }
+  }
+
+  private func setMaskLayer(_ mask: CALayer?) {
+    guard layer?.mask !== mask else { return }
+    CATransaction.begin()
+    CATransaction.setDisableActions(true)
+    layer?.mask = mask
+    CATransaction.commit()
   }
 
   private func updateFadeMask() {
@@ -87,10 +89,7 @@ open class FadingOverlayScrollView: OverlayScrollView {
       bounds.height > 0,
       fadeHeight > 0
     else {
-      if lastFadeMaskState != nil || layer?.mask != nil {
-        lastFadeMaskState = nil
-        layer?.mask = nil
-      }
+      setMaskLayer(nil)
       return
     }
 
@@ -102,42 +101,41 @@ open class FadingOverlayScrollView: OverlayScrollView {
     let topProgress = min(1, topOverflow / fadeHeight)
     let bottomProgress = min(1, bottomOverflow / fadeHeight)
 
-    guard topProgress > Self.FADE_VISIBILITY_THRESHOLD || bottomProgress > Self.FADE_VISIBILITY_THRESHOLD else {
-      if lastFadeMaskState != nil || layer?.mask != nil {
-        lastFadeMaskState = nil
-        layer?.mask = nil
-      }
+    let topAlphaByte = UInt8(((1 - topProgress) * 255).rounded())
+    let bottomAlphaByte = UInt8(((1 - bottomProgress) * 255).rounded())
+
+    guard topAlphaByte < 255 || bottomAlphaByte < 255 else {
+      setMaskLayer(nil)
       return
     }
 
-    let state = FadeMaskState(bounds: bounds, topProgress: topProgress, bottomProgress: bottomProgress)
-    if state == lastFadeMaskState, layer?.mask === fadeMaskLayer {
-      return
+    if bounds != lastBounds {
+      lastBounds = bounds
+      fadeMaskLayer.frame = bounds
     }
-    lastFadeMaskState = state
 
     let fadeFraction = min(fadeHeight / bounds.height, Self.MAX_FADE_FRACTION)
-    let topEdgeAlpha = 1 - topProgress
-    let bottomEdgeAlpha = 1 - bottomProgress
-
-    CATransaction.begin()
-    CATransaction.setDisableActions(true)
-    fadeMaskLayer.frame = bounds
-    fadeMaskLayer.colors = [
-      NSColor.black.withAlphaComponent(topEdgeAlpha).cgColor,
-      NSColor.black.cgColor,
-      NSColor.black.cgColor,
-      NSColor.black.withAlphaComponent(bottomEdgeAlpha).cgColor,
-    ]
-    fadeMaskLayer.locations = [
-      0,
-      NSNumber(value: Double(fadeFraction)),
-      NSNumber(value: Double(1 - fadeFraction)),
-      1,
-    ]
-    if layer?.mask !== fadeMaskLayer {
-      layer?.mask = fadeMaskLayer
+    if fadeFraction != lastFadeFraction {
+      lastFadeFraction = fadeFraction
+      fadeMaskLayer.locations = [
+        0,
+        NSNumber(value: Double(fadeFraction)),
+        NSNumber(value: Double(1 - fadeFraction)),
+        1,
+      ]
     }
-    CATransaction.commit()
+
+    if topAlphaByte != lastTopAlphaByte || bottomAlphaByte != lastBottomAlphaByte {
+      lastTopAlphaByte = topAlphaByte
+      lastBottomAlphaByte = bottomAlphaByte
+      fadeMaskLayer.colors = [
+        Self.maskColor(alphaByte: topAlphaByte),
+        Self.OPAQUE_MASK_COLOR,
+        Self.OPAQUE_MASK_COLOR,
+        Self.maskColor(alphaByte: bottomAlphaByte),
+      ]
+    }
+
+    setMaskLayer(fadeMaskLayer)
   }
 }

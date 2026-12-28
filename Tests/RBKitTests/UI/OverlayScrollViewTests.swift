@@ -209,6 +209,23 @@ struct OverlayScrollViewTests {
     #expect(scrollView.contentView.bounds.origin.y == 0)
   }
 
+  @Test
+  func `fading overlay detaches mask when content fits and attaches on overflow scroll`() {
+    let (shortScroll, _, shortDelegate) = makeTableSetup(rowCount: 2, nonSelectableRows: [0], viewportHeight: 200)
+    _ = shortDelegate
+    shortScroll.layoutSubtreeIfNeeded()
+    #expect(shortScroll.layer?.mask == nil)
+
+    let (tallScroll, tallTable, tallDelegate) = makeTableSetup(rowCount: 20, nonSelectableRows: [0], viewportHeight: 100)
+    _ = tallDelegate
+    tallScroll.layoutSubtreeIfNeeded()
+    #expect(tallScroll.layer?.mask != nil)
+
+    tallTable.selectRowIndexes([10], byExtendingSelection: false)
+    tallTable.scrollRowToVisible(10)
+    #expect(tallScroll.layer?.mask != nil)
+  }
+
   // MARK: Private
 
   private final class StubTableDelegate: NSObject, NSTableViewDataSource, NSTableViewDelegate {

@@ -34,9 +34,9 @@ final class AnalyticsService {
   func signal(_ event: AnalyticsEvent) {
     switch event {
     case .appActivated:
-      telemetryDeckClient.signal("appActivated")
+      telemetryDeckClient.signal("appActivated", [:], nil, nil)
     case .custom(let name):
-      telemetryDeckClient.signal(name)
+      telemetryDeckClient.signal(name, [:], nil, nil)
     }
   }
 

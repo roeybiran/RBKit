@@ -13,10 +13,6 @@ extension DataClient {
   public static let liveValue = Self(
     contentsOfURL: Data.init(contentsOf:options:)
   )
-
-  public func contentsOfURL(url: URL) throws -> Data {
-    try contentsOfURL(url: url, options: [])
-  }
 }
 
 extension DependencyValues {

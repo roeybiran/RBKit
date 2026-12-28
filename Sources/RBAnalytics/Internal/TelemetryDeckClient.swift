@@ -21,11 +21,6 @@ extension TelemetryDeckClient {
     initialize: TelemetryDeck.initialize(config:),
     signal: TelemetryDeck.signal(_:parameters:floatValue:customUserID:),
   )
-
-  @MainActor
-  func signal(_ eventName: String) {
-    signal(eventName, [:], nil, nil)
-  }
 }
 
 extension DependencyValues {

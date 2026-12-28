@@ -16,10 +16,6 @@ extension DiskClient {
     read: Data.init(contentsOf:options:),
     write: { data, destinationURL, options in try data.write(to: destinationURL, options: options) },
   )
-
-  public func read(sourceURL: URL) throws -> Data {
-    try read(sourceURL: sourceURL, options: [])
-  }
 }
 
 extension DependencyValues {

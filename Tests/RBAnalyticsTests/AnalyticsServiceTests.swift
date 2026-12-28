@@ -67,7 +67,7 @@ struct AnalyticsServiceTests {
   func `signal, should map appActivated event`() async {
     await confirmation { signaled in
       withDependencies {
-        $0.telemetryDeckClient.signal = { name in
+        $0.telemetryDeckClient.signal = { name, _, _, _ in
           #expect(name == "appActivated")
           signaled()
         }
@@ -83,7 +83,7 @@ struct AnalyticsServiceTests {
   func `signal, should map custom event`() async {
     await confirmation { signaled in
       withDependencies {
-        $0.telemetryDeckClient.signal = { name in
+        $0.telemetryDeckClient.signal = { name, _, _, _ in
           #expect(name == "customEvent")
           signaled()
         }

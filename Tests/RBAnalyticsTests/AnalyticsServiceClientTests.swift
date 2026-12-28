@@ -62,7 +62,7 @@ struct AnalyticsServiceClientTests {
   func `signal, should forward events to analytics service`() async {
     await confirmation { signaled in
       withDependencies {
-        $0.telemetryDeckClient.signal = { name in
+        $0.telemetryDeckClient.signal = { name, _, _, _ in
           #expect(name == "customEvent")
           signaled()
         }

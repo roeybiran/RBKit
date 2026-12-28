@@ -6,14 +6,17 @@ import Foundation
 
 @DependencyClient
 public struct DataClient: Sendable {
-  public var contentsOfURL: @Sendable (_ url: URL) throws -> Data
+  public var contentsOfURL: @Sendable (_ url: URL, _ options: Data.ReadingOptions) throws -> Data
 }
 
 extension DataClient {
   public static let liveValue = Self(
-    contentsOfURL: { try Data(contentsOf: $0) }
+    contentsOfURL: Data.init(contentsOf:options:)
   )
 
+  public func contentsOfURL(url: URL) throws -> Data {
+    try contentsOfURL(url: url, options: [])
+  }
 }
 
 extension DependencyValues {

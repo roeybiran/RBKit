@@ -4,11 +4,19 @@ open class FadingOverlayScrollView: OverlayScrollView {
 
   // MARK: Lifecycle
 
-  public override init(frame frameRect: NSRect) {
+  public init(axis: Axis, frame frameRect: NSRect = .zero) {
+    self.axis = axis
     super.init(frame: frameRect)
     wantsLayer = true
-    fadeMaskLayer.startPoint = CGPoint(x: 0.5, y: 0)
-    fadeMaskLayer.endPoint = CGPoint(x: 0.5, y: 1)
+    switch axis {
+    case .vertical:
+      fadeMaskLayer.startPoint = CGPoint(x: 0.5, y: 0)
+      fadeMaskLayer.endPoint = CGPoint(x: 0.5, y: 1)
+
+    case .horizontal:
+      fadeMaskLayer.startPoint = CGPoint(x: 0, y: 0.5)
+      fadeMaskLayer.endPoint = CGPoint(x: 1, y: 0.5)
+    }
     fadeMaskLayer.actions = [
       "bounds": NSNull(),
       "position": NSNull(),
@@ -38,16 +46,23 @@ open class FadingOverlayScrollView: OverlayScrollView {
 
   // MARK: Public
 
-  public var fadeHeight = DEFAULT_FADE_HEIGHT {
+  public enum Axis: Sendable {
+    case vertical
+    case horizontal
+  }
+
+  public let axis: Axis
+
+  public var fadeLength = DEFAULT_FADE_LENGTH {
     didSet {
-      guard fadeHeight != oldValue else { return }
+      guard fadeLength != oldValue else { return }
       updateFadeMask()
     }
   }
 
   // MARK: Private
 
-  private static let DEFAULT_FADE_HEIGHT: CGFloat = 32
+  private static let DEFAULT_FADE_LENGTH: CGFloat = 32
   private static let MAX_FADE_FRACTION: CGFloat = 0.5
   private static let OPAQUE_MASK_COLOR = CGColor(gray: 0, alpha: 1)
   private static let CLEAR_MASK_COLOR = CGColor(gray: 0, alpha: 0)
@@ -55,8 +70,8 @@ open class FadingOverlayScrollView: OverlayScrollView {
   private let fadeMaskLayer = CAGradientLayer()
   private var lastBounds = CGRect.zero
   private var lastFadeFraction: CGFloat = -1
-  private var lastTopAlphaByte: UInt8 = 255
-  private var lastBottomAlphaByte: UInt8 = 255
+  private var lastLeadingAlphaByte: UInt8 = 255
+  private var lastTrailingAlphaByte: UInt8 = 255
 
   private static func maskColor(alphaByte: UInt8) -> CGColor {
     switch alphaByte {
@@ -78,27 +93,40 @@ open class FadingOverlayScrollView: OverlayScrollView {
   }
 
   private func updateFadeMask() {
-    guard
-      let documentView,
-      bounds.height > 0,
-      fadeHeight > 0
-    else {
+    guard let documentView, fadeLength > 0 else {
       setMaskLayer(nil)
       return
     }
 
     let visibleRect = contentView.documentVisibleRect
-    let documentHeight = documentView.frame.height
-    let topOverflow = max(0, visibleRect.minY)
-    let bottomOverflow = max(0, documentHeight - visibleRect.maxY)
+    let dimension: CGFloat
+    let leadingOverflow: CGFloat
+    let trailingOverflow: CGFloat
 
-    let topProgress = min(1, topOverflow / fadeHeight)
-    let bottomProgress = min(1, bottomOverflow / fadeHeight)
+    switch axis {
+    case .vertical:
+      dimension = bounds.height
+      leadingOverflow = max(0, visibleRect.minY)
+      trailingOverflow = max(0, documentView.frame.height - visibleRect.maxY)
 
-    let topAlphaByte = UInt8(((1 - topProgress) * 255).rounded())
-    let bottomAlphaByte = UInt8(((1 - bottomProgress) * 255).rounded())
+    case .horizontal:
+      dimension = bounds.width
+      leadingOverflow = max(0, visibleRect.minX)
+      trailingOverflow = max(0, documentView.frame.width - visibleRect.maxX)
+    }
 
-    guard topAlphaByte < 255 || bottomAlphaByte < 255 else {
+    guard dimension > 0 else {
+      setMaskLayer(nil)
+      return
+    }
+
+    let leadingProgress = min(1, leadingOverflow / fadeLength)
+    let trailingProgress = min(1, trailingOverflow / fadeLength)
+
+    let leadingAlphaByte = UInt8(((1 - leadingProgress) * 255).rounded())
+    let trailingAlphaByte = UInt8(((1 - trailingProgress) * 255).rounded())
+
+    guard leadingAlphaByte < 255 || trailingAlphaByte < 255 else {
       setMaskLayer(nil)
       return
     }
@@ -108,7 +136,7 @@ open class FadingOverlayScrollView: OverlayScrollView {
       fadeMaskLayer.frame = bounds
     }
 
-    let fadeFraction = min(fadeHeight / bounds.height, Self.MAX_FADE_FRACTION)
+    let fadeFraction = min(fadeLength / dimension, Self.MAX_FADE_FRACTION)
     if fadeFraction != lastFadeFraction {
       lastFadeFraction = fadeFraction
       fadeMaskLayer.locations = [
@@ -119,14 +147,14 @@ open class FadingOverlayScrollView: OverlayScrollView {
       ]
     }
 
-    if topAlphaByte != lastTopAlphaByte || bottomAlphaByte != lastBottomAlphaByte {
-      lastTopAlphaByte = topAlphaByte
-      lastBottomAlphaByte = bottomAlphaByte
+    if leadingAlphaByte != lastLeadingAlphaByte || trailingAlphaByte != lastTrailingAlphaByte {
+      lastLeadingAlphaByte = leadingAlphaByte
+      lastTrailingAlphaByte = trailingAlphaByte
       fadeMaskLayer.colors = [
-        Self.maskColor(alphaByte: topAlphaByte),
+        Self.maskColor(alphaByte: leadingAlphaByte),
         Self.OPAQUE_MASK_COLOR,
         Self.OPAQUE_MASK_COLOR,
-        Self.maskColor(alphaByte: bottomAlphaByte),
+        Self.maskColor(alphaByte: trailingAlphaByte),
       ]
     }
 

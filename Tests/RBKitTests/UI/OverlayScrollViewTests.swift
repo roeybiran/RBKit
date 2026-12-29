@@ -20,10 +20,20 @@ struct OverlayScrollViewTests {
     let overlayScrollView = OverlayScrollView(frame: NSRect(x: 0, y: 0, width: 200, height: 100))
     overlayScrollView.documentView = NSView(frame: NSRect(x: 0, y: 0, width: 200, height: 400))
 
-    let fadingScrollView = FadingOverlayScrollView(frame: NSRect(x: 0, y: 0, width: 200, height: 100))
+    let fadingScrollView = FadingOverlayScrollView(axis: .vertical, frame: NSRect(x: 0, y: 0, width: 200, height: 100))
     fadingScrollView.documentView = NSView(frame: NSRect(x: 0, y: 0, width: 200, height: 400))
 
-    nonisolated(unsafe) let views: [NSScrollView] = [overlayScrollView, fadingScrollView]
+    let horizontalFadingScrollView = FadingOverlayScrollView(
+      axis: .horizontal,
+      frame: NSRect(x: 0, y: 0, width: 200, height: 100),
+    )
+    horizontalFadingScrollView.documentView = NSView(frame: NSRect(x: 0, y: 0, width: 600, height: 100))
+
+    nonisolated(unsafe) let views: [NSScrollView] = [
+      overlayScrollView,
+      fadingScrollView,
+      horizontalFadingScrollView,
+    ]
 
     let results: [(NSScroller.Style, Bool)] = await withCheckedContinuation { continuation in
       DispatchQueue.global(qos: .userInitiated).async {
@@ -189,7 +199,7 @@ struct OverlayScrollViewTests {
 
   @Test
   func `works with NSOutlineView using outlineView shouldSelectItem`() {
-    let scrollView = FadingOverlayScrollView(frame: NSRect(x: 0, y: 0, width: 200, height: 100))
+    let scrollView = FadingOverlayScrollView(axis: .vertical, frame: NSRect(x: 0, y: 0, width: 200, height: 100))
     let outlineView = NSOutlineView(frame: NSRect(x: 0, y: 0, width: 200, height: 500))
     outlineView.headerView = nil
     outlineView.style = .inset
@@ -251,6 +261,23 @@ struct OverlayScrollViewTests {
     tallTable.selectRowIndexes([10], byExtendingSelection: false)
     tallTable.scrollRowToVisible(10)
     #expect(tallScroll.layer?.mask != nil)
+  }
+
+  @Test
+  func `horizontal fading overlay detaches mask when content fits and attaches on horizontal overflow`() {
+    let fittingScroll = FadingOverlayScrollView(axis: .horizontal, frame: NSRect(x: 0, y: 0, width: 300, height: 100))
+    fittingScroll.documentView = NSView(frame: NSRect(x: 0, y: 0, width: 200, height: 100))
+    fittingScroll.layoutSubtreeIfNeeded()
+    #expect(fittingScroll.layer?.mask == nil)
+
+    let wideScroll = FadingOverlayScrollView(axis: .horizontal, frame: NSRect(x: 0, y: 0, width: 200, height: 100))
+    wideScroll.documentView = NSView(frame: NSRect(x: 0, y: 0, width: 600, height: 100))
+    wideScroll.layoutSubtreeIfNeeded()
+    #expect(wideScroll.layer?.mask != nil)
+
+    wideScroll.contentView.scroll(to: NSPoint(x: 150, y: 0))
+    wideScroll.reflectScrolledClipView(wideScroll.contentView)
+    #expect(wideScroll.layer?.mask != nil)
   }
 
   // MARK: Private
@@ -351,7 +378,7 @@ struct OverlayScrollViewTests {
     viewportHeight: CGFloat = 100,
     topInset: CGFloat = 0,
   ) -> (FadingOverlayScrollView, NSTableView, StubTableDelegate) {
-    let scrollView = FadingOverlayScrollView(frame: NSRect(x: 0, y: 0, width: 200, height: viewportHeight))
+    let scrollView = FadingOverlayScrollView(axis: .vertical, frame: NSRect(x: 0, y: 0, width: 200, height: viewportHeight))
     if topInset > 0 {
       scrollView.automaticallyAdjustsContentInsets = false
       scrollView.contentInsets = NSEdgeInsets(top: topInset, left: 0, bottom: 0, right: 0)

@@ -1,7 +1,8 @@
 public struct EventType: Equatable, Sendable {
-  public init(kind: Kind, isRepeat: Bool = false) {
+  public init(kind: Kind, isRepeat: Bool = false, hotKey: HotKey? = nil) {
     self.kind = kind
     self.isRepeat = isRepeat
+    self.hotKey = hotKey
   }
 
   public enum Kind: Equatable, Sendable {
@@ -14,4 +15,5 @@ public struct EventType: Equatable, Sendable {
 
   public let kind: Kind
   public let isRepeat: Bool
+  public let hotKey: HotKey?
 }

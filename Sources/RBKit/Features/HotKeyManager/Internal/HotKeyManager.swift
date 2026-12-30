@@ -35,7 +35,9 @@ final class HotKeyManager {
   private(set) var eventHotKeyTask: Task<Void, Never>?
 
   func start() {
-    if isResumed { return }
+    if isResumed {
+      return
+    }
 
     isResumed = true
 
@@ -43,7 +45,9 @@ final class HotKeyManager {
       register(hotKey: hotKey, id: id)
     }
 
-    if eventHandlerRef != nil { return }
+    if eventHandlerRef != nil {
+      return
+    }
     guard let eventTargetRef = carbonEventsCoreClient.getEventDispatcherTarget() else { return }
 
     eventHandlerBox.callback = { [weak self] event in
@@ -63,7 +67,9 @@ final class HotKeyManager {
   }
 
   func stop() {
-    if !isResumed { return }
+    if !isResumed {
+      return
+    }
 
     isResumed = false
     eventHotKeyTask?.cancel()
@@ -99,7 +105,9 @@ final class HotKeyManager {
   }
 
   func register(hotKey: HotKey, id: HotKey.ID, exclusive: Bool = true) {
-    if activeRegistrations[id]?.hotKey == hotKey { return }
+    if activeRegistrations[id]?.hotKey == hotKey {
+      return
+    }
 
     if let existingID = activeHotKeyIDs[hotKey], existingID != id {
       hotKeyStatuses[id] = .failedToRegister(hotKey: hotKey, error: .userConflict)
@@ -263,7 +271,7 @@ final class HotKeyManager {
     case .keyUp:
       eventHotKeyTask?.cancel()
       eventHotKeyTask = nil
-      userHandler(eventType)
+      userHandler(EventType(kind: .keyUp, isRepeat: false, hotKey: activeRegistrations[hotKeyID]?.hotKey))
     }
 
     return noErr
@@ -274,7 +282,7 @@ final class HotKeyManager {
     let interval = Duration.seconds(nsEventClient.keyRepeatInterval())
     let repeatingKey = activeRegistrations[id]?.hotKey.key
 
-    handlers[id]?(.keyDown)
+    handlers[id]?(EventType(kind: .keyDown, isRepeat: false, hotKey: activeRegistrations[id]?.hotKey))
 
     eventHotKeyTask?.cancel()
     eventHotKeyTask = Task { [continuousClock] in
@@ -289,7 +297,7 @@ final class HotKeyManager {
           let hotKey = HotKey(key: repeatingKey, modifiers: Modifiers(cocoa: currentEvent.modifierFlags))
           currentID = activeHotKeyIDs[hotKey] ?? currentID
         }
-        handlers[currentID]?(EventType(kind: .keyDown, isRepeat: true))
+        handlers[currentID]?(EventType(kind: .keyDown, isRepeat: true, hotKey: activeRegistrations[currentID]?.hotKey))
         try? await continuousClock.sleep(for: interval)
       }
     }

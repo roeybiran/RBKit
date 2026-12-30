@@ -702,7 +702,7 @@ struct HotKeyManagerTests {
     let status = try #require(box).callback(OpaquePointer(bitPattern: 0x4))
 
     #expect(status == noErr)
-    #expect(await iterator.next() == .keyDown)
+    #expect(await iterator.next() == EventType(kind: .keyDown, hotKey: HotKey(key: .a, modifiers: [.command])))
     #expect(inName == UInt32(kEventParamDirectObject))
     #expect(inDesiredType == UInt32(typeEventHotKeyID))
     #expect(inBufferSize == MemoryLayout<EventHotKeyID>.size)
@@ -743,7 +743,7 @@ struct HotKeyManagerTests {
     let status = try #require(box).callback(OpaquePointer(bitPattern: 0x5))
 
     #expect(status == noErr)
-    #expect(await iterator.next() == .keyUp)
+    #expect(await iterator.next() == EventType(kind: .keyUp, hotKey: HotKey(key: .a, modifiers: [.command])))
   }
 
   @Test
@@ -780,13 +780,13 @@ struct HotKeyManagerTests {
     let status = try #require(box).callback(OpaquePointer(bitPattern: 0x6))
 
     #expect(status == noErr)
-    #expect(await iterator.next() == .keyDown)
+    #expect(await iterator.next() == EventType(kind: .keyDown, hotKey: HotKey(key: .a, modifiers: [.command])))
     #expect(sut.eventHotKeyTask != nil)
 
     eventKind = UInt32(kEventHotKeyReleased)
     let keyUpStatus = try #require(box).callback(OpaquePointer(bitPattern: 0x7))
     #expect(keyUpStatus == noErr)
-    #expect(await iterator.next() == .keyUp)
+    #expect(await iterator.next() == EventType(kind: .keyUp, hotKey: HotKey(key: .a, modifiers: [.command])))
     #expect(sut.eventHotKeyTask == nil)
   }
 

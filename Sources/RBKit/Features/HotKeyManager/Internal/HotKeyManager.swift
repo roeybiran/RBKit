@@ -248,41 +248,32 @@ final class HotKeyManager {
       return OSStatus(eventNotHandledErr)
     }
 
-    if activeRegistrations[hotKeyID] == nil {
+    guard let registration = activeRegistrations[hotKeyID] else {
       return OSStatus(eventNotHandledErr)
     }
 
-    let eventType: EventType
     switch Int(carbonEventsCoreClient.getEventKind(eventRef: event)) {
     case kEventHotKeyPressed:
-      eventType = .keyDown
+      startEventHotKeySequence(id: hotKeyID, hotKey: registration.hotKey)
 
     case kEventHotKeyReleased:
-      eventType = .keyUp
+      eventHotKeyTask?.cancel()
+      eventHotKeyTask = nil
+      userHandler(.keyUp(registration.hotKey))
 
     default:
       return noErr
     }
 
-    switch eventType.kind {
-    case .keyDown:
-      startEventHotKeySequence(id: hotKeyID)
-
-    case .keyUp:
-      eventHotKeyTask?.cancel()
-      eventHotKeyTask = nil
-      userHandler(EventType(kind: .keyUp, isRepeat: false, hotKey: activeRegistrations[hotKeyID]?.hotKey))
-    }
-
     return noErr
   }
 
-  private func startEventHotKeySequence(id: HotKey.ID) {
+  private func startEventHotKeySequence(id: HotKey.ID, hotKey: HotKey) {
     let delay = Duration.seconds(nsEventClient.keyRepeatDelay())
     let interval = Duration.seconds(nsEventClient.keyRepeatInterval())
-    let repeatingKey = activeRegistrations[id]?.hotKey.key
+    let repeatingKey = hotKey.key
 
-    handlers[id]?(EventType(kind: .keyDown, isRepeat: false, hotKey: activeRegistrations[id]?.hotKey))
+    handlers[id]?(.keyDown(hotKey))
 
     eventHotKeyTask?.cancel()
     eventHotKeyTask = Task { [continuousClock] in
@@ -290,14 +281,15 @@ final class HotKeyManager {
       try? await continuousClock.sleep(for: delay)
       while !Task.isCancelled {
         if
-          let repeatingKey,
           let currentEvent = nsApplicationClient.currentEvent(),
           currentEvent.type == .flagsChanged
         {
           let hotKey = HotKey(key: repeatingKey, modifiers: Modifiers(cocoa: currentEvent.modifierFlags))
           currentID = activeHotKeyIDs[hotKey] ?? currentID
         }
-        handlers[currentID]?(EventType(kind: .keyDown, isRepeat: true, hotKey: activeRegistrations[currentID]?.hotKey))
+        if let activeHotKey = activeRegistrations[currentID]?.hotKey {
+          handlers[currentID]?(.keyDown(activeHotKey, isRepeat: true))
+        }
         try? await continuousClock.sleep(for: interval)
       }
     }

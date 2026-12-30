@@ -37,6 +37,13 @@ public final class VisualEffectView: NSView {
     }
   }
 
+  public var cornerRadius: CGFloat = 0 {
+    didSet {
+      guard cornerRadius != oldValue else { return }
+      applyCornerRadius()
+    }
+  }
+
   // MARK: Private
 
   private var visualEffectView: NSView?
@@ -84,6 +91,20 @@ public final class VisualEffectView: NSView {
       contentView.frame = nextContainerView.bounds
     }
     visualEffectView = nextContainerView
+    applyCornerRadius()
+  }
+
+  private func applyCornerRadius() {
+    wantsLayer = true
+    if #available(macOS 26.0, *), let glassView = visualEffectView as? NSGlassEffectView {
+      glassView.cornerRadius = cornerRadius
+      layer?.cornerRadius = 0
+      layer?.masksToBounds = false
+      return
+    }
+    layer?.cornerRadius = cornerRadius
+    layer?.cornerCurve = .continuous
+    layer?.masksToBounds = cornerRadius > 0
   }
 
   private func makeTranslucentVisualEffectView(containing contentView: NSView) -> NSVisualEffectView {
